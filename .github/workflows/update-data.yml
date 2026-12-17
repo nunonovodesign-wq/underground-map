@@ -2,25 +2,34 @@ name: Atualizar dados
 
 on:
   schedule:
-    - cron: "0 4 * * *"
-  workflow_dispatch:
+    - cron: "0 4 * * *"   # todos os dias às 04:00 UTC
+  workflow_dispatch:       # também podes lançar à mão no separador Actions
 
 permissions:
   contents: write
+  issues: read
 
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Obter dados do OpenStreetMap
-        run: node scripts/fetch-osm.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar DuckDB (para o Overture Maps)
+        run: pip install duckdb
+      - name: Juntar todas as fontes
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/build-data.mjs
       - name: Guardar alterações
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add data/venues.json
+          git add data/venues.json data/web-cache.json data/geocode-cache.json
           git diff --cached --quiet || (git commit -m "Atualiza dados dos espaços" && git push)
