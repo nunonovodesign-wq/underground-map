@@ -69,7 +69,59 @@ const LIVE_RE = words(
   "microfone\\W?aberto", "tributo", "tribute", "banda\\W?ao\\W?vivo"
 );
 
-const UNDERGROUND_RE = words("underground", "subterraneo", "clandestin[oa]s?", "alternativ[oa]s?");
+const UNDERGROUND_RE = words("underground", "subterrane[oa]s?", "clandestin[oa]s?", "alternativ[oa]s?");
+
+export const hasLive = (text) => LIVE_RE.test(fold(text));
+export const hasUnderground = (text) => UNDERGROUND_RE.test(fold(text));
+
+// Cada espaço guarda a lista de sinais que o levaram a aparecer. A pontuação sai daqui.
+export const SIGNAL_LABEL = {
+  sala_de_concertos: "Classificado como sala de concertos",
+  ao_vivo: "Música ao vivo assinalada",
+  genero_nome: "Género no nome",
+  genero_etiquetas: "Género nas etiquetas ou descrição",
+  underground: "Nome underground ou alternativo",
+  clube: "Clube noturno",
+  site_ao_vivo: "O site fala de música ao vivo",
+  site_genero: "O site indica o género",
+  site_eventos: "O site tem eventos agendados",
+};
+
+export function scoreSignals(sigs) {
+  const has = (k) => sigs.includes(k);
+  let s = 0;
+  if (has("sala_de_concertos")) s += 3;
+  if (has("ao_vivo") || has("site_ao_vivo") || has("site_eventos")) s += 2;
+  if (has("genero_nome")) s += 2;
+  else if (has("genero_etiquetas")) s += 3;
+  else if (has("site_genero")) s += 2;
+  if (has("underground")) s += 1;
+  if (has("clube")) s += 1;
+  return s;
+}
+
+export const confidenceOf = (score) => (score >= 3 ? "high" : score >= 2 ? "medium" : "low");
+
+// Recalcula pontuação e confiança a partir dos sinais. Uma confiança definida à mão (curadoria) prevalece.
+export function rate(v) {
+  v.score = scoreSignals(v.signals || []);
+  v.confidence = v.confidenceFixed || confidenceOf(v.score);
+  return v;
+}
+
+// Sinais de um espaço a partir do nome, tipo, descrição e texto de etiquetas.
+export function signalsFor({ name, kind, description = "", tagText = "", liveTag = false }) {
+  const nameGenres = detectGenres(name);
+  const tagGenres = detectGenres(tagText);
+  const signals = [];
+  if (kind === "music_venue") signals.push("sala_de_concertos");
+  if (liveTag || hasLive(`${name} ${description}`)) signals.push("ao_vivo");
+  if (nameGenres.length) signals.push("genero_nome");
+  else if (tagGenres.length) signals.push("genero_etiquetas");
+  if (hasUnderground(name)) signals.push("underground");
+  if (kind === "nightclub") signals.push("clube");
+  return { signals, genres: [...new Set([...nameGenres, ...tagGenres])] };
+}
 
 export const KIND_LABEL = {
   music_venue: "Sala de concertos",
@@ -132,17 +184,6 @@ function social(value, base) {
   return base + encodeURIComponent(v.replace(/^@/, ""));
 }
 
-function score(tags, kind, tagGenres, nameGenres, isLive) {
-  let s = 0;
-  if (kind === "music_venue") s += 3;
-  if (isLive) s += 2;
-  if (nameGenres.length) s += 2;
-  else if (tagGenres.length) s += 3;
-  if (UNDERGROUND_RE.test(fold(tags.name))) s += 1;
-  if (kind === "nightclub") s += 1;
-  return s;
-}
-
 function nearestPlace(lat, lon, places) {
   let best = null;
   let bestD = 20; // km
@@ -174,15 +215,11 @@ export function normalize(elements, iso) {
     const closed = !tags.amenity || tags.opening_hours === "off";
 
     const description = [tags.description, tags["description:pt"], tags["description:en"]].filter(Boolean).join(" ");
-    const genreText = Object.entries(tags)
+    const tagText = Object.entries(tags)
       .filter(([k]) => /^(genre|music|live_music|description)/.test(k) && k !== "live_music")
       .map(([k, v]) => `${k} ${v}`)
       .join(" ");
-    const nameGenres = detectGenres(tags.name);
-    const tagGenres = detectGenres(genreText);
-    const genres = [...new Set([...nameGenres, ...tagGenres])];
-    const isLive = tags.live_music === "yes" || LIVE_RE.test(fold(`${tags.name} ${description}`));
-    const s = score(tags, rawKind, tagGenres, nameGenres, isLive);
+    const { signals, genres } = signalsFor({ name: tags.name, kind: rawKind, description, tagText, liveTag: tags.live_music === "yes" });
 
     const street = [tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join(" ");
     const city = tags["addr:city"] || tags["addr:town"] || tags["addr:village"] || "";
@@ -205,9 +242,10 @@ export function normalize(elements, iso) {
       hours: closed ? "" : tags.opening_hours || "",
       description: tags.description || tags["description:pt"] || "",
       genres,
-      score: s,
-      confidence: s >= 3 ? "high" : s >= 2 ? "medium" : "low",
+      signals,
+      sources: ["osm"],
     });
+    rate(venues[venues.length - 1]);
   }
   for (const v of venues) {
     if (v._needsCity) v.city = nearestPlace(v.lat, v.lon, places);

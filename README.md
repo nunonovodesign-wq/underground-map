@@ -6,7 +6,10 @@ Atlas de bares, clubes e salas de música underground. Site estático (sem build
 
 - `index.html`, `css/`, `js/`: o site. Não precisa de instalação.
 - `data/venues.json`: base de dados dos espaços. **Começa vazia**: enquanto estiver vazia, o site vai buscar os dados diretamente ao OpenStreetMap quando alguém o abre (demora ~30 s). Depois de correres o passo 3, passa a carregar instantaneamente.
-- `scripts/fetch-osm.mjs`: descarrega e classifica os espaços (género, confiança, ativo/encerrado, cidade).
+- `scripts/build-data.mjs`: junta todas as fontes e escreve `data/venues.json`.
+  - OSM (`scripts/lib/osm.mjs`), Overture Maps (`scripts/fetch_overture.py`), leitura dos sites dos espaços (`scripts/lib/web.mjs`, respeita robots.txt, 1 pedido/s por site, só guarda sinais).
+  - `data/curated.json`: curadoria à mão (prevalece sobre tudo). Entradas sem coordenadas são geocodificadas pela morada.
+  - Sugestões: Issues com as etiquetas `sugestao` + `aprovada` (formulário em `.github/ISSUE_TEMPLATE`).
 - `.github/workflows/update-data.yml`: faz isso automaticamente todos os dias, de graça.
 
 ## Publicar (grátis)

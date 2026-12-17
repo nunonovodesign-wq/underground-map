@@ -172,3 +172,7 @@ select option { background: var(--glass-solid); }
   #loading { bottom: 90px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.foot .suggest { display: inline-block; margin-bottom: 10px; text-decoration: none; }
+#ficha .why h3 { margin: 16px 0 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#ficha .why ul { margin: 0; padding-left: 18px; font-size: 13px; }

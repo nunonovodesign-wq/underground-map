@@ -1,5 +1,5 @@
 import { CONFIG } from "./config.js";
-import { GENRES, KIND_LABEL, buildQuery, normalize, haversine } from "./classify.mjs";
+import { GENRES, KIND_LABEL, SIGNAL_LABEL, buildQuery, normalize, haversine } from "./classify.mjs";
 
 const $ = (id) => document.getElementById(id);
 const COLORS = { music_venue: "#ff2e7e", nightclub: "#a78bfa", bar: "#22d3ee", pub: "#22d3ee", closed: "#64748b" };
@@ -234,23 +234,32 @@ function select(id, { fly = true } = {}) {
   renderList();
 }
 
+const SRC_LABEL = { osm: "OpenStreetMap", overture: "Overture Maps", site: "site do espaço", curadoria: "curadoria", comunidade: "comunidade" };
+
 function renderFicha(v) {
   const link = (href, text) => (href ? h("a", { href, target: "_blank", rel: "noopener noreferrer" }, text) : null);
   const row = (label, value) => (value ? [h("dt", {}, label), h("dd", {}, value)] : []);
   const kind = h("span", { class: "tag kind" }, KIND_LABEL[v.kind] || v.kind);
   const status = h("span", { class: "tag " + (v.status === "closed" ? "closed" : "ok") }, v.status === "closed" ? "Encerrado" : "Ativo");
   const ficha = $("ficha");
-  ficha.replaceChildren(
+  ficha.replaceChildren(...[
     h("button", { class: "close", type: "button", "aria-label": "Fechar ficha", onclick: closeFicha }, "×"),
     h("h2", { class: "title" }, v.name),
     h("div", { class: "tags" }, kind, status,
-      ...v.genres.map((g) => h("span", { class: "tag" }, GENRES[g].label)), h("span", { class: "tag" }, CONF_LABEL[v.confidence])),
+      ...v.genres.map((g) => h("span", { class: "tag" }, GENRES[g].label)), h("span", { class: "tag" }, CONF_LABEL[v.confidence]), v.verified ? h("span", { class: "tag ok" }, "Verificado") : null),
     h("dl", {}, ...row("Cidade", v.city), ...row("Morada", v.address), ...row("Horário", v.hours), ...row("Descrição", v.description)),
     h("div", { class: "links" },
       link(v.website, "Site oficial"), link(v.instagram, "Instagram"), link(v.facebook, "Facebook"),
-      link(`https://www.openstreetmap.org/${v.osm}`, "Ver no OSM"),
-      link(`https://www.openstreetmap.org/edit?${v.osm.split("/")[0]}=${v.osm.split("/")[1]}`, "Corrigir no OSM")),
-    h("p", { class: "note" }, "Dados do OpenStreetMap. Género e confiança são estimados automaticamente."));
+      v.osm ? link(`https://www.openstreetmap.org/${v.osm}`, "Ver no OSM") : null,
+      v.osm ? link(`https://www.openstreetmap.org/edit?${v.osm.split("/")[0]}=${v.osm.split("/")[1]}`, "Corrigir no OSM") : null,
+      CONFIG.repo ? link(`https://github.com/${CONFIG.repo}/issues/new?template=sugerir-espaco.yml&title=${encodeURIComponent("Correção: " + v.name)}`, "Sugerir correção") : null),
+    v.note ? h("p", { class: "note" }, v.note) : null,
+    (v.signals || []).length
+      ? h("div", { class: "why" }, h("h3", {}, "Porque aparece"), h("ul", {}, ...v.signals.map((k) => h("li", {}, SIGNAL_LABEL[k] || k))))
+      : null,
+    h("p", { class: "note" }, "Fontes: " + (v.sources || ["osm"]).map((k) => SRC_LABEL[k] || k).join(", ") + ". " +
+      (v.verified ? "Verificado manualmente." : "Género e confiança estimados automaticamente.")),
+  ].filter(Boolean));
   ficha.hidden = false;
   ficha.scrollTop = 0;
 }

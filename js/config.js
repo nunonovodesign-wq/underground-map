@@ -1,7 +1,8 @@
 // Configuração do site. Para alargar a outros países, acrescenta o código ISO aqui
-// (ex.: "ES", "FR", "DE", "GB") e corre `node scripts/fetch-osm.mjs`.
+// (ex.: "ES", "FR", "DE", "GB") e corre `node scripts/build-data.mjs`.
 export const CONFIG = {
   siteName: "UNDERGROUND MAP",
+  repo: "nunonovodesign-wq/underground-map", // GitHub: formulário de sugestões
   countries: ["PT"],
   countryNames: { PT: "Portugal", ES: "España", FR: "France", DE: "Deutschland", GB: "United Kingdom" },
   dataUrl: "data/venues.json",
