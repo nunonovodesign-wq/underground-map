@@ -7,7 +7,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function overpass(query) {
   let lastErr;
-  for (let round = 0; round < 3; round++) {
+  for (let round = 0; round < 5; round++) {
     for (const endpoint of CONFIG.overpassEndpoints) {
       try {
         const res = await fetch(endpoint, {
@@ -25,7 +25,7 @@ async function overpass(query) {
         console.warn("OSM: falhou:", e.message);
       }
     }
-    await sleep(20000 * (round + 1));
+    await sleep(30000 * (round + 1));
   }
   throw lastErr;
 }

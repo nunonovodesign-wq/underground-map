@@ -20,10 +20,16 @@ const geoFile = "data/geocode-cache.json";
 const webFile = "data/web-cache.json";
 const geo = await loadGeoCache(geoFile);
 
-const osm = await fetchOsm(countries);
+let osm = [];
+try {
+  osm = await fetchOsm(countries);
+} catch (e) {
+  console.warn("OSM indisponível (servidores Overpass sobrecarregados):", String(e.message || e).slice(0, 300));
+}
 if (!osm.length && !process.env.ALLOW_EMPTY) {
-  console.error("OSM não devolveu nada: a manter o ficheiro anterior.");
-  process.exit(1);
+  // Não falha: mantém o ficheiro anterior e tenta de novo na próxima execução.
+  console.warn("OSM não devolveu nada: a manter o ficheiro anterior (sem alterações).");
+  process.exit(0);
 }
 const overture = process.env.SKIP_OVERTURE ? [] : await fetchOverture(countries);
 const curated = await loadCurated("data/curated.json", geo);
