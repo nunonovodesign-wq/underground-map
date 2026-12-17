@@ -1,15 +1,75 @@
 // Lógica partilhada entre o browser (fallback ao vivo) e o script Node (scripts/fetch-osm.mjs).
 // Sem dependências.
+//
+// Todas as comparações de texto são feitas sem acentos e em minúsculas ("Música" -> "musica"),
+// por isso os padrões abaixo não levam acentos.
+
+export const fold = (s) =>
+  String(s || "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase();
+
+// Constrói um regex que só aceita as palavras como palavras inteiras (não dentro de outras).
+const words = (...parts) => new RegExp(`(?:^|[^a-z0-9])(?:${parts.join("|")})(?:$|[^a-z0-9])`);
 
 export const GENRES = {
-  rock: { label: "Rock", re: /\b(rock|rockabilly|grunge|garage|psychedelic|psych|stoner)\b/i },
-  punk: { label: "Punk", re: /\b(punk|ska)\b/i },
-  hardcore: { label: "Hardcore", re: /\b(hardcore|crust|d-?beat|grind(core)?)\b/i },
-  metal: { label: "Metal", re: /\b(metal|thrash|doom|sludge)\b/i },
-  indie: { label: "Indie / Alt", re: /\b(indie|alternativ[eao]?|shoegaze|post-?punk|new ?wave|noise|experimental)\b/i },
-  jazz: { label: "Jazz / Blues", re: /\b(jazz|blues|soul|funk)\b/i },
-  electronic: { label: "Eletrónica", re: /\b(techno|electro(nic|nica|nica)?|electrónica|house|drum ?n ?bass|dnb|rave)\b/i },
+  rock: {
+    label: "Rock",
+    re: words(
+      "rock(?:s|er|ers)?", "rockabilly", "rock\\W*(?:n|e|and)\\W*roll", "roques?\\W*n\\W*roll",
+      "roqueir[oa]s?", "rockeir[oa]s?", "classic\\W?rock", "hard\\W?rock", "surf\\W?rock", "blues\\W?rock",
+      "garage(?:\\W?rock)?", "grunge", "psicadelic[oa]s?", "psychedelic", "psych", "stoner", "britpop",
+      // "roque" é também nome de pessoa: só conta com contexto de música.
+      "(?:clube|bar|pub|musica|noites?|bandas?|concertos?|sala|palco)\\s+(?:de\\s+|do\\s+|da\\s+)?roques?"
+    ),
+  },
+  punk: {
+    label: "Punk",
+    re: words("punk(?:s|e|es|er|ers)?", "ska", "skate\\W?punk", "anarco\\W?punk", "street\\W?punk"),
+  },
+  hardcore: {
+    label: "Hardcore",
+    re: words("hardcore", "hc", "crust(?:\\W?punk)?", "d\\W?beat", "grind(?:core)?", "power\\W?violence", "straight\\W?edge", "screamo", "metalcore"),
+  },
+  metal: {
+    label: "Metal",
+    re: words(
+      "metal", "heavy\\W?metal", "thrash(?:\\W?metal)?", "trash\\W?metal", "doom(?:\\W?metal)?", "sludge",
+      "black\\W?metal", "death\\W?metal", "power\\W?metal", "speed\\W?metal", "nu\\W?metal", "deathcore",
+      "metaleir[oa]s?", "metalheads?", "headbang(?:er|ers)?"
+    ),
+  },
+  indie: {
+    label: "Indie / Alt",
+    re: words(
+      "indie", "independentes?", "alternativ[oa]s?", "alternative", "alt", "shoegaze", "pos\\W?punk", "post\\W?punk",
+      "pos\\W?rock", "post\\W?rock", "new\\W?wave", "noise", "experimentais", "experimental", "lo\\W?fi",
+      "dark\\W?wave", "gotic[oa]s?", "goth", "emo", "dream\\W?pop", "art\\W?rock", "synth\\W?wave"
+    ),
+  },
+  jazz: {
+    label: "Jazz / Blues",
+    re: words("jazz(?:y)?", "blues", "soul", "funk", "swing", "jam\\W?sessions?"),
+  },
+  electronic: {
+    label: "Eletrónica",
+    re: words(
+      "techno", "electro(?:nic[oa]s?)?", "eletro", "eletronic[oa]s?", "deep\\W?house", "tech\\W?house", "house\\W?music",
+      "progressive\\W?house", "acid\\W?house", "drum\\W?(?:n|and|e)\\W?bass", "dnb", "rave", "trance", "psytrance",
+      "dubstep", "breakbeat", "hardstyle", "ebm", "minimal\\W?techno", "synths?", "industrial\\W?music"
+    ),
+  },
 };
+
+// Sinais de música ao vivo no nome ou na descrição (quando não há live_music=yes).
+const LIVE_RE = words(
+  "ao\\W?vivo", "live", "live\\W?music", "live\\W?club", "concertos?", "bandas?", "palcos?", "gigs?",
+  "sala\\W?de\\W?(?:concertos?|espectaculos?|espetaculos?|musica)", "jam\\W?sessions?", "open\\W?mic",
+  "microfone\\W?aberto", "tributo", "tribute", "banda\\W?ao\\W?vivo"
+);
+
+const UNDERGROUND_RE = words("underground", "subterraneo", "clandestin[oa]s?", "alternativ[oa]s?");
 
 export const KIND_LABEL = {
   music_venue: "Sala de concertos",
@@ -19,7 +79,7 @@ export const KIND_LABEL = {
 };
 
 const VENUE_AMENITIES = /^(music_venue|nightclub|bar|pub)$/;
-const IGNORE_BRANDS = /hard rock (cafe|café)/gi;
+const IGNORE_BRANDS = /hard rock (cafe|hotel)/g;
 
 export function buildQuery(iso) {
   return `[out:json][timeout:180];
@@ -28,7 +88,7 @@ area["ISO3166-1"="${iso}"][admin_level=2]->.a;
   nwr["amenity"="music_venue"](area.a);
   nwr["amenity"="nightclub"](area.a);
   nwr["amenity"~"^(bar|pub)$"]["live_music"="yes"](area.a);
-  nwr["amenity"~"^(bar|pub)$"]["name"~"rock|punk|metal|hardcore|jazz|blues|underground|indie|garage|grunge|rockabilly|vinyl",i](area.a);
+  nwr["amenity"~"^(bar|pub)$"]["name"~"rock|roque|punk|metal|hardcore|jazz|blues|underground|indie|garage|grunge|rockabilly|vinyl|vinil|ao vivo|concerto|alternativ|psicad|noise|techno|funk|soul|ska |live",i](area.a);
   nwr["disused:amenity"~"^(music_venue|nightclub)$"]["name"](area.a);
   nwr["was:amenity"~"^(music_venue|nightclub)$"]["name"](area.a);
   node["place"~"^(city|town)$"](area.a);
@@ -37,7 +97,7 @@ out center tags;`;
 }
 
 export function detectGenres(text) {
-  const t = (text || "").replace(IGNORE_BRANDS, " ");
+  const t = fold(text).replace(IGNORE_BRANDS, " ");
   return Object.keys(GENRES).filter((g) => GENRES[g].re.test(t));
 }
 
@@ -72,13 +132,13 @@ function social(value, base) {
   return base + encodeURIComponent(v.replace(/^@/, ""));
 }
 
-function score(tags, kind, genres, nameGenres) {
+function score(tags, kind, tagGenres, nameGenres, isLive) {
   let s = 0;
   if (kind === "music_venue") s += 3;
-  if (tags.live_music === "yes") s += 2;
+  if (isLive) s += 2;
   if (nameGenres.length) s += 2;
-  else if (genres.length) s += 3;
-  if (/underground|alternativ/i.test(tags.name || "")) s += 1;
+  else if (tagGenres.length) s += 3;
+  if (UNDERGROUND_RE.test(fold(tags.name))) s += 1;
   if (kind === "nightclub") s += 1;
   return s;
 }
@@ -113,13 +173,16 @@ export function normalize(elements, iso) {
     if (!VENUE_AMENITIES.test(rawKind || "")) continue;
     const closed = !tags.amenity || tags.opening_hours === "off";
 
+    const description = [tags.description, tags["description:pt"], tags["description:en"]].filter(Boolean).join(" ");
     const genreText = Object.entries(tags)
       .filter(([k]) => /^(genre|music|live_music|description)/.test(k) && k !== "live_music")
       .map(([k, v]) => `${k} ${v}`)
       .join(" ");
     const nameGenres = detectGenres(tags.name);
-    const genres = [...new Set([...nameGenres, ...detectGenres(genreText)])];
-    const s = score(tags, rawKind, detectGenres(genreText), nameGenres);
+    const tagGenres = detectGenres(genreText);
+    const genres = [...new Set([...nameGenres, ...tagGenres])];
+    const isLive = tags.live_music === "yes" || LIVE_RE.test(fold(`${tags.name} ${description}`));
+    const s = score(tags, rawKind, tagGenres, nameGenres, isLive);
 
     const street = [tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join(" ");
     const city = tags["addr:city"] || tags["addr:town"] || tags["addr:village"] || "";
