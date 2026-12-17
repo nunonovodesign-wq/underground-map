@@ -3,6 +3,7 @@ name: Atualizar dados
 on:
   schedule:
     - cron: "0 4 * * *"   # todos os dias às 04:00 UTC
+    - cron: "0 13 * * *"  # segunda tentativa às 13:00 UTC
   workflow_dispatch:       # também podes lançar à mão no separador Actions
 
 permissions:
