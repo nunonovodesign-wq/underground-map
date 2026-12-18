@@ -5,7 +5,7 @@ import { fetchOverture } from "./lib/overture.mjs";
 import { mergeVenues } from "./lib/merge.mjs";
 import { enrichWithWebsites, readCache, writeCache } from "./lib/web.mjs";
 import { loadCurated } from "./lib/curated.mjs";
-import { isExcludedVenue } from "../js/classify.mjs";
+import { openGeocoder } from "./lib/geocode.mjs";
 
 const COUNTRIES = ["PT"];
 const OUT_FILE = "data/venues.json";
@@ -23,26 +23,20 @@ async function readPreviousVenues() {
 }
 
 async function main() {
-  const countries = Array.isArray(COUNTRIES)
-    ? COUNTRIES
-    : String(COUNTRIES || "PT").split(",").map((s) => s.trim()).filter(Boolean);
-
-  const geoCache = await readCache(GEO_CACHE_FILE);
-  const curated = await loadCurated("data/curated.json", geoCache);
-  await writeCache(GEO_CACHE_FILE, geoCache);
+    const geo = await openGeocoder(GEO_CACHE_FILE);
+  const curated = await loadCurated("data/curated.json", geo);
+  await geo.save();
 
   const prevVenues = await readPreviousVenues();
 
   let osmAll = [];
-  for (const country of countries) {
+  for (const country of COUNTRIES) {
     const list = await fetchOsm(country);
     osmAll.push(...list);
   }
 
   if (osmAll.length === 0) {
-    const prevOsm = prevVenues.filter(
-      (v) => Array.isArray(v.sources) && v.sources.includes("osm") && !isExcludedVenue(v.name)
-    );
+    const prevOsm = prevVenues.filter((v) => Array.isArray(v.sources) && v.sources.includes("osm"));
     if (prevOsm.length > 0) {
       console.log(`OSM não devolveu nada: a reutilizar ${prevOsm.length} espaços OSM anteriores.`);
       osmAll = prevOsm;
@@ -52,14 +46,14 @@ async function main() {
   }
 
   let overtureAll = [];
-  for (const country of countries) {
+  for (const country of COUNTRIES) {
     const list = await fetchOverture(country);
     overtureAll.push(...list);
   }
 
   let venues = mergeVenues([curated, osmAll, overtureAll]);
 
-  // Funil: mantém espaços exclusivos do Overture se tiverem sinal, presença online ou confiança >= 0.7 (entram como confiança baixa).
+  // Funil: um espaço só do Overture sem qualquer sinal nem presença online fica de fora.
   venues = venues.filter(
     (v) =>
       !(
@@ -68,12 +62,9 @@ async function main() {
         v.score < 1 &&
         !v.website &&
         !v.instagram &&
-        !v.facebook &&
-        (v._overtureConfidence || 0) < 0.7
+        !v.facebook
       )
   );
-
-  for (const v of venues) delete v._overtureConfidence;
 
   const webCache = await readCache(WEB_CACHE_FILE);
   const withSite = venues.filter((v) => v.website);
