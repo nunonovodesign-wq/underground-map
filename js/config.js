@@ -3,6 +3,10 @@
 export const CONFIG = {
   siteName: "UNDERGROUND MAP",
   repo: "nunonovodesign-wq/underground-map", // GitHub: formulário de sugestões
+  // Contas, sugestões e painel de administração (Supabase, gratuito). Deixa vazio para desligar.
+  // Estes dois valores são públicos por desenho (a segurança está nas regras da base de dados).
+  supabaseUrl: "https://epeargjqnudioubuinpa" + ".supabase.co",
+  supabaseKey: "sb_publishable_2VydpM_uFVqJR_P6YBb6IQ_XSIMTbGX",
   countries: ["PT"],
   countryNames: { PT: "Portugal", ES: "España", FR: "France", DE: "Deutschland", GB: "United Kingdom" },
   dataUrl: "data/venues.json",

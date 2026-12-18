@@ -100,6 +100,16 @@ export function scoreSignals(sigs) {
   return s;
 }
 
+// Confiança em estrelas (1 a 5). Verificado à mão = 5.
+export function stars(v) {
+  if (v.verified) return 5;
+  const sc = v.score || 0;
+  let n = sc >= 5 ? 5 : sc === 4 ? 4 : sc === 3 ? 3 : sc === 2 ? 2 : 1;
+  const src = (v.sources || []).filter((x) => ["osm", "overture", "site"].includes(x)).length;
+  if (sc >= 2 && src >= 2) n = Math.min(5, n + 1);
+  return Math.max(n, { high: 3, medium: 2, low: 1 }[v.confidence] || 1);
+}
+
 export const confidenceOf = (score) => (score >= 3 ? "high" : score >= 2 ? "medium" : "low");
 
 // Recalcula pontuação e confiança a partir dos sinais. Uma confiança definida à mão (curadoria) prevalece.

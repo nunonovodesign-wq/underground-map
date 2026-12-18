@@ -1,10 +1,13 @@
 import { CONFIG } from "./config.js";
-import { GENRES, KIND_LABEL, SIGNAL_LABEL, buildQuery, normalize, haversine } from "./classify.mjs";
+import { GENRES, KIND_LABEL, SIGNAL_LABEL, buildQuery, normalize, haversine, stars } from "./classify.mjs";
+import * as B from "./backend.js";
+import { DEFAULT_SITE, mergeSite, applyTheme, safeLogo } from "./theme.js";
+import * as P from "./panels.js";
 
 const $ = (id) => document.getElementById(id);
 const COLORS = { music_venue: "#ff2e7e", nightclub: "#a78bfa", bar: "#22d3ee", pub: "#22d3ee", closed: "#64748b" };
-const CONF_LABEL = { high: "Confiança alta", medium: "Confiança média", low: "Confiança baixa (espaço generalista)" };
-const CONF_RANK = { high: 0, medium: 1, low: 2 };
+const BASE_LABELS = { genres: Object.fromEntries(Object.entries(GENRES).map(([k, g]) => [k, g.label])), kinds: { ...KIND_LABEL } };
+const starsEl = (v) => { const n = stars(v); return h("span", { class: "stars", title: `Confiança ${n} de 5` }, "★".repeat(n), h("i", {}, "★".repeat(5 - n))); };
 const LIST_LIMIT = 150;
 
 const state = { projection: "mercator", q: "", genres: new Set(), kinds: new Set(), status: "active", city: "", low: false, pos: null, radius: 0, selected: null };
@@ -13,6 +16,8 @@ let filtered = [];
 let map;
 let mapReady = false;
 let byId = new Map();
+let base = [];
+let site = mergeSite(null);
 
 const strip = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -133,6 +138,7 @@ function initMap() {
       map.on("mouseleave", l, () => (map.getCanvas().style.cursor = ""));
     }
     mapReady = true;
+    paintTheme();
     setProjection(state.projection);
     const hashId = decodeURIComponent(location.hash.slice(1));
     if (hashId && byId.has(hashId)) select(hashId);
@@ -176,7 +182,7 @@ function applyFilters({ refit = false } = {}) {
     return true;
   });
   filtered.sort((a, b) =>
-    state.pos ? a._d - b._d : CONF_RANK[a.confidence] - CONF_RANK[b.confidence] || a.name.localeCompare(b.name, "pt"));
+    state.pos ? a._d - b._d : stars(b) - stars(a) || a.name.localeCompare(b.name, "pt"));
   if (mapReady) map.getSource("venues").setData(toGeoJSON(filtered));
   renderList();
   if (refit) fit(filtered);
@@ -189,7 +195,7 @@ function renderList() {
   const items = filtered.slice(0, LIST_LIMIT).map((v) =>
     h("li", {},
       h("button", { type: "button", "aria-current": v.id === state.selected ? "true" : null, onclick: () => select(v.id) },
-        h("div", { class: "name" }, h("span", { class: "dot", style: `--c:${COLORS[v.status === "closed" ? "closed" : v.kind] || "#94a3b8"}` }), v.name),
+        h("div", { class: "name" }, h("span", { class: "dot", style: `--c:${COLORS[v.status === "closed" ? "closed" : v.kind] || "#94a3b8"}` }), v.name, starsEl(v)),
         h("div", { class: "meta" },
           [KIND_LABEL[v.kind] || v.kind, v.city, v.genres.map((g) => GENRES[g].label).join(", "),
             v._d != null && state.pos ? `${v._d < 10 ? v._d.toFixed(1) : Math.round(v._d)} km` : ""].filter(Boolean).join(" · ")))));
@@ -201,16 +207,16 @@ function renderList() {
 }
 
 function buildChips() {
-  $("genre-chips").replaceChildren(...Object.entries(GENRES).map(([key, g]) =>
+  $("genre-chips").replaceChildren(...Object.entries(GENRES).filter(([k]) => !(site.genres[k] && site.genres[k].hidden)).map(([key, g]) =>
     h("button", { type: "button", class: "chip", "aria-pressed": "false", onclick: (e) => toggle(state.genres, key, e.currentTarget) }, g.label)));
-  $("kind-chips").replaceChildren(...Object.entries(KIND_LABEL).map(([key, label]) =>
+  $("kind-chips").replaceChildren(...Object.entries(KIND_LABEL).filter(([k]) => !(site.kinds[k] && site.kinds[k].hidden)).map(([key, label]) =>
     h("button", { type: "button", class: "chip", "aria-pressed": "false", onclick: (e) => toggle(state.kinds, key, e.currentTarget) }, label)));
 }
 
 function toggle(set, key, btn) {
   set.has(key) ? set.delete(key) : set.add(key);
   btn.setAttribute("aria-pressed", String(set.has(key)));
-  applyFilters({ refit: true });
+  applyFilters({ refit: false });
 }
 
 function buildCities() {
@@ -236,6 +242,20 @@ function select(id, { fly = true } = {}) {
 
 const SRC_LABEL = { osm: "OpenStreetMap", overture: "Overture Maps", site: "site do espaço", curadoria: "curadoria", comunidade: "comunidade" };
 
+function fichaActions(v) {
+  if (!B.enabled || !B.ready()) return null;
+  const items = [];
+  const menu = h("div", { class: "more-menu", hidden: true });
+  if (P.isLoggedIn() && v.osm) {
+    menu.append(
+      h("a", { href: `https://www.openstreetmap.org/${v.osm}`, target: "_blank", rel: "noopener noreferrer" }, "Ver no OSM"),
+      h("a", { href: `https://www.openstreetmap.org/edit?${v.osm.split("/")[0]}=${v.osm.split("/")[1]}`, target: "_blank", rel: "noopener noreferrer" }, "Corrigir no OSM"));
+  }
+  items.push(h("button", { type: "button", onclick: () => P.suggest(v) }, "Sugerir alteração"));
+  if (menu.children.length) items.push(h("button", { type: "button", "aria-label": "Mais opções", onclick: () => (menu.hidden = !menu.hidden) }, "⋯"), menu);
+  return h("div", { class: "actions" }, ...items);
+}
+
 function renderFicha(v) {
   const link = (href, text) => (href ? h("a", { href, target: "_blank", rel: "noopener noreferrer" }, text) : null);
   const row = (label, value) => (value ? [h("dt", {}, label), h("dd", {}, value)] : []);
@@ -246,13 +266,12 @@ function renderFicha(v) {
     h("button", { class: "close", type: "button", "aria-label": "Fechar ficha", onclick: closeFicha }, "×"),
     h("h2", { class: "title" }, v.name),
     h("div", { class: "tags" }, kind, status,
-      ...v.genres.map((g) => h("span", { class: "tag" }, GENRES[g].label)), h("span", { class: "tag" }, CONF_LABEL[v.confidence]), v.verified ? h("span", { class: "tag ok" }, "Verificado") : null),
+      ...v.genres.map((g) => h("span", { class: "tag" }, GENRES[g].label)), v.verified ? h("span", { class: "tag ok" }, "Verificado") : null),
+    h("div", { class: "rating" }, starsEl(v), "Confiança"),
     h("dl", {}, ...row("Cidade", v.city), ...row("Morada", v.address), ...row("Horário", v.hours), ...row("Descrição", v.description)),
     h("div", { class: "links" },
-      link(v.website, "Site oficial"), link(v.instagram, "Instagram"), link(v.facebook, "Facebook"),
-      v.osm ? link(`https://www.openstreetmap.org/${v.osm}`, "Ver no OSM") : null,
-      v.osm ? link(`https://www.openstreetmap.org/edit?${v.osm.split("/")[0]}=${v.osm.split("/")[1]}`, "Corrigir no OSM") : null,
-      CONFIG.repo ? link(`https://github.com/${CONFIG.repo}/issues/new?template=sugerir-espaco.yml&title=${encodeURIComponent("Correção: " + v.name)}`, "Sugerir correção") : null),
+      link(v.website, "Site oficial"), link(v.instagram, "Instagram"), link(v.facebook, "Facebook")),
+    fichaActions(v),
     v.note ? h("p", { class: "note" }, v.note) : null,
     (v.signals || []).length
       ? h("div", { class: "why" }, h("h3", {}, "Porque aparece"), h("ul", {}, ...v.signals.map((k) => h("li", {}, SIGNAL_LABEL[k] || k))))
@@ -278,7 +297,7 @@ function wireUI() {
   $("q").addEventListener("input", (e) => {
     state.q = e.target.value;
     clearTimeout(t);
-    t = setTimeout(() => applyFilters({ refit: state.q.trim().length > 2 }), 200);
+    t = setTimeout(() => applyFilters({ refit: false }), 200);
   });
   $("city").addEventListener("change", (e) => { state.city = e.target.value; applyFilters({ refit: true }); });
   $("status-seg").addEventListener("click", (e) => {
@@ -286,17 +305,17 @@ function wireUI() {
     if (!b) return;
     state.status = b.dataset.s;
     for (const x of $("status-seg").children) x.setAttribute("aria-pressed", String(x === b));
-    applyFilters({ refit: true });
+    applyFilters({ refit: false });
   });
   $("proj").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setProjection(b.dataset.p); });
-  $("low").addEventListener("change", (e) => { state.low = e.target.checked; applyFilters({ refit: true }); });
+  $("low").addEventListener("change", (e) => { state.low = e.target.checked; applyFilters({ refit: false }); });
   $("radius-seg").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
     state.radius = Number(b.dataset.r);
     for (const x of $("radius-seg").children) x.setAttribute("aria-pressed", String(x === b));
     if (state.radius && !state.pos) locate();
-    else applyFilters({ refit: true });
+    else applyFilters({ refit: false });
   });
   $("near").addEventListener("click", locate);
   $("toggle-panel").addEventListener("click", () => {
@@ -325,18 +344,112 @@ function locate() {
     { timeout: 10000 });
 }
 
+/* ---------- aspeto e textos editáveis ---------- */
+
+function paintTheme() {
+  if (!mapReady) return;
+  const c = ["--pink", "--violet", "--cyan"].map((k) => getComputedStyle(document.documentElement).getPropertyValue(k).trim());
+  COLORS.music_venue = c[0]; COLORS.nightclub = c[1]; COLORS.bar = c[2]; COLORS.pub = c[2];
+  const catColor = ["match", ["get", "cat"], "music_venue", c[0], "nightclub", c[1], "bar", c[2], "pub", c[2], "closed", COLORS.closed, "#94a3b8"];
+  try {
+    map.setPaintProperty("clusters-glow", "circle-color", c[0]);
+    map.setPaintProperty("clusters", "circle-stroke-color", c[0]);
+    map.setPaintProperty("points-glow", "circle-color", catColor);
+    map.setPaintProperty("points", "circle-color", catColor);
+  } catch {}
+}
+
+let previewing = false;
+function applySite(next) {
+  site = mergeSite(next);
+  if (!previewing) P.setCtxSite(site);
+  const t = site.texts;
+  applyTheme(site);
+  $("brand1").textContent = site.brand1;
+  $("brand2").textContent = site.brand2;
+  const logo = safeLogo(site.logo);
+  $("logo-img").hidden = !logo;
+  if (logo) $("logo-img").src = logo;
+  $("logo-mark").hidden = !!logo;
+  $("logo-word").hidden = !!(logo && site.logoOnly);
+  $("q").placeholder = t.searchPlaceholder;
+  $("near-label").textContent = t.near;
+  $("t-genre").textContent = t.genreTitle;
+  $("t-kind").textContent = t.kindTitle;
+  $("suggest").textContent = t.suggest;
+  $("foot-custom").textContent = t.footer;
+  $("foot-custom").hidden = !t.footer;
+  document.title = `${site.brand1} ${site.brand2} · ${CONFIG.countries.map((c) => CONFIG.countryNames[c] || c).join(", ")}`;
+  for (const [k, g] of Object.entries(GENRES)) g.label = (site.genres[k] && site.genres[k].label) || BASE_LABELS.genres[k];
+  for (const k of Object.keys(KIND_LABEL)) KIND_LABEL[k] = (site.kinds[k] && site.kinds[k].label) || BASE_LABELS.kinds[k];
+  buildChips();
+  paintTheme();
+  if (all.length) applyFilters({ refit: false });
+}
+
+/* ---------- espaços da comunidade e correções aprovadas ---------- */
+
+function mergeExtras(venues, community, overrides) {
+  const list = structuredClone(venues);
+  const idx = new Map(list.map((v) => [v.id, v]));
+  const genres = Object.keys(GENRES);
+  for (const o of overrides) {
+    const v = idx.get(o.venue_id);
+    if (!v) continue;
+    Object.assign(v, B.sanitizeData(o.data, genres));
+    v.verified = true;
+    if (!v.sources.includes("comunidade")) v.sources.push("comunidade");
+    if (v.confidence === "low") v.confidence = "medium";
+  }
+  for (const c of community) {
+    const d = B.sanitizeData({ ...c.data, lat: c.lat, lon: c.lon }, genres);
+    if (!d.name || d.lat == null) continue;
+    list.push({
+      id: String(c.id).replace(/[^a-z0-9]/gi, "").slice(0, 20), osm: "", status: "active", hours: "", description: "", signals: [], sources: ["comunidade"],
+      verified: true, score: 3, confidence: "high", country: "PT", kind: "bar", city: "", address: "", website: "", instagram: "", facebook: "", genres: [], ...d,
+    });
+  }
+  return list;
+}
+
+async function reloadExtras() {
+  const [community, overrides] = await Promise.all([B.loadCommunity(), B.loadOverrides()]);
+  setVenues(mergeExtras(base, community, overrides));
+}
+
+function setVenues(list) {
+  all = list;
+  for (const v of all) v._s = strip([v.name, v.city, v.address].join(" "));
+  byId = new Map(all.map((v) => [v.id, v]));
+  buildCities();
+  applyFilters({ refit: false });
+  if (state.selected && byId.has(state.selected)) renderFicha(byId.get(state.selected));
+}
+
 async function main() {
   document.title = `${CONFIG.siteName} · ${CONFIG.countries.map((c) => CONFIG.countryNames[c] || c).join(", ")}`;
   buildChips();
   wireUI();
   initMap();
+  const backendReady = await B.init();
+  if (backendReady) {
+    $("suggest").hidden = false;
+    $("suggest").addEventListener("click", () => P.suggest());
+    B.loadSite().then((saved) => saved && applySite(saved));
+  }
+  await P.initPanels({
+    site,
+    setSite: (s) => applySite(s),
+    preview: (s) => { const keep = site; previewing = true; applySite(s); previewing = false; site = keep; },
+    onDataChanged: () => reloadExtras(),
+    getVenue: (id) => byId.get(id) || null,
+    onAuthChange: () => { if (state.selected && byId.has(state.selected)) renderFicha(byId.get(state.selected)); },
+  });
   try {
-    const { venues, generated, live } = await loadData();
-    all = venues;
-    for (const v of all) v._s = strip([v.name, v.city, v.address].join(" "));
-    byId = new Map(all.map((v) => [v.id, v]));
-    buildCities();
-    applyFilters({ refit: false });
+    const { venues } = await loadData();
+    base = venues;
+    if (backendReady) await reloadExtras();
+    else setVenues(base);
     $("loading").hidden = true;
     if (mapReady) {
       const hashId = decodeURIComponent(location.hash.slice(1));
