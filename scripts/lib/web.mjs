@@ -9,7 +9,8 @@ const UA = `UndergroundMapBot/0.2 (+https://github.com/${REPO})`;
 const BOT_TOKEN = "undergroundmapbot";
 const TIMEOUT_MS = 10000;
 const MAX_BYTES = 1_500_000;
-const CACHE_DAYS = 45;
+const CACHE_DAYS_OK = 45;
+const CACHE_DAYS_FAIL = 3;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ---------- robots.txt ---------- */
@@ -116,7 +117,18 @@ export function extractPage(html, baseUrl) {
     .filter((m) => /name=["']description["']|property=["']og:description["']/i.test(m))
     .map((m) => attr(m, "content"))
     .join(" ");
-  const headings = [...html.matchAll(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/gi)].slice(0, 12).map((m) => strip(m[1])).join(" ");
+  const headings = [...html.matchAll(/<h[123][^>]*>([\s\S]*?)<\/h[123]>/gi)].slice(0, 20).map((m) => strip(m[1])).join(" ");
+
+  // Extrai texto visível do corpo (parágrafos, listas e blocos principais) sem scripts nem estilos
+  const cleanHtml = html
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, " ")
+    .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, " ");
+  const bodyBlocks = [...cleanHtml.matchAll(/<(?:p|li|article|main|section)\b[^>]*>([\s\S]*?)<\/(?:p|li|article|main|section)>/gi)]
+    .map((m) => strip(m[1]))
+    .filter((t) => t.length > 3 && t.length < 1200)
+    .join(" ")
+    .slice(0, 15000);
+
   const links = [...html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)].slice(0, 400).map((m) => ({ href: attr(m[0], "href"), text: strip(m[1]) }));
 
   let instagram = "";
@@ -159,7 +171,7 @@ export function extractPage(html, baseUrl) {
     origin = new URL(baseUrl).origin;
   } catch {}
   for (const { href, text } of links) {
-    if (!/(agenda|eventos?|concertos?|programa(?:c|ç)ao|programacao|events|shows|gigs)/.test(fold(`${text} ${href}`))) continue;
+    if (!/(agenda|eventos?|concertos?|programa(?:c|ç)ao|programacao|events|shows|gigs|cartaz|lineup|calendario|noites|club)/.test(fold(`${text} ${href}`))) continue;
     const abs = safeUrl(new URL(href, baseUrl).href);
     if (abs && new URL(abs).origin === origin) {
       agendaUrl = abs;
@@ -167,15 +179,18 @@ export function extractPage(html, baseUrl) {
     }
   }
   const navText = links.map((l) => l.text).filter((t) => t.length < 40).join(" ");
-  return { title, description, headings, navText, instagram, facebook, eventNames, futureEvents, agendaUrl };
+  return { title, description, headings, bodyBlocks, navText, instagram, facebook, eventNames, futureEvents, agendaUrl };
 }
 
 export function signalsFromPage(page, agenda) {
-  const text = `${page.title} ${page.description} ${page.headings} ${page.navText}`;
+  const text = `${page.title} ${page.description} ${page.headings} ${page.navText} ${page.bodyBlocks}`;
+  const agendaText = agenda ? `${agenda.title} ${agenda.headings} ${agenda.bodyBlocks}` : "";
   const eventText = [...page.eventNames, ...(agenda ? agenda.eventNames : [])].join(" ");
+  const fullText = `${text} ${agendaText} ${eventText}`;
+
   const signals = [];
-  if (hasLive(text) || hasLive(eventText)) signals.push("site_ao_vivo");
-  const genres = [...new Set([...detectGenres(`${page.title} ${page.description} ${page.headings}`), ...detectGenres(eventText)])];
+  if (hasLive(fullText)) signals.push("site_ao_vivo");
+  const genres = [...new Set(detectGenres(fullText))];
   if (genres.length) signals.push("site_genero");
   const events = page.futureEvents + (agenda ? agenda.futureEvents : 0);
   if (events > 0) signals.push("site_eventos");
@@ -192,7 +207,11 @@ const keyOf = (url) => {
     return "";
   }
 };
-const fresh = (e) => e && Date.now() - Date.parse(e.t) < CACHE_DAYS * 86400000;
+const fresh = (e) => {
+  if (!e) return false;
+  const maxDays = e.ok ? CACHE_DAYS_OK : CACHE_DAYS_FAIL;
+  return Date.now() - Date.parse(e.t) < maxDays * 86400000;
+};
 
 export async function readCache(file) {
   try {
