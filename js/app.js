@@ -243,14 +243,9 @@ const SRC_LABEL = { osm: "OpenStreetMap", overture: "Overture Maps", site: "site
 
 function fichaActions(v) {
   if (!B.enabled || !B.ready()) return null;
-  const items = [];
-  const menu = h("div", { class: "more-menu", hidden: true });
-  if (P.isLoggedIn() && v.osm) {
-    menu.append(
-      h("a", { href: `https://www.openstreetmap.org/${v.osm}`, target: "_blank", rel: "noopener noreferrer" }, "Ver no OSM"),
-      h("a", { href: `https://www.openstreetmap.org/edit?${v.osm.split("/")[0]}=${v.osm.split("/")[1]}`, target: "_blank", rel: "noopener noreferrer" }, "Corrigir no OSM"));
-  }
-  items.push(h("button", { type: "button", onclick: () => P.suggest(v) }, "Sugerir alteração"));
+  const items = [
+    h("button", { type: "button", onclick: () => P.suggest(v) }, "Sugerir alteração"),
+  ];
   if (P.isAdmin()) {
     items.push(h("button", {
       type: "button",
@@ -267,8 +262,19 @@ function fichaActions(v) {
       }
     }, "Eliminar espaço"));
   }
-  if (menu.children.length) items.push(h("button", { type: "button", "aria-label": "Mais opções", onclick: () => (menu.hidden = !menu.hidden) }, "⋯"), menu);
   return h("div", { class: "actions" }, ...items);
+}
+
+function fichaOsmLinks(v) {
+  if (!B.enabled || !B.ready() || !P.isLoggedIn() || !v.osm) return null;
+  const [osmType, osmId] = v.osm.split("/");
+  const linkStyle = "color:inherit;text-decoration:underline;text-underline-offset:2px;opacity:0.85";
+  return h("p", { class: "note", style: "margin-top:8px;margin-bottom:4px;font-size:12px" },
+    "OpenStreetMap: ",
+    h("a", { href: `https://www.openstreetmap.org/${v.osm}`, target: "_blank", rel: "noopener noreferrer", style: linkStyle }, "Ver no mapa"),
+    " · ",
+    h("a", { href: `https://www.openstreetmap.org/edit?${osmType}=${osmId}`, target: "_blank", rel: "noopener noreferrer", style: linkStyle }, "Corrigir")
+  );
 }
 
 function renderFicha(v) {
@@ -287,6 +293,7 @@ function renderFicha(v) {
     h("div", { class: "links" },
       link(v.website, "Site oficial"), link(v.instagram, "Instagram"), link(v.facebook, "Facebook")),
     fichaActions(v),
+    fichaOsmLinks(v),
     v.note ? h("p", { class: "note" }, v.note) : null,
     (v.signals || []).length
       ? h("div", { class: "why" }, h("h3", {}, "Porque aparece"), h("ul", {}, ...v.signals.map((k) => h("li", {}, SIGNAL_LABEL[k] || k))))
