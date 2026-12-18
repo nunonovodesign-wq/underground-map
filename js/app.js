@@ -19,7 +19,7 @@ let byId = new Map();
 let base = [];
 let site = mergeSite(null);
 
-const strip = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const strip = (s) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
@@ -61,7 +61,6 @@ async function loadData() {
       if (j.venues && j.venues.length) return { venues: j.venues, generated: j.generated, live: false };
     }
   } catch {}
-  // Ainda não há ficheiro de dados: vai buscar ao OpenStreetMap diretamente.
   $("loading").textContent = "A obter espaços do OpenStreetMap (pode demorar ~30 s)…";
   const venues = [];
   for (const iso of CONFIG.countries) venues.push(...normalize(await overpass(buildQuery(iso)), iso));
@@ -252,6 +251,22 @@ function fichaActions(v) {
       h("a", { href: `https://www.openstreetmap.org/edit?${v.osm.split("/")[0]}=${v.osm.split("/")[1]}`, target: "_blank", rel: "noopener noreferrer" }, "Corrigir no OSM"));
   }
   items.push(h("button", { type: "button", onclick: () => P.suggest(v) }, "Sugerir alteração"));
+  if (P.isAdmin()) {
+    items.push(h("button", {
+      type: "button",
+      style: "color:#ff4d6d;border-color:rgba(255,77,109,0.4)",
+      onclick: async () => {
+        if (!confirm(`Eliminar "${v.name}" do mapa?`)) return;
+        try {
+          await B.hideVenue(v);
+          closeFicha();
+          await reloadExtras();
+        } catch (e) {
+          alert(e.message || "Erro ao eliminar espaço.");
+        }
+      }
+    }, "Eliminar espaço"));
+  }
   if (menu.children.length) items.push(h("button", { type: "button", "aria-label": "Mais opções", onclick: () => (menu.hidden = !menu.hidden) }, "⋯"), menu);
   return h("div", { class: "actions" }, ...items);
 }
@@ -396,21 +411,26 @@ function mergeExtras(venues, community, overrides) {
   for (const o of overrides) {
     const v = idx.get(o.venue_id);
     if (!v) continue;
+    if (o.data && o.data.hidden) {
+      idx.delete(o.venue_id);
+      continue;
+    }
     Object.assign(v, B.sanitizeData(o.data, genres));
     v.verified = true;
     if (!Array.isArray(v.sources)) v.sources = [];
-if (!v.sources.includes("comunidade")) v.sources.push("comunidade");
+    if (!v.sources.includes("comunidade")) v.sources.push("comunidade");
     if (v.confidence === "low") v.confidence = "medium";
   }
+  const result = [...idx.values()];
   for (const c of community) {
     const d = B.sanitizeData({ ...c.data, lat: c.lat, lon: c.lon }, genres);
     if (!d.name || d.lat == null) continue;
-    list.push({
+    result.push({
       id: String(c.id).replace(/[^a-z0-9]/gi, "").slice(0, 20), osm: "", status: "active", hours: "", description: "", signals: [], sources: ["comunidade"],
       verified: true, score: 3, confidence: "high", country: "PT", kind: "bar", city: "", address: "", website: "", instagram: "", facebook: "", genres: [], ...d,
     });
   }
-  return list;
+  return result;
 }
 
 async function reloadExtras() {

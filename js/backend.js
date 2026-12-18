@@ -118,6 +118,7 @@ export function sanitizeData(d, allowedGenres) {
     o.lat = Math.round(Number(d.lat) * 1e6) / 1e6;
     o.lon = Math.round(Number(d.lon) * 1e6) / 1e6;
   }
+  if (d.hidden === true) o.hidden = true;
   return o;
 }
 export const cleanHandle = handle;
@@ -158,6 +159,12 @@ export async function deleteCommunity(id) {
 }
 export async function deleteOverride(venueId) {
   ok(await sb.from("venue_overrides").delete().eq("venue_id", venueId));
+}
+export async function hideVenue(v) {
+  if (Array.isArray(v.sources) && v.sources.includes("comunidade") && v.sources.length === 1) {
+    await deleteCommunity(v.id);
+  }
+  ok(await sb.from("venue_overrides").upsert({ venue_id: v.id, data: { hidden: true, name: v.name } }));
 }
 
 /* ---------- morada -> coordenadas (Nominatim, só quando alguém submete) ---------- */
