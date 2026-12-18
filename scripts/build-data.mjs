@@ -5,7 +5,7 @@ import { fetchOverture } from "./lib/overture.mjs";
 import { mergeVenues } from "./lib/merge.mjs";
 import { enrichWithWebsites, readCache, writeCache } from "./lib/web.mjs";
 import { loadCurated } from "./lib/curated.mjs";
-import { openGeocoder } from "./lib/geocode.mjs";
+import * as geocodeMod from "./lib/geocode.mjs";
 import { isExcludedVenue } from "../js/classify.mjs";
 
 const COUNTRIES = ["PT"];
@@ -24,9 +24,10 @@ async function readPreviousVenues() {
 }
 
 async function main() {
-  const geo = await openGeocoder(GEO_CACHE_FILE);
+  const initGeo = geocodeMod.openGeocoder || geocodeMod.createGeocoder || geocodeMod.default || Object.values(geocodeMod).find((fn) => typeof fn === "function");
+  const geo = initGeo ? await initGeo(GEO_CACHE_FILE) : null;
   const curated = await loadCurated("data/curated.json", geo);
-  await geo.save();
+  if (geo && typeof geo.save === "function") await geo.save();
 
   const prevVenues = await readPreviousVenues();
 
@@ -66,11 +67,11 @@ async function main() {
         !v.website &&
         !v.instagram &&
         !v.facebook &&
-        (v.overtureConfidence || 0) < 0.7
+        (v._overtureConfidence || 0) < 0.7
       )
   );
 
-  for (const v of venues) delete v.overtureConfidence;
+  for (const v of venues) delete v._overtureConfidence;
 
   const webCache = await readCache(WEB_CACHE_FILE);
   const withSite = venues.filter((v) => v.website);
