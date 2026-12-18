@@ -7,36 +7,11 @@
 export const fold = (s) =>
   String(s || "")
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[̀-ͯ]/g, "")
     .toLowerCase();
 
 // Constrói um regex que só aceita as palavras como palavras inteiras (não dentro de outras).
 const words = (...parts) => new RegExp(`(?:^|[^a-z0-9])(?:${parts.join("|")})(?:$|[^a-z0-9])`);
-
-// Exclusão de falsos positivos (escolas de música, karaokes, hotéis, lojas, estúdios de gravação, etc.).
-const EXCLUDE_NAME_RE = words(
-  "escolas?", "academias?", "conservatorios?", "institutos?",
-  "music\\W?school", "school\\W?of\\W?music", "academy\\W?of\\W?music",
-  "aulas?\\W?de", "formacao\\W?musical", "ensino\\W?artistico",
-  "karaoke",
-  "loja\\W?de\\W?musica", "instrumentos(?:\\W?musicais)?", "music\\W?store", "music\\W?shop", "lutier", "luthier",
-  "estudios?\\W?de\\W?gravacao", "recording\\W?studio", "salas?\\W?de\\W?ensaio", "rehearsal\\W?studio",
-  "hoteis", "hotel", "hostels?", "alojamento", "guest\\W?houses?", "guesthouses?", "resorts?", "pousadas?",
-  "marisqueiras?", "churrasqueiras?", "churrascarias?", "pastelarias?", "padarias?"
-);
-
-const EXCLUDE_TAG_RE = words(
-  "music_school", "school", "college", "university",
-  "karaoke",
-  "hotel", "motel", "hostel", "resort", "bed_and_breakfast", "vacation_rental",
-  "musical_instrument", "music_store", "recording_studio"
-);
-
-export function isExcludedVenue(name, tagText = "") {
-  if (EXCLUDE_NAME_RE.test(fold(name))) return true;
-  if (tagText && EXCLUDE_TAG_RE.test(fold(tagText))) return true;
-  return false;
-}
 
 export const GENRES = {
   rock: {
@@ -235,8 +210,6 @@ function nearestPlace(lat, lon, places) {
 export function normalize(elements, iso) {
   const places = [];
   const venues = [];
-  const igBase = "https://www." + "instagram.com/";
-  const fbBase = "https://www." + "facebook.com/";
   for (const el of elements) {
     const tags = el.tags || {};
     const lat = el.lat ?? el.center?.lat;
@@ -249,15 +222,13 @@ export function normalize(elements, iso) {
     if (!tags.name) continue;
     const rawKind = tags.amenity || tags["disused:amenity"] || tags["was:amenity"];
     if (!VENUE_AMENITIES.test(rawKind || "")) continue;
+    const closed = !tags.amenity || tags.opening_hours === "off";
 
+    const description = [tags.description, tags["description:pt"], tags["description:en"]].filter(Boolean).join(" ");
     const tagText = Object.entries(tags)
-      .filter(([k]) => /^(genre|music|live_music|description|amenity|club)/.test(k) && k !== "live_music")
+      .filter(([k]) => /^(genre|music|live_music|description)/.test(k) && k !== "live_music")
       .map(([k, v]) => `${k} ${v}`)
       .join(" ");
-    if (isExcludedVenue(tags.name, tagText)) continue;
-
-    const closed = !tags.amenity || tags.opening_hours === "off";
-    const description = [tags.description, tags["description:pt"], tags["description:en"]].filter(Boolean).join(" ");
     const { signals, genres } = signalsFor({ name: tags.name, kind: rawKind, description, tagText, liveTag: tags.live_music === "yes" });
 
     const street = [tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join(" ");
@@ -276,8 +247,8 @@ export function normalize(elements, iso) {
       _needsCity: !city,
       address: [street, tags["addr:postcode"], city].filter(Boolean).join(", "),
       website: safeUrl(tags.website || tags["contact:website"] || tags.url),
-      instagram: social(tags["contact:instagram"] || tags.instagram, igBase),
-      facebook: social(tags["contact:facebook"] || tags.facebook, fbBase),
+      instagram: social(tags["contact:instagram"] || tags.instagram, "https://www.instagram.com/"),
+      facebook: social(tags["contact:facebook"] || tags.facebook, "https://www.facebook.com/"),
       hours: closed ? "" : tags.opening_hours || "",
       description: tags.description || tags["description:pt"] || "",
       genres,
