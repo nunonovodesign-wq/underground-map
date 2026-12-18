@@ -398,7 +398,8 @@ function mergeExtras(venues, community, overrides) {
     if (!v) continue;
     Object.assign(v, B.sanitizeData(o.data, genres));
     v.verified = true;
-    if (!v.sources.includes("comunidade")) v.sources.push("comunidade");
+    if (!Array.isArray(v.sources)) v.sources = [];
+if (!v.sources.includes("comunidade")) v.sources.push("comunidade");
     if (v.confidence === "low") v.confidence = "medium";
   }
   for (const c of community) {
