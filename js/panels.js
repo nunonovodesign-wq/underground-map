@@ -63,7 +63,7 @@ function field(label, input, hint) {
 export function openAuth(then) {
   const msg = msgBox();
   let tab = "in";
-  let pending = null; // { email } à espera do código
+  let pending = null;
   const body = h("div", {});
   const box = openModal("Entrar", body);
   const title = box.querySelector("h3");
@@ -183,7 +183,6 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
         data.lat = g.lat; data.lon = g.lon; data.country = g.country || "PT";
       }
       if (isEdit) {
-        // Só vai o que mudou, para o administrador ver a diferença.
         payload = {};
         for (const [k, v] of Object.entries(data)) {
           const old = k === "genres" ? (base.genres || []).slice().sort().join(",") : String(base[k] ?? "");
@@ -211,7 +210,6 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
   openModal(isEdit ? "Sugerir alteração" : "Sugerir espaço", form);
 }
 
-// Entrada pública: pede login se for preciso e abre o formulário.
 export async function suggest(venue = null) {
   if (!ctx.me) return openAuth(() => setTimeout(() => suggest(venue), 300));
   openSuggest({ venue });
@@ -381,7 +379,7 @@ export function openAdmin(tabName = "sug") {
           ...(com.length ? com.map((c) => h("div", { class: "card slim" }, h("b", {}, (c.data && c.data.name) || c.id),
             h("button", { type: "button", class: "link", onclick: async () => { if (confirm("Remover este espaço do mapa?")) { await B.deleteCommunity(c.id); ctx.onDataChanged(); render(); } } }, "Remover"))) : [h("p", { class: "hint" }, "Nenhum.")]),
           h("h4", {}, `Correções aplicadas (${ov.length})`),
-          ...(ov.length ? ov.map((o) => h("div", { class: "card slim" }, h("b", {}, (ctx.getVenue(o.venue_id) || {}).name || o.venue_id),
+          ...(ov.length ? ov.map((o) => h("div", { class: "card slim" }, h("b", {}, ((o.data && o.data.name) || (ctx.getVenue(o.venue_id) || {}).name || o.venue_id) + (o.data && o.data.hidden ? " (oculto)" : "")),
             h("button", { type: "button", class: "link", onclick: async () => { if (confirm("Anular esta correção?")) { await B.deleteOverride(o.venue_id); ctx.onDataChanged(); render(); } } }, "Anular"))) : [h("p", { class: "hint" }, "Nenhuma.")]));
       } catch (e) { wrap.replaceChildren(h("p", { class: "msg err" }, errText(e))); }
     })();
@@ -389,7 +387,6 @@ export function openAdmin(tabName = "sug") {
   }
 
   render();
-  // Se fechar sem guardar, volta ao aspeto guardado.
   new MutationObserver((_m, obs) => { if (!document.body.contains(box)) { applyTheme(ctx.site); ctx.preview && ctx.preview(ctx.site); obs.disconnect(); } }).observe(document.body, { childList: true });
 }
 
