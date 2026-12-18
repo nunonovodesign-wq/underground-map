@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#07080d">
   <title>Underground Map</title>
   <meta name="description" content="Atlas digital de bares, clubes e salas de música underground: rock, punk, metal, hardcore, indie e mais.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -90,11 +90,10 @@
       <ul id="list"></ul>
 
       <footer class="foot">
-        <button id="suggest" type="button" class="pill accent suggest" hidden>+ Sugerir espaço</button>
+        <button id="suggest" type="button" style="display:none" hidden></button>
         <p id="foot-custom" class="foot-custom" hidden></p>
-        Dados © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contribuidores do OpenStreetMap</a> (ODbL),
-        <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps</a> (CDLA Permissive 2.0 / Apache 2.0), sites dos próprios espaços e contributos da comunidade.
-        Géneros e níveis de confiança são estimados automaticamente e podem ter erros.
+        Dados © <a href="https://openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL) ·
+        <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a> (CDLA 2.0 / Apache 2.0). Informação gerada automaticamente.
       </footer>
     </div>
   </aside>
@@ -102,7 +101,7 @@
   <div id="loading" class="glass">A carregar espaços…</div>
   <article id="ficha" class="glass" hidden></article>
 
-  <script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
