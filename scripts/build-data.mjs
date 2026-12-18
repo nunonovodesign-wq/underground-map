@@ -5,7 +5,7 @@ import { fetchOverture } from "./lib/overture.mjs";
 import { mergeVenues } from "./lib/merge.mjs";
 import { enrichWithWebsites, readCache, writeCache } from "./lib/web.mjs";
 import { loadCurated } from "./lib/curated.mjs";
-import { createGeocoder } from "./lib/geocode.mjs";
+import { openGeocoder } from "./lib/geocode.mjs";
 
 const COUNTRIES = ["PT"];
 const OUT_FILE = "data/venues.json";
@@ -23,7 +23,7 @@ async function readPreviousVenues() {
 }
 
 async function main() {
-  const geo = await createGeocoder(GEO_CACHE_FILE);
+    const geo = await openGeocoder(GEO_CACHE_FILE);
   const curated = await loadCurated("data/curated.json", geo);
   await geo.save();
 
