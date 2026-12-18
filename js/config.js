@@ -6,7 +6,7 @@ export const CONFIG = {
   // Contas, sugestões e painel de administração (Supabase, gratuito). Deixa vazio para desligar.
   // Estes dois valores são públicos por desenho (a segurança está nas regras da base de dados).
   supabaseUrl: "https://epearqjqnudioubuinpa" + ".supabase.co",
-  supabaseKey: "sb_publishable_2VydpM_uFVqJR_P6YBb6IQ_XSIMTbGX",
+  supabaseKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVwZWFycWpxbnVkaW91YnVpbnBhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NDgxMDEsImV4cCI6MjExMzEyNDEwMX0.Vg3VXDEGxdo8815s5dDy3ejfcH4pvq9KcxlGGUH8WNk",
   countries: ["PT"],
   countryNames: { PT: "Portugal", ES: "España", FR: "France", DE: "Deutschland", GB: "United Kingdom" },
   dataUrl: "data/venues.json",
