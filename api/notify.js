@@ -27,13 +27,13 @@ export default async function handler(req, res) {
     const [sub] = await sb(`submissions?id=eq.${id}&select=email,data,status,admin_note`, token);
     if (!sub || sub.status !== decision) return res.status(409).json({ error: "Estado da sugestão não corresponde" });
 
-    const name = String((sub.data && sub.data.name) || "o teu espaço").slice(0, 120);
+    const name = String((sub.data && sub.data.name) || "a tua sugestão").slice(0, 120);
     const motivo = String(sub.admin_note || note || "").slice(0, 400);
     const link = SITE_URL ? `\n\n${SITE_URL}` : "";
     const subject = decision === "approved" ? `${SITE_NAME}: a tua sugestão foi aceite` : `${SITE_NAME}: precisamos que reveja a tua sugestão`;
     const text = decision === "approved"
-      ? `Olá!\n\nBoas notícias: "${name}" foi aceite e já aparece no mapa.${link}\n\nObrigado por contribuíres.`
-      : `Olá!\n\nNão foi possível aceitar "${name}" tal como foi enviado.${motivo ? `\n\nMotivo: ${motivo}` : ""}\n\nPor favor revê as informações e volta a submeter (em "As minhas sugestões" podes abrir a sugestão e corrigi-la).${link}\n\nObrigado!`;
+      ? `Olá!\n\nBoas notícias: ${name} foi aceite e já aparece no mapa.${link}\n\nObrigado por contribuíres.`
+      : `Olá!\n\nNão foi possível aceitar ${name} tal como foi enviada.${motivo ? `\n\nMotivo: ${motivo}` : ""}\n\nPor favor revê as informações e volta a submeter (em "As minhas sugestões" podes abrir a sugestão e corrigi-la).${link}\n\nObrigado!`;
 
     const mail = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD } });
     await mail.sendMail({ from: `"${SITE_NAME}" <${GMAIL_USER}>`, to: sub.email, subject, text });
