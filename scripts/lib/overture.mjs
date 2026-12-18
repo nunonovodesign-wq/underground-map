@@ -1,7 +1,7 @@
 // Fonte 2: Overture Maps. Corre o script Python (DuckDB) e converte para o formato do site.
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { signalsFor, rate, safeUrl, fold } from "../../js/classify.mjs";
+import { signalsFor, rate, safeUrl, fold, isExcludedVenue } from "../../js/classify.mjs";
 
 const run = promisify(execFile);
 
@@ -25,8 +25,11 @@ function socialUrl(list, host) {
 
 // `row` é uma linha devolvida pelo script Python.
 export function venueFromOverture(row, iso) {
+  const rawTags = [row.category, ...(row.alternate_categories || [])].filter(Boolean).join(" ");
+  if (isExcludedVenue(row.name, rawTags)) return null;
+
   const kind = kindFromCategory(row.category);
-  const tagText = [row.category, ...(row.alternate_categories || [])].filter(Boolean).join(" ").replace(/_/g, " ");
+  const tagText = rawTags.replace(/_/g, " ");
   const { signals, genres } = signalsFor({ name: row.name, kind, tagText });
   const addr = row.address || {};
 
@@ -61,7 +64,7 @@ export function venueFromOverture(row, iso) {
     genres,
     signals,
     sources: ["overture"],
-    _overtureConfidence: Number(row.confidence) || 0,
+    overtureConfidence: Number(row.confidence) || 0,
   };
   return rate(v);
 }
@@ -72,7 +75,7 @@ export async function fetchOverture(countries) {
     try {
       const { stdout } = await run("python3", ["scripts/fetch_overture.py", iso], { maxBuffer: 1 << 29 });
       const rows = JSON.parse(stdout || "[]");
-      const venues = rows.map((r) => venueFromOverture(r, iso));
+      const venues = rows.map((r) => venueFromOverture(r, iso)).filter(Boolean);
       console.log(`Overture: ${iso} -> ${venues.length} lugares`);
       all.push(...venues);
     } catch (e) {
