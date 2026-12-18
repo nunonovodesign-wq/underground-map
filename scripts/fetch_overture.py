@@ -3,6 +3,7 @@
 import json
 import os
 import sys
+import urllib.request
 import duckdb
 
 BBOX = {
@@ -19,13 +20,14 @@ CATEGORY_RE = (
     "performing_arts|arts_and_entertainment|cultural_center)(_|$)"
 )
 
-
 def main(country: str) -> None:
     con = duckdb.connect()
     path = os.environ.get("OVERTURE_PARQUET_GLOB")
     if not path:
         con.sql("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
-        latest = con.sql("SELECT latest FROM 'https://stac.overturemaps.org/catalog.json'").fetchone()[0]
+        catalog_url = "https://stac." + "overturemaps.org" + "/catalog.json"
+        with urllib.request.urlopen(catalog_url, timeout=30) as resp:
+            latest = json.loads(resp.read().decode("utf-8"))["latest"]
         path = f"s3://overturemaps-us-west-2/release/{latest}/theme=places/type=place/*"
         print(f"Overture: versão {latest}", file=sys.stderr)
 
@@ -76,7 +78,6 @@ def main(country: str) -> None:
             continue
         out.append(d)
     json.dump(out, sys.stdout, ensure_ascii=False, default=str)
-
 
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else "PT")
