@@ -1,4 +1,18 @@
-// Classificação de espaços e géneros musicais (PT/ES/FR/DE/GB).
+// Lógica partilhada entre o navegador e o construtor de dados.
+// Tem de ser puro (sem APIs de browser nem de Node) para correr nos dois lados.
+
+export const GENRES = [
+  { id: "rock", label: "Rock", re: /\b(rock|garage|psych|psychedelic|stoner|grunge|post\W?rock|alt\W?rock|kraut)\b/i },
+  { id: "punk", label: "Punk", re: /\b(punk|post\W?punk|crust|anarcho|oi!|skate\W?punk|electro\W?punk)\b/i },
+  { id: "hardcore", label: "Hardcore", re: /\b(hardcore|hc|metalcore|deathcore|grindcore|powerviolence|beatdown|emo|screamo)\b/i },
+  { id: "metal", label: "Metal", re: /\b(metal|heavy\W?metal|black\W?metal|death\W?metal|doom|sludge|thrash|stoner\W?metal)\b/i },
+  { id: "indie", label: "Indie / Alt", re: /\b(indie|alternativ[eo]|shoegaze|dream\W?pop|noise|experimental|avant\W?garde|lo\W?fi)\b/i },
+  { id: "jazz", label: "Jazz / Blues", re: /\b(jazz|blues|free\W?jazz|improvis|bebop|swing|soul|funk|afrobeat)\b/i },
+  { id: "electronic", label: "Eletrónica", re: /\b(techno|house|acid|electro|drum\W?&?\W?bass|dnb|jungle|breakbeat|dubstep|ambient|idm|ebm|industrial|darkwave|synth|trance|minimal|clubbing|dub|reggae|hip\W?hop|rap|disco|italo|dj\W?sets?)\b/i },
+];
+
+export const LIVE_RE = /\b(live\W?music|musica\W?ao\W?vivo|concertos?|concerts?|gigs?|live\W?acts?|palco|stage|dj\W?sets?|pista|clubbing|associacao\W?cultural|coletivo)\b/i;
+
 export const fold = (s) =>
   String(s || "")
     .normalize("NFD")
@@ -10,61 +24,61 @@ export function safeUrl(u) {
   if (!s) return "";
   try {
     const url = new URL(/^https?:\/\//i.test(s) ? s : "https://" + s);
-    return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+    return /^https?:$/.test(url.protocol) ? url.href : "";
   } catch {
     return "";
   }
 }
 
-const GENRES = [
-  ["rock", /\b(rock|garage|psych|psychedelic|stoner|grunge|post\W?rock|alt\W?rock)\b/],
-  ["punk", /\b(punk|post\W?punk|crust|d\W?beat|oi!|skate\W?punk|electro\W?punk)\b/],
-  ["hardcore", /\b(hardcore|hxc|grindcore|powerviolence|emo|screamo)\b/],
-  ["metal", /\b(metal|heavy\W?metal|black\W?metal|death\W?metal|doom|sludge|thrash)\b/],
-  ["indie", /\b(indie|shoegaze|dream\W?pop|lo\W?fi|synth\W?pop|new\W?wave|darkwave)\b/],
-  ["jazz", /\b(jazz|blues|free\W?jazz|improvisation|improvisada|fusion|soul|funk)\b/],
-  ["electronic", /\b(techno|house|electronic|eletronica|electronica|dnb|drum\W?and\W?bass|jungle|dubstep|ambient|experimental|noise|industrial|ebm|acid|trance|breakbeat|ukg|dub|reggae|afrobeat|hip\W?hop|rap|disco|italo|clubbing)\b/],
-];
-
-const LIVE_RE = /\b(live\W?music|musica\W?ao\W?vivo|concertos?|concerts?|gigs?|shows?|dj\W?sets?|palco|stage|pista|associacao\W?cultural|coletivo)\b/;
-const NAME_MUSIC_RE = /\b(rock|punk|metal|jazz|blues|techno|club|clube|live|music|musica|concert|disco|fado|indie|sound|groove|beat|sub|underground)\b/;
+export function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
 
 export function detectGenres(text) {
   const f = fold(text);
   const out = [];
-  for (const [g, re] of GENRES) if (re.test(f)) out.push(g);
+  for (const g of GENRES) {
+    if (g.re.test(f)) out.push(g.id);
+  }
   return out;
 }
 
 export const hasLive = (text) => LIVE_RE.test(fold(text));
 
-export function signalsFor({ name = "", kind = "bar", tagText = "", website = "" } = {}) {
-  const signals = [];
+export function signalsFor({ name = "", kind = "", tagText = "", website = "" } = {}) {
   const full = `${name} ${tagText}`;
-  if (kind === "music_venue") signals.push("sala_espetaculos");
+  const signals = [];
+  if (kind === "music_venue") signals.push("sala_concertos");
   if (kind === "club") signals.push("clube");
   if (hasLive(full)) signals.push("ao_vivo");
-  if (NAME_MUSIC_RE.test(fold(name))) signals.push("nome_musical");
   const genres = detectGenres(full);
-  if (genres.length) signals.push("genero_detetado");
+  if (genres.length) signals.push("genero");
   if (website) signals.push("tem_site");
   return { signals, genres };
 }
 
 export function rate(v) {
-  const s = new Set(v.signals || []);
+  const sig = new Set(v.signals || []);
   let score = 0;
-  if (v.verified) score += 5;
-  if (s.has("sala_espetaculos")) score += 2;
-  if (s.has("clube")) score += 1.5;
-  if (s.has("ao_vivo") || s.has("site_ao_vivo")) score += 1.5;
-  if (s.has("genero_detetado") || s.has("site_genero")) score += 1.5;
-  if (s.has("site_eventos")) score += 2;
-  if (s.has("nome_musical")) score += 1;
-  if (v.website || v.instagram || v.facebook) score += 0.5;
+  if (sig.has("curadoria")) score += 5;
+  if (sig.has("sala_concertos") || sig.has("clube")) score += 2;
+  if (sig.has("ao_vivo") || sig.has("site_ao_vivo")) score += 2;
+  if (sig.has("genero") || sig.has("site_genero")) score += 2;
+  if (sig.has("site_eventos")) score += 2;
+  if (sig.has("tem_site")) score += 1;
   if ((v.sources || []).length > 1) score += 1;
-  v.score = Math.round(score * 10) / 10;
-  v.confidence = score >= 3.5 ? "high" : score >= 1.5 ? "medium" : "low";
+
+  v.score = score;
+  if (v.verified || score >= 5) v.confidence = "high";
+  else if (score >= 2) v.confidence = "medium";
+  else v.confidence = "low";
   return v;
 }
 
@@ -72,12 +86,14 @@ export function buildQuery(country = "PT") {
   return `[out:json][timeout:60];
 area["ISO3166-1"="${country}"][admin_level=2]->.a;
 (
-  nwr["amenity"="music_venue"](area.a);
-  nwr["amenity"="nightclub"](area.a);
-  nwr["amenity"="arts_centre"](area.a);
-  nwr["club"="music"](area.a);
-  nwr["amenity"~"^(bar|pub)$"]["live_music"](area.a);
-  nwr["amenity"~"^(bar|pub)$"]["name"~"rock|punk|metal|jazz|blues|techno|club|clube|live|music|concert|disco|fado|indie",i](area.a);
+  node["amenity"~"^(music_venue|nightclub|concert_hall|arts_centre)$"](area.a);
+  way["amenity"~"^(music_venue|nightclub|concert_hall|arts_centre)$"](area.a);
+  node["club"="music"](area.a);
+  way["club"="music"](area.a);
+  node["amenity"~"^(bar|pub)$"]["live_music"](area.a);
+  way["amenity"~"^(bar|pub)$"]["live_music"](area.a);
+  node["amenity"~"^(bar|pub)$"]["name"~"(rock|punk|metal|jazz|blues|techno|club|live|music|concert|disco|fado|indie)",i](area.a);
+  way["amenity"~"^(bar|pub)$"]["name"~"(rock|punk|metal|jazz|blues|techno|club|live|music|concert|disco|fado|indie)",i](area.a);
 );
 out center tags;`;
 }
