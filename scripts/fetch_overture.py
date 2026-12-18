@@ -19,6 +19,7 @@ CATEGORY_RE = (
     "performing_arts|arts_and_entertainment|cultural_center)(_|$)"
 )
 
+
 def main(country: str) -> None:
     con = duckdb.connect()
     path = os.environ.get("OVERTURE_PARQUET_GLOB")
@@ -75,6 +76,7 @@ def main(country: str) -> None:
             continue
         out.append(d)
     json.dump(out, sys.stdout, ensure_ascii=False, default=str)
+
 
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else "PT")
