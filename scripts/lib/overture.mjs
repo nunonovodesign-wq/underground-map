@@ -64,7 +64,7 @@ export function venueFromOverture(row, iso) {
     genres,
     signals,
     sources: ["overture"],
-    overtureConfidence: Number(row.confidence) || 0,
+    _overtureConfidence: Number(row.confidence) || 0,
   };
   return rate(v);
 }
