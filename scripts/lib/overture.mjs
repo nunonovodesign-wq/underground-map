@@ -7,8 +7,8 @@ const run = promisify(execFile);
 
 export function kindFromCategory(cat) {
   const c = fold(cat);
-  if (/(music_venue|live_music|jazz_and_blues|rock_club|concert_hall|music_and_show)/.test(c)) return "music_venue";
-  if (/(night_?club|dance_club)/.test(c)) return "nightclub";
+  if (/(music_venue|live_music|jazz_and_blues|rock_club|concert_hall|music_and_show|performing_arts|cultural_center)/.test(c)) return "music_venue";
+  if (/(night_?club|dance_club|clubbing)/.test(c)) return "nightclub";
   if (/(^|_)pub(_|$)|irish_pub/.test(c)) return "pub";
   return "bar";
 }
@@ -26,9 +26,22 @@ function socialUrl(list, host) {
 // `row` é uma linha devolvida pelo script Python.
 export function venueFromOverture(row, iso) {
   const kind = kindFromCategory(row.category);
-  const { signals, genres } = signalsFor({ name: row.name, kind });
+  const tagText = [row.category, ...(row.alternate_categories || [])].filter(Boolean).join(" ").replace(/_/g, " ");
+  const { signals, genres } = signalsFor({ name: row.name, kind, tagText });
   const addr = row.address || {};
-  const website = safeUrl((row.websites || [])[0]);
+
+  const allUrls = [...(row.websites || []), ...(row.socials || [])];
+  let website = "";
+  for (const raw of allUrls) {
+    const u = safeUrl(raw);
+    if (!u) continue;
+    const h = new URL(u).hostname.replace(/^www\./, "");
+    if (!/(instagram\.com|facebook\.com|fb\.com|tiktok\.com)/.test(h)) {
+      website = u;
+      break;
+    }
+  }
+
   const v = {
     id: `o${String(row.id).replace(/[^a-z0-9]/gi, "").slice(0, 14)}`,
     osm: "",
@@ -41,8 +54,8 @@ export function venueFromOverture(row, iso) {
     city: addr.locality || "",
     address: [addr.freeform, addr.postcode, addr.locality].filter(Boolean).join(", "),
     website,
-    instagram: socialUrl(row.socials, "instagram.com"),
-    facebook: socialUrl(row.socials, "facebook.com"),
+    instagram: socialUrl(allUrls, "instagram.com"),
+    facebook: socialUrl(allUrls, "facebook.com"),
     hours: "",
     description: "",
     genres,

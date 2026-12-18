@@ -15,10 +15,10 @@ const host = (u) => {
 export function isSame(a, b) {
   const d = haversine(a.lat, a.lon, b.lat, b.lon);
   const na = norm(a.name), nb = norm(b.name);
-  if (na && na === nb && d < 400) return true;
-  if (na.length >= 5 && nb.length >= 5 && (na.includes(nb) || nb.includes(na)) && d < 100) return true;
+  if (na && na === nb && d < 0.4) return true;
+  if (na.length >= 5 && nb.length >= 5 && (na.includes(nb) || nb.includes(na)) && d < 0.1) return true;
   const ha = host(a.website), hb = host(b.website);
-  return !!(ha && ha === hb && d < 500);
+  return !!(ha && ha === hb && d < 0.5);
 }
 
 function absorb(main, other) {
