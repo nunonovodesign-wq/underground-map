@@ -143,20 +143,28 @@ export const KIND_LABEL = {
 const VENUE_AMENITIES = /^(music_venue|nightclub|bar|pub)$/;
 const IGNORE_BRANDS = /hard rock (cafe|hotel)/g;
 
-export function buildQuery(iso) {
+// `bbox` = [sul, oeste, norte, este] (opcional): permite pedir o país por pedaços mais leves.
+export function buildQuery(iso, bbox = null) {
+  const box = bbox ? `(${bbox.join(",")})` : "";
+  const places = bbox ? "" : '\n  node["place"~"^(city|town)$"](area.a);';
   return `[out:json][timeout:180];
 area["ISO3166-1"="${iso}"][admin_level=2]->.a;
 (
-  nwr["amenity"="music_venue"](area.a);
-  nwr["amenity"="nightclub"](area.a);
-  nwr["amenity"~"^(bar|pub)$"]["live_music"="yes"](area.a);
-  nwr["amenity"~"^(bar|pub)$"]["name"~"rock|roque|punk|metal|hardcore|jazz|blues|underground|indie|garage|grunge|rockabilly|vinyl|vinil|ao vivo|concerto|alternativ|psicad|noise|techno|funk|soul|ska |live",i](area.a);
-  nwr["disused:amenity"~"^(music_venue|nightclub)$"]["name"](area.a);
-  nwr["was:amenity"~"^(music_venue|nightclub)$"]["name"](area.a);
-  node["place"~"^(city|town)$"](area.a);
+  nwr["amenity"="music_venue"](area.a)${box};
+  nwr["amenity"="nightclub"](area.a)${box};
+  nwr["amenity"~"^(bar|pub)$"]["live_music"="yes"](area.a)${box};
+  nwr["amenity"~"^(bar|pub)$"]["name"~"rock|roque|punk|metal|hardcore|jazz|blues|underground|indie|garage|grunge|rockabilly|vinyl|vinil|ao vivo|concerto|alternativ|psicad|noise|techno|funk|soul|ska |live",i](area.a)${box};
+  nwr["disused:amenity"~"^(music_venue|nightclub)$"]["name"](area.a)${box};
+  nwr["was:amenity"~"^(music_venue|nightclub)$"]["name"](area.a)${box};${places}
 );
 out center tags;`;
 }
+
+// Só as cidades e vilas (para atribuir a cidade a cada espaço). Pedido leve.
+export const buildPlacesQuery = (iso) => `[out:json][timeout:120];
+area["ISO3166-1"="${iso}"][admin_level=2]->.a;
+node["place"~"^(city|town)$"](area.a);
+out tags center;`;
 
 export function detectGenres(text) {
   const t = fold(text).replace(IGNORE_BRANDS, " ");

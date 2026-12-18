@@ -12,5 +12,16 @@
     "confidence": "high",
     "verified": true,
     "note": "Sala underground de rock e punk, com muitos concertos."
+  },
+  {
+    "name": "Ferro Bar",
+    "city": "Porto",
+    "country": "PT",
+    "address": "Rua da Madeira 84, Porto",
+    "kind": "bar",
+    "genres": [],
+    "confidence": "medium",
+    "verified": false,
+    "note": "Bar com concertos e DJ sets regulares (fonte: Agenda Porto)."
   }
 ]

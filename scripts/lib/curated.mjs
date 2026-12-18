@@ -36,7 +36,7 @@ export function venueFromEntry(e, { prefix = "c", extraSource = "curadoria" } = 
   return rate(v);
 }
 
-export async function loadCurated(file, geoCache) {
+export async function loadCurated(file, geoCache, prevById = new Map()) {
   let list = [];
   try {
     list = JSON.parse(await readFile(file, "utf8"));
@@ -48,7 +48,9 @@ export async function loadCurated(file, geoCache) {
     if (!e || !e.name) continue;
     const v = venueFromEntry(e);
     if (v.lat == null || v.lon == null) {
-      const g = await geocode([v.address, v.city, v.country].filter(Boolean).join(", "), v.country, geoCache);
+      let g = await geocode([v.address, v.city, v.country].filter(Boolean).join(", "), v.country, geoCache);
+      const old = prevById.get(v.id);
+      if (!g && old && Number.isFinite(old.lat)) g = { lat: old.lat, lon: old.lon }; // falhou agora: usa as coordenadas anteriores
       if (!g) {
         console.warn("Curadoria: sem coordenadas, ignorado:", v.name);
         continue;

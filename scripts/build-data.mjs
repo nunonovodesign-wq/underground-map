@@ -19,28 +19,38 @@ const geoFile = "data/geocode-cache.json";
 const webFile = "data/web-cache.json";
 const geo = await loadGeoCache(geoFile);
 
+// Execução anterior: rede de segurança. Se uma fonte falhar hoje, não perdemos o que ela já tinha dado.
+let prev = [];
+try {
+  prev = JSON.parse(await readFile(OUT, "utf8")).venues || [];
+} catch {}
+const prevById = new Map(prev.map((v) => [v.id, v]));
+const fromPrev = (source) => prev.filter((v) => (v.sources || []).includes(source) && !(v.sources || []).includes("curadoria"));
+
 let osm = [];
+let osmComplete = false;
 try {
   osm = await fetchOsm(countries);
+  osmComplete = osm.complete !== false;
 } catch (e) {
   console.warn("OSM indisponível (servidores Overpass sobrecarregados):", String(e.message || e).slice(0, 300));
 }
-if (!osm.length && !process.env.ALLOW_EMPTY) {
-  try {
-    const prev = JSON.parse(await readFile(OUT, "utf8"));
-    const prevOsm = (prev.venues || []).filter((v) => Array.isArray(v.sources) && v.sources.includes("osm"));
-    if (prevOsm.length) {
-      console.warn(`OSM não devolveu nada: a reutilizar ${prevOsm.length} espaços OSM anteriores.`);
-      osm = prevOsm;
-    } else {
-      console.warn("OSM não devolveu nada e não há cache anterior: a prosseguir com Overture e Curadoria.");
-    }
-  } catch {
-    console.warn("OSM não devolveu nada: a prosseguir com Overture e Curadoria.");
-  }
+if (!osmComplete) {
+  // Pedido incompleto ou falhado: junta o que veio agora com o que já tínhamos do OSM (o novo prevalece).
+  const old = fromPrev("osm");
+  const have = new Set(osm.map((v) => v.id));
+  const extra = old.filter((v) => !have.has(v.id));
+  osm = [...osm, ...extra];
+  console.warn(`OSM incompleto: a manter ${extra.length} espaços da execução anterior (${osm.length} no total).`);
 }
-const overture = process.env.SKIP_OVERTURE ? [] : await fetchOverture(countries);
-const curated = await loadCurated("data/curated.json", geo);
+if (!osm.length && !process.env.ALLOW_EMPTY) console.warn("OSM sem dados e sem cache anterior: a prosseguir com as outras fontes.");
+
+let overture = process.env.SKIP_OVERTURE ? [] : await fetchOverture(countries);
+if (!overture.length && !process.env.SKIP_OVERTURE) {
+  overture = fromPrev("overture");
+  console.warn(`Overture sem resultados: a manter ${overture.length} espaços da execução anterior.`);
+}
+const curated = await loadCurated("data/curated.json", geo, prevById);
 const community = [];
 
 let venues = mergeVenues([curated, community, osm, overture]);
@@ -71,6 +81,13 @@ for (const v of venues) {
   delete v.confidenceFixed;
 }
 venues.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "pt"));
+
+// Trava de segurança: se o resultado encolher muito, algo falhou; não escreve por cima do bom.
+if (prev.length >= 50 && venues.length < prev.length * 0.8 && !process.env.FORCE_WRITE) {
+  console.error(`Resultado suspeito: ${venues.length} espaços contra ${prev.length} na execução anterior. A manter o ficheiro anterior (FORCE_WRITE=1 para forçar).`);
+  await saveGeoCache(geoFile, geo);
+  process.exit(0);
+}
 
 await saveGeoCache(geoFile, geo);
 await writeFile(OUT, JSON.stringify({ generated: new Date().toISOString(), countries, count: venues.length, venues }) + "\n");

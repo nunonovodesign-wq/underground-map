@@ -115,5 +115,11 @@ grant execute on function public.review_submission(uuid, text, text) to authenti
 grant execute on function public.is_admin() to anon, authenticated;
 grant execute on function public.pending_count() to authenticated;
 
--- 6) Torna-te administrador (troca pelo teu email DEPOIS de te registares no site):
+-- 6) Permissões das tabelas (o Supabase novo já não as dá por omissão). As regras RLS acima continuam a mandar.
+grant usage on schema public to anon, authenticated;
+grant select on all tables in schema public to anon, authenticated;
+grant insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
+-- 7) Torna-te administrador (troca pelo teu email DEPOIS de te registares no site):
 -- update public.profiles set is_admin = true where id = (select id from auth.users where email = 'o-teu-email@exemplo.com');

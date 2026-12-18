@@ -260,11 +260,15 @@ export async function enrichWithWebsites(items, { cache, limit = 150, concurrenc
     Array.from({ length: concurrency }, async () => {
       while (i < batch.length) {
         const job = batch[i++];
+        let res;
         try {
-          cache[job.key] = await inspect(job.website);
+          res = await inspect(job.website);
         } catch (e) {
-          cache[job.key] = { t: new Date().toISOString(), ok: false };
+          res = { t: new Date().toISOString(), ok: false };
         }
+        // Uma falha passageira não apaga o que já se sabia do site.
+        if (res.ok || !(cache[job.key] && cache[job.key].ok)) cache[job.key] = res;
+        else cache[job.key] = { ...cache[job.key], t: new Date().toISOString() };
       }
     })
   );
