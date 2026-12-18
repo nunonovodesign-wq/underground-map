@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
-"""Fonte 2: Overture Maps (lugares). Escreve JSON para o stdout.
-
-Uso:  python3 scripts/fetch_overture.py PT
-Variáveis de ambiente (testes): OVERTURE_PARQUET_GLOB aponta para parquet local.
-"""
+"""Fonte 2: Overture Maps (lugares). Escreve JSON para o stdout."""
 import json
 import os
 import sys
-
 import duckdb
 
-# Caixa aproximada por país (Portugal continental e ilhas).
 BBOX = {
     "PT": (-31.5, 29.5, -6.0, 42.3),
     "ES": (-18.5, 27.4, 4.5, 43.9),
@@ -19,19 +13,18 @@ BBOX = {
     "GB": (-8.7, 49.8, 1.9, 60.9),
 }
 
-# Categorias relevantes. O esquema muda entre versões, por isso usamos símbolos inteiros.
 CATEGORY_RE = (
     "(^|_)(bar|pub|night_?club|dance_club|music_venue|live_music|jazz_and_blues|rock_club|"
-    "concert_hall|karaoke|lounge|brewery|beer_bar|dive_bar|irish_pub|cocktail_bar|music_and_show)(_|$)"
+    "concert_hall|karaoke|lounge|brewery|beer_bar|dive_bar|irish_pub|cocktail_bar|music_and_show|"
+    "performing_arts|arts_and_entertainment|cultural_center)(_|$)"
 )
-
 
 def main(country: str) -> None:
     con = duckdb.connect()
     path = os.environ.get("OVERTURE_PARQUET_GLOB")
     if not path:
         con.sql("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
-        latest = con.sql("SELECT latest FROM 'https://stac.overturemaps.org/catalog.json'").fetchone()[0]
+        latest = con.sql("SELECT latest FROM 'https://overturemaps.org'").fetchone()[0]
         path = f"s3://overturemaps-us-west-2/release/{latest}/theme=places/type=place/*"
         print(f"Overture: versão {latest}", file=sys.stderr)
 
@@ -41,11 +34,12 @@ def main(country: str) -> None:
         cat_parts.append("taxonomy.primary")
     if "categories" in cols:
         cat_parts.append("categories.primary")
+        cat_parts.append("array_to_string(categories.alternate, ',')")
     if "basic_category" in cols:
         cat_parts.append("basic_category")
     if not cat_parts:
         raise SystemExit("Overture: sem coluna de categorias reconhecida")
-    cat = "COALESCE(" + ", ".join(cat_parts) + ")"
+    cat = "concat_ws(',', " + ", ".join(cat_parts) + ")"
     status = "operating_status" if "operating_status" in cols else "NULL"
     websites = "websites" if "websites" in cols else "NULL"
     socials = "socials" if "socials" in cols else "NULL"
@@ -81,7 +75,6 @@ def main(country: str) -> None:
             continue
         out.append(d)
     json.dump(out, sys.stdout, ensure_ascii=False, default=str)
-
 
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else "PT")
