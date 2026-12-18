@@ -17,8 +17,9 @@
 
   <header class="bar glass">
     <a class="logo" href="./" aria-label="Underground Map">
-      <span class="mark" aria-hidden="true"></span>
-      <span class="word">UNDERGROUND<b>MAP</b></span>
+      <img id="logo-img" class="logo-img" alt="" hidden>
+      <span class="mark" id="logo-mark" aria-hidden="true"></span>
+      <span class="word" id="logo-word"><span id="brand1">UNDERGROUND</span><b id="brand2">MAP</b></span>
     </a>
     <span class="live"><i></i><span id="top-count">–</span></span>
     <span class="grow"></span>
@@ -28,8 +29,9 @@
     </div>
     <button id="near" type="button" class="pill accent">
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg>
-      <span>Perto de mim</span>
+      <span id="near-label">Perto de mim</span>
     </button>
+    <button id="user-btn" type="button" class="pill" hidden>Entrar</button>
     <button id="toggle-panel" type="button" class="pill" aria-expanded="false" aria-controls="panel">Filtros</button>
   </header>
 
@@ -42,11 +44,11 @@
       </div>
 
       <section>
-        <h2>Género</h2>
+        <h2 id="t-genre">Género</h2>
         <div class="chips" id="genre-chips"></div>
       </section>
       <section>
-        <h2>Tipo de espaço</h2>
+        <h2 id="t-kind">Tipo de espaço</h2>
         <div class="chips" id="kind-chips"></div>
       </section>
       <section class="two">
@@ -88,7 +90,8 @@
       <ul id="list"></ul>
 
       <footer class="foot">
-        <a id="suggest" class="pill suggest" href="https://github.com/nunonovodesign-wq/underground-map/issues/new?template=sugerir-espaco.yml" target="_blank" rel="noopener">+ Sugerir espaço</a>
+        <button id="suggest" type="button" class="pill accent suggest" hidden>+ Sugerir espaço</button>
+        <p id="foot-custom" class="foot-custom" hidden></p>
         Dados © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contribuidores do OpenStreetMap</a> (ODbL),
         <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps</a> (CDLA Permissive 2.0 / Apache 2.0), sites dos próprios espaços e contributos da comunidade.
         Géneros e níveis de confiança são estimados automaticamente e podem ter erros.

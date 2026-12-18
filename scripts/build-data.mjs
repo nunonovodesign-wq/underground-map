@@ -6,14 +6,13 @@ import { fetchOsm } from "./lib/osm.mjs";
 import { fetchOverture } from "./lib/overture.mjs";
 import { enrichWithWebsites, readCache, writeCache } from "./lib/web.mjs";
 import { loadCurated } from "./lib/curated.mjs";
-import { loadCommunity } from "./lib/community.mjs";
 import { mergeVenues } from "./lib/merge.mjs";
 import { loadGeoCache, saveGeoCache } from "./lib/geocode.mjs";
 
 const OUT = process.env.OUT_FILE || "data/venues.json";
 const countries = (process.env.COUNTRIES || CONFIG.countries.join(",")).split(",").map((s) => s.trim()).filter(Boolean);
 const repo = process.env.GITHUB_REPOSITORY || CONFIG.repo || "";
-const webLimit = Number(process.env.WEB_LIMIT ?? 150);
+const webLimit = Number(process.env.WEB_LIMIT ?? 500);
 
 await mkdir("data", { recursive: true });
 const geoFile = "data/geocode-cache.json";
@@ -33,7 +32,7 @@ if (!osm.length && !process.env.ALLOW_EMPTY) {
 }
 const overture = process.env.SKIP_OVERTURE ? [] : await fetchOverture(countries);
 const curated = await loadCurated("data/curated.json", geo);
-const community = await loadCommunity(repo, geo);
+const community = [];
 
 let venues = mergeVenues([curated, community, osm, overture]);
 console.log(`Junção: ${venues.length} espaços (OSM ${osm.length}, Overture ${overture.length}, curadoria ${curated.length}, comunidade ${community.length})`);

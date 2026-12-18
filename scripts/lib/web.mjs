@@ -226,7 +226,7 @@ async function inspect(website) {
   };
 }
 
-// `items`: espaços (ou candidatos) com `website`. Visita no máximo `limit` sites novos por execução.
+// `items`: espaços (ou candidatos) com `website`. Visita no máximo `limit` sites novos por execução (por omissão 500).
 export async function enrichWithWebsites(items, { cache, limit = 150, concurrency = 5 } = {}) {
   const todo = [];
   for (const v of items) {
