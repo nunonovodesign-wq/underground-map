@@ -4,7 +4,8 @@
   "type": "module",
   "version": "0.2.0",
   "scripts": {
-    "build": "node scripts/build-data.mjs",
+    "build": "echo 'Static site ready'",
+    "build:data": "node scripts/build-data.mjs",
     "dev": "npx serve ."
   },
   "dependencies": {
