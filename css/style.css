@@ -126,7 +126,7 @@ select option { background: var(--glass-solid); }
 #list .more { padding: 12px; font-size: 13px; color: var(--muted); }
 .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 9px var(--c); }
 
-.foot { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.foot { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 11px; line-height: 1.45; color: var(--muted); }
 
 /* ---------- ficha ---------- */
 #loading { position: fixed; z-index: 12; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px; font-weight: 600; color: var(--cyan); }
@@ -174,7 +174,6 @@ select option { background: var(--glass-solid); }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
-.foot .suggest { display: inline-block; margin-bottom: 10px; text-decoration: none; }
 #ficha .why h3 { margin: 16px 0 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 #ficha .why ul { margin: 0; padding-left: 18px; font-size: 13px; }
 
@@ -186,8 +185,7 @@ select option { background: var(--glass-solid); }
 #list .name .stars { margin-left: auto; font-size: 11px; }
 #ficha .rating { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--muted); }
 #ficha .rating .stars { font-size: 17px; }
-.foot .suggest { margin-bottom: 12px; }
-.foot-custom { margin: 0 0 10px; color: var(--text); white-space: pre-line; }
+.foot-custom { margin: 0 0 8px; color: var(--text); white-space: pre-line; }
 #user-btn.on { border-color: var(--btn); }
 #ficha .actions { display: flex; gap: 8px; margin-top: 14px; position: relative; }
 #ficha .actions button { font: 500 13px var(--font); padding: 8px 13px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: var(--text); cursor: pointer; }
@@ -255,4 +253,4 @@ input[type="color"] { width: 54px; height: 38px; border: 1px solid var(--line); 
 .savebar .msg { flex: 1; margin: 0; }
 .savebar .btn { width: auto; margin: 0; padding: 0 28px; }
 @media (max-width: 780px) { #user-btn { display: inline-flex; } .modal .row2 { grid-template-columns: 1fr; } .umenu { top: 70px; } }
-.pill[hidden], .foot .suggest[hidden], #user-btn[hidden] { display: none !important; }
+.pill[hidden], #user-btn[hidden] { display: none !important; }
