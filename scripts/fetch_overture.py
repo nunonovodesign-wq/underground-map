@@ -25,7 +25,7 @@ def main(country: str) -> None:
     path = os.environ.get("OVERTURE_PARQUET_GLOB")
     if not path:
         con.sql("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
-        latest = con.sql("SELECT latest FROM 'https://overturemaps.org'").fetchone()[0]
+        latest = con.sql("SELECT latest FROM 'https://stac.overturemaps.org/catalog.json'").fetchone()[0]
         path = f"s3://overturemaps-us-west-2/release/{latest}/theme=places/type=place/*"
         print(f"Overture: versão {latest}", file=sys.stderr)
 
