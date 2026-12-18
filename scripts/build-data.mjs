@@ -23,6 +23,10 @@ async function readPreviousVenues() {
 }
 
 async function main() {
+  const countries = Array.isArray(COUNTRIES)
+    ? COUNTRIES
+    : String(COUNTRIES || "PT").split(",").map((s) => s.trim()).filter(Boolean);
+
   const geoCache = await readCache(GEO_CACHE_FILE);
   const curated = await loadCurated("data/curated.json", geoCache);
   await writeCache(GEO_CACHE_FILE, geoCache);
@@ -30,7 +34,7 @@ async function main() {
   const prevVenues = await readPreviousVenues();
 
   let osmAll = [];
-  for (const country of COUNTRIES) {
+  for (const country of countries) {
     const list = await fetchOsm(country);
     osmAll.push(...list);
   }
@@ -48,7 +52,7 @@ async function main() {
   }
 
   let overtureAll = [];
-  for (const country of COUNTRIES) {
+  for (const country of countries) {
     const list = await fetchOverture(country);
     overtureAll.push(...list);
   }
