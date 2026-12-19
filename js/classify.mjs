@@ -71,6 +71,15 @@ const LIVE_RE = words(
 
 const UNDERGROUND_RE = words("underground", "subterrane[oa]s?", "clandestin[oa]s?", "alternativ[oa]s?");
 
+// Nomes que denunciam que não é um bar de música (restaurantes, escolas, teatros, hotéis, desporto…).
+export const NOISE_NAME = words(
+  "auditorio", "anfiteatro", "teatro", "cineteatro", "cinemas?", "escola", "school", "academia", "universidade", "conservatorio",
+  "igreja", "capela", "museu", "biblioteca", "hotel", "hostel", "residencial", "churrasqueira", "steak\\W?house", "grill", "restaurante",
+  "pizzaria", "pizzeria", "sushi", "hamburgueria", "pastelaria", "padaria", "snack\\W?bar", "acai", "gelataria",
+  "clube\\W(?:desportivo|de\\W(?:futebol|golfe|tenis|pesca|caca))", "sports?\\W?bar", "centro\\W?comercial"
+);
+export const isNoiseName = (name) => NOISE_NAME.test(fold(name));
+
 export const hasLive = (text) => LIVE_RE.test(fold(text));
 export const hasUnderground = (text) => UNDERGROUND_RE.test(fold(text));
 
@@ -168,10 +177,16 @@ export const KIND_LABEL = {
   pub: "Pub",
 };
 
-const VENUE_AMENITIES = /^(music_venue|nightclub|bar|pub)$/;
+const VENUE_AMENITIES = /^(music_venue|nightclub|bar|pub|cafe|events_venue|arts_centre|community_centre|social_centre)$/;
+const KIND_OF = { music_venue: "music_venue", nightclub: "nightclub", bar: "bar", pub: "pub", cafe: "bar", events_venue: "music_venue", arts_centre: "music_venue", community_centre: "associacao", social_centre: "associacao" };
 const IGNORE_BRANDS = /hard rock (cafe|hotel)/g;
 
 // `bbox` = [sul, oeste, norte, este] (opcional): permite pedir o país por pedaços mais leves.
+// Além das salas e clubes, apanha bares/pubs/cafés com etiquetas de música (live_music, music:*, genre)
+// ou com palavras de música no nome, e salas de eventos / centros de artes / associações com música.
+const MUSIC_KEYS = '^(live_music|music:.*|genre|music_genre)$';
+const MUSIC_VALS = "yes|rock|metal|punk|hardcore|jazz|blues|indie|alternativ|folk|electro|techno|ska|funk|soul|reggae|garage|grunge|psych|hip|dnb|goth";
+const NAME_WORDS = "rock|roque|rockeir|punk|metal|heavy|hardcore|jazz|blues|underground|indie|garage|garagem|grunge|rockabilly|vinyl|vinil|ao vivo|concert|alternativ|psicad|noise|techno|funk|soul|ska |live|goth|gotic|dark|music|musica|sessions|jam |tributo|banda|biker|harley|motard|moto clube|motoclube";
 export function buildQuery(iso, bbox = null) {
   const box = bbox ? `(${bbox.join(",")})` : "";
   const places = bbox ? "" : '\n  node["place"~"^(city|town)$"](area.a);';
@@ -180,8 +195,9 @@ area["ISO3166-1"="${iso}"][admin_level=2]->.a;
 (
   nwr["amenity"="music_venue"](area.a)${box};
   nwr["amenity"="nightclub"](area.a)${box};
-  nwr["amenity"~"^(bar|pub)$"]["live_music"="yes"](area.a)${box};
-  nwr["amenity"~"^(bar|pub)$"]["name"~"rock|roque|punk|metal|hardcore|jazz|blues|underground|indie|garage|grunge|rockabilly|vinyl|vinil|ao vivo|concerto|alternativ|psicad|noise|techno|funk|soul|ska |live",i](area.a)${box};
+  nwr["amenity"~"^(bar|pub|cafe)$"][~"${MUSIC_KEYS}"~"${MUSIC_VALS}"](area.a)${box};
+  nwr["amenity"~"^(events_venue|arts_centre|community_centre|social_centre)$"][~"${MUSIC_KEYS}"~"${MUSIC_VALS}"](area.a)${box};
+  nwr["amenity"~"^(bar|pub)$"]["name"~"${NAME_WORDS}",i](area.a)${box};
   nwr["disused:amenity"~"^(music_venue|nightclub)$"]["name"](area.a)${box};
   nwr["was:amenity"~"^(music_venue|nightclub)$"]["name"](area.a)${box};${places}
 );
@@ -265,7 +281,8 @@ export function normalize(elements, iso) {
       .filter(([k]) => /^(genre|music|live_music|description)/.test(k) && k !== "live_music")
       .map(([k, v]) => `${k} ${v}`)
       .join(" ");
-    const { signals, genres } = signalsFor({ name: tags.name, kind: rawKind, description, tagText, liveTag: tags.live_music === "yes" });
+    const kind = KIND_OF[rawKind];
+    const { signals, genres } = signalsFor({ name: tags.name, kind, description, tagText, liveTag: tags.live_music === "yes" });
 
     const street = [tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join(" ");
     const city = tags["addr:city"] || tags["addr:town"] || tags["addr:village"] || "";
@@ -274,7 +291,7 @@ export function normalize(elements, iso) {
       id: `${type[0]}${el.id}`,
       osm: `${type}/${el.id}`,
       name: tags.name,
-      kind: rawKind,
+      kind,
       status: closed ? "closed" : "active",
       lat: Math.round(lat * 1e6) / 1e6,
       lon: Math.round(lon * 1e6) / 1e6,

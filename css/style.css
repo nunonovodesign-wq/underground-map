@@ -298,3 +298,11 @@ input[type="color"] { width: 54px; height: 38px; border: 1px solid var(--line); 
   #panel .lang-m { display: inline-flex; align-items: center; gap: 5px; position: absolute; z-index: 2; top: 10px; left: 12px; height: 32px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: var(--text); cursor: pointer; }
   .umenu.lang { top: auto; bottom: 14px; right: 12px; left: 12px; }
 }
+
+/* admin: filtros arrastáveis */
+.frow .grip { cursor: grab; touch-action: none; user-select: none; padding: 6px 4px; color: var(--muted); font-size: 18px; line-height: 1; flex: none; }
+.frow input[type=text] { flex: 1; min-width: 0; }
+.frow.drag { opacity: .6; outline: 1px dashed var(--cyan); border-radius: 12px; }
+.sortbox { display: block; }
+.gone { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+@media (max-width: 520px) { .frow { flex-wrap: wrap; } .frow input[type=text] { flex-basis: calc(100% - 40px); } }

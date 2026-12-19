@@ -63,6 +63,8 @@ export const DEFAULT_SITE = {
   texts: { ...DEFAULT_TEXTS },
   genres: {}, // { rock: { label: "Rock", hidden: false }, x_funk: { label: "Funk", custom: true } }
   kinds: {},
+  genreOrder: [], // chaves pela ordem escolhida
+  kindOrder: [],
   stars: structuredClone(DEFAULT_STARS),
 };
 
@@ -77,6 +79,8 @@ export function mergeSite(saved) {
     texts: { ...DEFAULT_TEXTS, ...(s.texts || {}) },
     genres: { ...(s.genres || {}) },
     kinds: { ...(s.kinds || {}) },
+    genreOrder: Array.isArray(s.genreOrder) ? s.genreOrder.map(String) : [],
+    kindOrder: Array.isArray(s.kindOrder) ? s.kindOrder.map(String) : [],
     stars: {
       ...DEFAULT_STARS,
       ...st,

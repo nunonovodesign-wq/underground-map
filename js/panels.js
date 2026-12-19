@@ -440,14 +440,54 @@ export function openAdmin(tabName = "sug") {
       saveBar()];
   }
 
-  /* --- filtros: géneros e tipos (os existentes, os extra e os que acrescentares) --- */
+  /* --- filtros: géneros e tipos (editar, esconder, apagar e arrastar para mudar a ordem) --- */
   function tabFilt() {
+    const orderKey = (store) => (store === draft.genres ? "genreOrder" : "kindOrder");
+    const allOf = (store) => (store === draft.genres ? T.genresAll() : T.kindsAll());
     const row = (store, e) => {
       const set = (patch) => { store[e.key] = { ...(store[e.key] || {}), ...patch }; preview(); };
-      const label = h("input", { type: "text", maxlength: "30", value: e.edit, oninput: (ev) => set({ label: ev.target.value }) });
+      const grip = h("span", { class: "grip", title: "Arrastar para mudar a ordem", "aria-label": "Arrastar para mudar a ordem" }, "⠿");
+      const label = h("input", { type: "text", maxlength: "30", value: e.edit, "aria-label": "Nome", oninput: (ev) => set({ label: ev.target.value }) });
       const show = h("input", { type: "checkbox", checked: !e.hidden, onchange: (ev) => set({ hidden: !ev.target.checked }) });
-      return h("div", { class: "frow" }, label, h("label", { class: "check" }, show, h("span", {}, "Visível")),
-        e.custom ? h("button", { type: "button", class: "link danger", onclick: () => { if (confirm(`Apagar “${e.label}”? Os espaços que o usam deixam de o mostrar.`)) { delete store[e.key]; preview(); render(); } } }, "Apagar") : null);
+      const del = h("button", { type: "button", class: "link danger", onclick: () => {
+        const msgTxt = e.custom ? `Apagar “${e.label}” de vez? Os espaços que o usam deixam de o mostrar.` : `Apagar “${e.label}” da lista? Os espaços mantêm o que a varredura lhes atribuiu e podes repor mais tarde.`;
+        if (!confirm(msgTxt)) return;
+        if (e.custom) { delete store[e.key]; draft[orderKey(store)] = draft[orderKey(store)].filter((k) => k !== e.key); } else set({ deleted: true });
+        preview(); render();
+      } }, "Apagar");
+      const r = h("div", { class: "frow", "data-key": e.key }, grip, label, h("label", { class: "check" }, show, h("span", {}, "Visível")), del);
+      return r;
+    };
+    // Arrastar (rato e toque): pelo "⠿", a linha segue o dedo e a nova ordem fica guardada ao largar.
+    const sortable = (store, box) => {
+      box.addEventListener("pointerdown", (ev) => {
+        const grip = ev.target.closest(".grip");
+        if (!grip) return;
+        const rowEl = grip.closest(".frow");
+        ev.preventDefault();
+        rowEl.classList.add("drag");
+        const move = (m) => {
+          const under = document.elementFromPoint(m.clientX, m.clientY);
+          const target = under && under.closest && under.closest(".frow");
+          if (!target || target === rowEl || target.parentNode !== box) return;
+          const r = target.getBoundingClientRect();
+          box.insertBefore(rowEl, m.clientY < r.top + r.height / 2 ? target : target.nextSibling);
+        };
+        const end = () => {
+          document.removeEventListener("pointermove", move);
+          document.removeEventListener("pointerup", end);
+          document.removeEventListener("pointercancel", end);
+          rowEl.classList.remove("drag");
+          const keys = [...box.querySelectorAll(".frow")].map((x) => x.dataset.key);
+          const rest = draft[orderKey(store)].filter((k) => !keys.includes(k));
+          draft[orderKey(store)] = [...keys, ...rest];
+          preview();
+        };
+        document.addEventListener("pointermove", move);
+        document.addEventListener("pointerup", end);
+        document.addEventListener("pointercancel", end);
+      });
+      return box;
     };
     const adder = (store, list, word) => {
       const input = h("input", { type: "text", maxlength: "30", placeholder: `Novo ${word}` });
@@ -455,15 +495,25 @@ export function openAdmin(tabName = "sug") {
         const label = input.value.trim().replace(/[<>]/g, "");
         if (!label) return;
         if (list().some((x) => T.sameLabel(x.label, label))) return say(msg, `Já existe um ${word} com esse nome.`);
-        store[T.newKey(label, new Set(list().map((x) => x.key)))] = { label, custom: true };
+        const key = T.newKey(label, new Set(allOf(store).map((x) => x.key)));
+        store[key] = { label, custom: true };
+        draft[orderKey(store)] = [...draft[orderKey(store)], key];
         preview(); render();
       };
       return h("div", { class: "addrow" }, input, h("button", { type: "button", class: "btn small", onclick: go }, "Adicionar"));
     };
+    const block = (title, store, list, word) => {
+      const box = sortable(store, h("div", { class: "sortbox" }, ...list().map((e) => row(store, e))));
+      const gone = allOf(store).filter((e) => e.deleted);
+      return [
+        h("h4", {}, title), box, adder(store, list, word),
+        ...(gone.length ? [h("p", { class: "hint" }, "Apagados:"), h("div", { class: "gone" }, ...gone.map((e) =>
+          h("button", { type: "button", class: "chip ghost", onclick: () => { store[e.key] = { ...(store[e.key] || {}), deleted: false }; preview(); render(); } }, `↺ ${e.label}`)))] : [])];
+    };
     return [
-      h("h4", {}, "Géneros"), ...T.genres().map((e) => row(draft.genres, e)), adder(draft.genres, T.genres, "género"),
-      h("h4", {}, "Tipos de espaço"), ...T.kinds().map((e) => row(draft.kinds, e)), adder(draft.kinds, T.kinds, "tipo"),
-      h("p", { class: "hint" }, "Os géneros extra (Techno, Drum & Bass, Hip-hop…) aparecem em “Mais géneros”. Desmarca “Visível” nos que não queres."),
+      ...block("Géneros", draft.genres, T.genres, "género"),
+      ...block("Tipos de espaço", draft.kinds, T.kinds, "tipo"),
+      h("p", { class: "hint" }, `Arrasta o ⠿ para mudar a ordem. Nos géneros, os primeiros ${T.MAIN_GENRES} visíveis aparecem logo e os restantes ficam em “Mais géneros”. Isto só muda o que o site mostra; a varredura não é afetada.`),
       saveBar()];
   }
 

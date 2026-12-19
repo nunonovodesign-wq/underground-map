@@ -7,6 +7,7 @@ import { fetchOverture } from "./lib/overture.mjs";
 import { enrichWithWebsites, readCache, writeCache } from "./lib/web.mjs";
 import { loadCurated } from "./lib/curated.mjs";
 import { mergeVenues } from "./lib/merge.mjs";
+import { rate } from "../js/classify.mjs";
 import { loadGeoCache, saveGeoCache } from "./lib/geocode.mjs";
 
 const OUT = process.env.OUT_FILE || "data/venues.json";
@@ -74,6 +75,31 @@ venues = venues.filter(
     )
 );
 console.log(`Funil: ${before - venues.length} bares comuns sem sinais ficaram de fora`);
+
+// "Sala de concertos" só porque o Overture o diz, sem mais nenhum sinal nem outra fonte: não conta (anfiteatros, karaokes, escolas…).
+let weak = 0;
+for (const v of venues) {
+  const only = v.sources.every((s) => s === "overture" || s === "site");
+  if (only && v.signals.length === 1 && v.signals[0] === "sala_de_concertos") {
+    v.signals = [];
+    rate(v);
+    weak++;
+  }
+}
+console.log(`Sala de concertos sem confirmação: ${weak} passaram a espaços generalistas`);
+
+// Cobertura por cidade (para perceber onde faltam espaços). WATCH="Cidade A,Cidade B" muda a lista.
+const watch = (process.env.WATCH || "Santa Maria da Feira,Porto,Lisboa,Braga,Coimbra,Aveiro,Faro,Guimarães,Viseu,Leiria,Setúbal,Évora").split(",").map((x) => x.trim()).filter(Boolean);
+const cityKey = (c) => String(c || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+for (const w of watch) {
+  const vs = venues.filter((v) => cityKey(v.city) === cityKey(w));
+  const bySrc = {};
+  for (const v of vs) for (const s of v.sources) bySrc[s] = (bySrc[s] || 0) + 1;
+  console.log(`Cobertura ${w}: ${vs.length} espaços (${vs.filter((v) => v.score >= 2).length} com 2+ pontos) ${JSON.stringify(bySrc)}`);
+}
+const srcTotals = {};
+for (const v of venues) for (const s of v.sources) srcTotals[s] = (srcTotals[s] || 0) + 1;
+console.log(`Fontes: ${JSON.stringify(srcTotals)}`);
 
 for (const v of venues) {
   delete v._overtureConfidence;
