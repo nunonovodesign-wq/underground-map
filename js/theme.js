@@ -1,3 +1,5 @@
+import { DEFAULT_STARS } from "./classify.mjs";
+
 // Aspeto do site: 5 conjuntos de cores em degradê + cor sólida dos botões + textos por omissão.
 export const PALETTES = [
   { id: "neon", name: "Neon", c: ["#ff2e7e", "#a78bfa", "#22d3ee"] },
@@ -7,6 +9,45 @@ export const PALETTES = [
   { id: "rubi", name: "Rubi", c: ["#ff0844", "#d4145a", "#7c3aed"] },
 ];
 
+// Textos editáveis no painel de administração: [chave, nome, valor por omissão, grupo, longo?]
+export const TEXT_FIELDS = [
+  ["searchPlaceholder", "Texto da pesquisa", "Pesquisar nome, cidade ou morada", "Barra e filtros"],
+  ["near", "Botão “perto de mim”", "Perto de mim", "Barra e filtros"],
+  ["filters", "Botão dos filtros (telemóvel)", "Filtros", "Barra e filtros"],
+  ["login", "Botão de entrar", "Entrar", "Barra e filtros"],
+  ["genreTitle", "Título dos géneros", "Género", "Barra e filtros"],
+  ["moreGenres", "Botão para abrir mais géneros", "Mais géneros", "Barra e filtros"],
+  ["lessGenres", "Botão para fechar os géneros extra", "Menos géneros", "Barra e filtros"],
+  ["kindTitle", "Título dos tipos", "Tipo de espaço", "Barra e filtros"],
+  ["distTitle", "Título da distância", "Distância", "Barra e filtros"],
+  ["distAny", "Distância sem limite", "Qualquer", "Barra e filtros"],
+  ["cityTitle", "Título da cidade", "Cidade", "Barra e filtros"],
+  ["cityAll", "Cidade: todas", "Todas", "Barra e filtros"],
+  ["lowLabel", "Caixa dos bares e clubes generalistas", "Incluir bares e clubes generalistas", "Barra e filtros"],
+  ["lowNote", "Nota ao lado dessa caixa", "(confiança baixa)", "Barra e filtros"],
+  ["suggest", "Botão de sugerir (rodapé)", "+ Sugerir espaço", "Barra e filtros"],
+  ["footer", "Texto no fundo do painel", "", "Barra e filtros", true],
+  ["loading", "Mensagem ao carregar", "A carregar espaços…", "Lista"],
+  ["countOne", "Contagem (um espaço)", "espaço encontrado", "Lista"],
+  ["countMany", "Contagem (vários espaços)", "espaços encontrados", "Lista"],
+  ["noResults", "Sem resultados", "Nenhum espaço com estes filtros.", "Lista"],
+  ["fOpen", "Etiqueta “aberto”", "Aberto", "Ficha do espaço"],
+  ["fClosed", "Etiqueta “fechado”", "Fechado", "Ficha do espaço"],
+  ["fRating", "Legenda das estrelas", "Confiança", "Ficha do espaço"],
+  ["fCity", "Campo cidade", "Cidade", "Ficha do espaço"],
+  ["fAddress", "Campo morada", "Morada", "Ficha do espaço"],
+  ["fHours", "Campo horário", "Horário", "Ficha do espaço"],
+  ["fDesc", "Campo descrição", "Descrição", "Ficha do espaço"],
+  ["fWebsite", "Botão do site", "Site oficial", "Ficha do espaço"],
+  ["fDirections", "Botão de chegar lá (GPS)", "Como chegar", "Ficha do espaço"],
+  ["fSuggestChange", "Botão de sugerir alteração", "Sugerir alteração", "Ficha do espaço"],
+  ["fWhy", "Título “porque aparece”", "Porque aparece", "Ficha do espaço"],
+  ["sNoteLabel", "Título da nota para o administrador", "Nota para o administrador", "Sugestões"],
+  ["sNotePlaceholder", "Texto de ajuda dessa nota", "Opcional: justifica a fiabilidade da informação (ex.: site oficial, Instagram, agenda de concertos, ano de abertura).", "Sugestões", true],
+];
+export const DEFAULT_TEXTS = Object.fromEntries(TEXT_FIELDS.map(([k, , d]) => [k, d]));
+export const tx = (site, key) => (site && site.texts && site.texts[key]) || DEFAULT_TEXTS[key] || "";
+
 export const DEFAULT_SITE = {
   brand1: "UNDERGROUND",
   brand2: "MAP",
@@ -14,28 +55,30 @@ export const DEFAULT_SITE = {
   logoOnly: false,
   palette: "neon",
   btn: "#ff2e7e",
-  texts: {
-    searchPlaceholder: "Pesquisar nome, cidade ou morada",
-    near: "Perto de mim",
-    genreTitle: "Género",
-    kindTitle: "Tipo de espaço",
-    suggest: "+ Sugerir espaço",
-    footer: "",
-  },
-  genres: {}, // { rock: { label: "Rock", hidden: false } }
+  texts: { ...DEFAULT_TEXTS },
+  genres: {}, // { rock: { label: "Rock", hidden: false }, x_funk: { label: "Funk", custom: true } }
   kinds: {},
+  stars: structuredClone(DEFAULT_STARS),
 };
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
 export function mergeSite(saved) {
   const s = saved && typeof saved === "object" ? saved : {};
+  const st = s.stars && typeof s.stars === "object" ? s.stars : {};
   return {
     ...DEFAULT_SITE,
     ...s,
-    texts: { ...DEFAULT_SITE.texts, ...(s.texts || {}) },
+    texts: { ...DEFAULT_TEXTS, ...(s.texts || {}) },
     genres: { ...(s.genres || {}) },
     kinds: { ...(s.kinds || {}) },
+    stars: {
+      ...DEFAULT_STARS,
+      ...st,
+      w: { ...DEFAULT_STARS.w, ...(st.w || {}) },
+      t: Array.isArray(st.t) && st.t.length === 4 ? st.t.map(Number) : [...DEFAULT_STARS.t],
+      floor: { ...DEFAULT_STARS.floor, ...(st.floor || {}) },
+    },
   };
 }
 

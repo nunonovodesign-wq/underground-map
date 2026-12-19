@@ -56,6 +56,9 @@ alter table public.submissions enable row level security;
 drop policy if exists "ver sugestoes" on public.submissions;
 create policy "ver sugestoes" on public.submissions for select using (user_id = auth.uid() or public.is_admin());
 
+drop policy if exists "admin apaga sugestoes" on public.submissions;
+create policy "admin apaga sugestoes" on public.submissions for delete using (public.is_admin());
+
 create or replace function public.pending_count() returns int
 language sql security definer set search_path = public stable as $$
   select count(*)::int from public.submissions where user_id = auth.uid() and status = 'pending'
@@ -101,9 +104,9 @@ begin
   if p_decision = 'approved' then
     if s.kind = 'new' then
       insert into public.community_venues (id, data, lat, lon)
-      values ('s' || substr(replace(s.id::text, '-', ''), 1, 12), s.data - 'lat' - 'lon' - 'note', (s.data ->> 'lat')::float8, (s.data ->> 'lon')::float8);
+      values ('s' || substr(replace(s.id::text, '-', ''), 1, 12), s.data - 'lat' - 'lon' - 'note' - 'newGenres' - 'newKinds' - 'venueName', (s.data ->> 'lat')::float8, (s.data ->> 'lon')::float8);
     else
-      insert into public.venue_overrides (venue_id, data) values (s.venue_id, s.data - 'note')
+      insert into public.venue_overrides (venue_id, data) values (s.venue_id, s.data - 'note' - 'newGenres' - 'newKinds' - 'venueName')
       on conflict (venue_id) do update set data = public.venue_overrides.data || excluded.data, updated_at = now();
     end if;
   end if;

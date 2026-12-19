@@ -92,7 +92,7 @@ export async function loadOverrides() {
   }
 }
 
-const KINDS = ["music_venue", "nightclub", "bar", "pub"];
+const KEY = /^[a-z0-9_]{1,40}$/;
 const text = (v, n) => String(v ?? "").replace(/[<>]/g, "").trim().slice(0, n);
 const handle = (v, host) => {
   const t = String(v || "").trim();
@@ -100,19 +100,28 @@ const handle = (v, host) => {
   if (/^@?[\w.]+$/.test(t)) return `https://www.${host}/${t.replace(/^@/, "")}`;
   return safeUrl(t);
 };
+const keys = (a, max) => [...new Set((Array.isArray(a) ? a : []).filter((k) => typeof k === "string" && KEY.test(k)))].slice(0, max);
+// Géneros ou tipos novos propostos: { chave: "Nome" } (no máximo 5, com nomes curtos).
+export function sanitizeNew(o) {
+  const out = {};
+  if (o && typeof o === "object") for (const [k, l] of Object.entries(o).slice(0, 5)) if (KEY.test(k) && text(l, 30)) out[k] = text(l, 30);
+  return out;
+}
 // Tudo o que vem da base de dados é tratado como não fiável.
-export function sanitizeData(d, allowedGenres) {
+export function sanitizeData(d) {
   d = d && typeof d === "object" ? d : {};
   const o = {};
   if (d.name) o.name = text(d.name, 120);
-  if (KINDS.includes(d.kind)) o.kind = d.kind;
+  const ks = keys(d.kinds, 6);
+  if (ks.length) { o.kinds = ks; o.kind = ks[0]; }
+  else if (typeof d.kind === "string" && KEY.test(d.kind)) o.kind = d.kind;
   if ("city" in d) o.city = text(d.city, 80);
   if ("address" in d) o.address = text(d.address, 200);
   if ("hours" in d) o.hours = text(d.hours, 200);
   if ("website" in d) o.website = safeUrl(d.website);
   if ("instagram" in d) o.instagram = handle(d.instagram, "instagram.com");
   if ("facebook" in d) o.facebook = handle(d.facebook, "facebook.com");
-  if (Array.isArray(d.genres)) o.genres = d.genres.filter((g) => allowedGenres.includes(g)).slice(0, 8);
+  if (Array.isArray(d.genres)) o.genres = keys(d.genres, 10);
   if (d.country) o.country = text(d.country, 2).toUpperCase();
   if (Number.isFinite(Number(d.lat)) && Number.isFinite(Number(d.lon))) {
     o.lat = Math.round(Number(d.lat) * 1e6) / 1e6;
@@ -154,15 +163,21 @@ export async function review(id, decision, note) {
     return { emailed: false, emailError: e.message };
   }
 }
-export async function deleteCommunity(id) {
-  ok(await sb.from("community_venues").delete().eq("id", id));
+// O Supabase não dá erro quando a regra de segurança bloqueia um apagar: devolve zero linhas. Tratamos isso como erro.
+async function removeRow(table, col, val) {
+  const rows = ok(await sb.from(table).delete().eq(col, val).select());
+  if (!rows || !rows.length) throw new Error("Não foi possível apagar (sem permissão ou já não existe). Se é a primeira vez, corre o SQL de atualização no Supabase.");
 }
-export async function deleteOverride(venueId) {
-  ok(await sb.from("venue_overrides").delete().eq("venue_id", venueId));
+export const deleteCommunity = (id) => removeRow("community_venues", "id", id);
+export const deleteOverride = (venueId) => removeRow("venue_overrides", "venue_id", venueId);
+export const deleteSubmission = (id) => removeRow("submissions", "id", id);
+export async function clearReviewed() {
+  const rows = ok(await sb.from("submissions").delete().neq("status", "pending").select("id"));
+  return (rows || []).length;
 }
 export async function hideVenue(v) {
   if (Array.isArray(v.sources) && v.sources.includes("comunidade") && v.sources.length === 1) {
-    await deleteCommunity(v.id);
+    try { await deleteCommunity(v.id); } catch { /* já não estava na tabela: basta escondê-lo */ }
   }
   ok(await sb.from("venue_overrides").upsert({ venue_id: v.id, data: { hidden: true, name: v.name } }));
 }

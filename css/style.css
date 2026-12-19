@@ -254,3 +254,34 @@ input[type="color"] { width: 54px; height: 38px; border: 1px solid var(--line); 
 .savebar .btn { width: auto; margin: 0; padding: 0 28px; }
 @media (max-width: 780px) { #user-btn { display: inline-flex; } .modal .row2 { grid-template-columns: 1fr; } .umenu { top: 70px; } }
 .pill[hidden], #user-btn[hidden] { display: none !important; }
+
+/* ---------- v4: filtros em telemóvel, tipos, como chegar, admin ---------- */
+.close-panel { display: none; }
+@media (max-width: 780px) {
+  #panel .close-panel { display: grid; place-items: center; position: absolute; z-index: 2; top: 10px; right: 12px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: var(--text); font-size: 18px; cursor: pointer; }
+  #panel .scroll { padding-top: 44px; }
+}
+.chip.ghost { background: none; border-style: dashed; color: var(--muted); }
+.chip.ghost:hover { color: var(--text); }
+.chips.sub { margin-top: 8px; }
+.chips.sub[hidden], .addrow[hidden] { display: none; }
+.addrow { display: flex; gap: 8px; margin-top: 8px; }
+.addrow input { flex: 1; }
+.addrow .btn { margin: 0; width: auto; height: 42px; padding: 0 18px; }
+#ficha .actions { flex-wrap: wrap; }
+#ficha .actions .primary { background: var(--btn); border-color: transparent; color: #fff; font-weight: 600; }
+#ficha .actions .primary:hover { filter: brightness(1.1); background: var(--btn); }
+#ficha .more-menu { right: auto; left: 0; }
+#ficha .tag small { opacity: .75; font-size: 11px; margin-left: 4px; }
+.modal input[type="number"] { width: 100%; background: rgba(255, 255, 255, .05); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; font: 14px var(--font); }
+.modal .grid3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.modal .grid3 .f { margin-top: 0; }
+.modal .dist { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.modal .dist span { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; }
+.modal .dist b { color: #fbbf24; }
+.modal .hint { margin: 6px 0 0; }
+.card .danger, .link.danger { color: #fda4af; }
+.card.slim small { color: var(--muted); }
+.card.slim .grow { flex: 1; min-width: 0; }
+.card.slim .grow small { display: block; }
+#ficha .more-menu[hidden] { display: none; }

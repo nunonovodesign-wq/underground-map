@@ -29,42 +29,33 @@
     </div>
     <button id="near" type="button" class="pill accent">
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg>
-      <span id="near-label">Perto de mim</span>
+      <span id="near-label" data-t="near">Perto de mim</span>
     </button>
     <button id="user-btn" type="button" class="pill" hidden>Entrar</button>
-    <button id="toggle-panel" type="button" class="pill" aria-expanded="false" aria-controls="panel">Filtros</button>
+    <button id="toggle-panel" type="button" class="pill" aria-expanded="false" aria-controls="panel" data-t="filters">Filtros</button>
   </header>
 
   <aside id="panel" class="glass" aria-label="Filtros e lista de espaços">
     <div class="handle" aria-hidden="true"></div>
+    <button id="close-panel" class="close-panel" type="button" aria-label="Fechar filtros">×</button>
     <div class="scroll">
       <div class="search">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4.2-4.2"/></svg>
-        <input id="q" type="search" placeholder="Pesquisar nome, cidade ou morada" autocomplete="off" aria-label="Pesquisar">
+        <input id="q" type="search" data-tp="searchPlaceholder" placeholder="Pesquisar nome, cidade ou morada" autocomplete="off" aria-label="Pesquisar">
       </div>
 
       <section>
-        <h2 id="t-genre">Género</h2>
+        <h2 data-t="genreTitle">Género</h2>
         <div class="chips" id="genre-chips"></div>
       </section>
       <section>
-        <h2 id="t-kind">Tipo de espaço</h2>
+        <h2 data-t="kindTitle">Tipo de espaço</h2>
         <div class="chips" id="kind-chips"></div>
       </section>
-      <section class="two">
-        <div>
-          <h2>Estado</h2>
-          <div class="seg block" id="status-seg" role="group" aria-label="Estado">
-            <button type="button" data-s="active" aria-pressed="true">Ativos</button>
-            <button type="button" data-s="closed" aria-pressed="false">Encerrados</button>
-            <button type="button" data-s="all" aria-pressed="false">Todos</button>
-          </div>
-        </div>
-      </section>
       <section>
-        <h2>Distância</h2>
+        <h2 data-t="distTitle">Distância</h2>
         <div class="seg block" id="radius-seg" role="group" aria-label="Distância">
-          <button type="button" data-r="0" aria-pressed="true">Qualquer</button>
+          <button type="button" data-r="0" aria-pressed="true" data-t="distAny">Qualquer</button>
           <button type="button" data-r="10" aria-pressed="false">10 km</button>
           <button type="button" data-r="25" aria-pressed="false">25</button>
           <button type="button" data-r="50" aria-pressed="false">50</button>
@@ -72,10 +63,10 @@
         </div>
       </section>
       <section>
-        <h2>Cidade</h2>
+        <h2 data-t="cityTitle">Cidade</h2>
         <select id="city" aria-label="Cidade"></select>
         <label class="check">
-          <input type="checkbox" id="low"><span>Incluir bares e clubes generalistas <em>(confiança baixa)</em></span>
+          <input type="checkbox" id="low"><span><span data-t="lowLabel">Incluir bares e clubes generalistas</span> <em data-t="lowNote">(confiança baixa)</em></span>
         </label>
       </section>
 
@@ -83,7 +74,6 @@
         <span><i style="--c:#ff2e7e"></i>Sala de concertos</span>
         <span><i style="--c:#a78bfa"></i>Clube</span>
         <span><i style="--c:#22d3ee"></i>Bar / Pub</span>
-        <span><i style="--c:#64748b"></i>Encerrado</span>
       </div>
 
       <div class="count" id="count" role="status"></div>
@@ -98,7 +88,7 @@
     </div>
   </aside>
 
-  <div id="loading" class="glass">A carregar espaços…</div>
+  <div id="loading" class="glass" data-t="loading">A carregar espaços…</div>
   <article id="ficha" class="glass" hidden></article>
 
 <script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>

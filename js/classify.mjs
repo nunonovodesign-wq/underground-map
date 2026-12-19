@@ -100,15 +100,43 @@ export function scoreSignals(sigs) {
   return s;
 }
 
-// Confiança em estrelas (1 a 5). Verificado à mão = 5.
-export function stars(v) {
-  if (v.verified) return 5;
-  const sc = v.score || 0;
-  let n = sc >= 5 ? 5 : sc === 4 ? 4 : sc === 3 ? 3 : sc === 2 ? 2 : 1;
-  const src = (v.sources || []).filter((x) => ["osm", "overture", "site"].includes(x)).length;
-  if (sc >= 2 && src >= 2) n = Math.min(5, n + 1);
-  return Math.max(n, { high: 3, medium: 2, low: 1 }[v.confidence] || 1);
+// Critério das estrelas (1 a 5). Os números são editáveis no painel de administração (separador "Estrelas").
+// Pontos por sinal: dentro de cada grupo conta só o maior (ao vivo; género).
+export const STAR_SIGNALS = {
+  base: ["sala_de_concertos", "underground", "clube"],
+  live: ["ao_vivo", "site_ao_vivo", "site_eventos"],
+  genre: ["genero_nome", "genero_etiquetas", "site_genero"],
+};
+export const DEFAULT_STARS = {
+  w: { sala_de_concertos: 3, underground: 1, clube: 1, ao_vivo: 2, site_ao_vivo: 2, site_eventos: 2, genero_nome: 2, genero_etiquetas: 3, site_genero: 2 },
+  t: [2, 3, 4, 5], // pontos precisos para 2, 3, 4 e 5 estrelas
+  bonus: 1, bonusMin: 2, bonusSources: 2, // +1 estrela se tiver 2+ fontes e pelo menos 2 pontos
+  floor: { high: 3, medium: 2, low: 1 }, // mínimo garantido pela confiança da varredura
+  verified: 5, // verificado à mão
+  hideMax: 1, // por omissão esconde-se quem tem até 1 estrela
+};
+
+export function pointsOf(signals, w) {
+  const has = (k) => signals.includes(k);
+  let s = 0;
+  for (const k of STAR_SIGNALS.base) if (has(k)) s += Number(w[k]) || 0;
+  for (const grp of [STAR_SIGNALS.live, STAR_SIGNALS.genre]) s += Math.max(0, ...grp.filter(has).map((k) => Number(w[k]) || 0));
+  return s;
 }
+
+export function starsWith(v, c = DEFAULT_STARS) {
+  if (v.verified) return clamp(c.verified);
+  const sigs = v.signals || [];
+  const sc = sigs.length ? pointsOf(sigs, c.w) : v.score || 0;
+  const t = [...c.t].map(Number).sort((a, b) => a - b);
+  let n = 1 + t.filter((x) => sc >= x).length;
+  const src = (v.sources || []).filter((x) => ["osm", "overture", "site"].includes(x)).length;
+  if (sc >= c.bonusMin && src >= c.bonusSources) n += Number(c.bonus) || 0;
+  return clamp(Math.max(n, c.floor[v.confidence] || 1));
+}
+const clamp = (n) => Math.min(5, Math.max(1, Math.round(Number(n) || 1)));
+
+export const stars = (v) => starsWith(v, DEFAULT_STARS);
 
 export const confidenceOf = (score) => (score >= 3 ? "high" : score >= 2 ? "medium" : "low");
 

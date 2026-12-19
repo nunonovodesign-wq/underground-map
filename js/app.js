@@ -1,16 +1,20 @@
 import { CONFIG } from "./config.js";
-import { GENRES, KIND_LABEL, SIGNAL_LABEL, buildQuery, normalize, haversine, stars } from "./classify.mjs";
+import { SIGNAL_LABEL, buildQuery, normalize, haversine, starsWith } from "./classify.mjs";
 import * as B from "./backend.js";
-import { DEFAULT_SITE, mergeSite, applyTheme, safeLogo } from "./theme.js";
+import * as T from "./taxonomy.js";
+import { mergeSite, applyTheme, safeLogo, tx } from "./theme.js";
+import { openStatus, tzFor } from "./hours.js";
 import * as P from "./panels.js";
 
 const $ = (id) => document.getElementById(id);
 const COLORS = { music_venue: "#ff2e7e", nightclub: "#a78bfa", bar: "#22d3ee", pub: "#22d3ee", closed: "#64748b" };
-const BASE_LABELS = { genres: Object.fromEntries(Object.entries(GENRES).map(([k, g]) => [k, g.label])), kinds: { ...KIND_LABEL } };
-const starsEl = (v) => { const n = stars(v); return h("span", { class: "stars", title: `Confiança ${n} de 5` }, "★".repeat(n), h("i", {}, "★".repeat(5 - n))); };
+const t = (k) => tx(site, k);
+const S = (v) => starsWith(v, site.stars);
+const starsEl = (v) => { const n = S(v); return h("span", { class: "stars", title: `Confiança ${n} de 5` }, "★".repeat(n), h("i", {}, "★".repeat(5 - n))); };
+const catOf = (v) => T.kindGroup((v.kinds && v.kinds[0]) || v.kind);
 const LIST_LIMIT = 150;
 
-const state = { projection: "mercator", q: "", genres: new Set(), kinds: new Set(), status: "active", city: "", low: false, pos: null, radius: 0, selected: null };
+const state = { projection: "mercator", q: "", genres: new Set(), kinds: new Set(), moreGenres: false, city: "", low: false, pos: null, radius: 0, selected: null };
 let all = [];
 let filtered = [];
 let map;
@@ -75,7 +79,7 @@ function toGeoJSON(list) {
     features: list.map((v) => ({
       type: "Feature",
       geometry: { type: "Point", coordinates: [v.lon, v.lat] },
-      properties: { id: v.id, cat: v.status === "closed" ? "closed" : v.kind },
+      properties: { id: v.id, cat: v.status === "closed" ? "closed" : catOf(v) },
     })),
   };
 }
@@ -168,9 +172,9 @@ function fit(list) {
 function applyFilters({ refit = false } = {}) {
   const q = strip(state.q.trim());
   filtered = all.filter((v) => {
-    if (state.status !== "all" && v.status !== state.status) return false;
-    if (!state.low && v.confidence === "low") return false;
-    if (state.kinds.size && !state.kinds.has(v.kind)) return false;
+    if (v.status === "closed") return false; // encerrados definitivamente não aparecem
+    if (!state.low && S(v) <= site.stars.hideMax) return false;
+    if (state.kinds.size && !v.kinds.some((k) => state.kinds.has(k))) return false;
     if (state.genres.size && !v.genres.some((g) => state.genres.has(g))) return false;
     if (state.city && v.city !== state.city) return false;
     if (q && !v._s.includes(q)) return false;
@@ -181,7 +185,7 @@ function applyFilters({ refit = false } = {}) {
     return true;
   });
   filtered.sort((a, b) =>
-    state.pos ? a._d - b._d : stars(b) - stars(a) || a.name.localeCompare(b.name, "pt"));
+    state.pos ? a._d - b._d : S(b) - S(a) || a.name.localeCompare(b.name, "pt"));
   if (mapReady) map.getSource("venues").setData(toGeoJSON(filtered));
   renderList();
   if (refit) fit(filtered);
@@ -189,27 +193,35 @@ function applyFilters({ refit = false } = {}) {
 
 function renderList() {
   const n = filtered.length.toLocaleString("pt-PT");
-  $("count").replaceChildren(h("b", {}, n), filtered.length === 1 ? " espaço encontrado" : " espaços encontrados");
+  $("count").replaceChildren(h("b", {}, n), " " + (filtered.length === 1 ? t("countOne") : t("countMany")));
   $("top-count").textContent = `${n} ${filtered.length === 1 ? "espaço" : "espaços"} no mapa`;
   const items = filtered.slice(0, LIST_LIMIT).map((v) =>
     h("li", {},
       h("button", { type: "button", "aria-current": v.id === state.selected ? "true" : null, onclick: () => select(v.id) },
-        h("div", { class: "name" }, h("span", { class: "dot", style: `--c:${COLORS[v.status === "closed" ? "closed" : v.kind] || "#94a3b8"}` }), v.name, starsEl(v)),
+        h("div", { class: "name" }, h("span", { class: "dot", style: `--c:${COLORS[catOf(v)] || "#94a3b8"}` }), v.name, starsEl(v)),
         h("div", { class: "meta" },
-          [KIND_LABEL[v.kind] || v.kind, v.city, v.genres.map((g) => GENRES[g].label).join(", "),
+          [v.kinds.map(T.kindLabel).join(", "), v.city, v.genres.map(T.genreLabel).join(", "),
             v._d != null && state.pos ? `${v._d < 10 ? v._d.toFixed(1) : Math.round(v._d)} km` : ""].filter(Boolean).join(" · ")))));
   if (filtered.length > LIST_LIMIT) {
     items.push(h("li", { class: "more" }, `A mostrar ${LIST_LIMIT} de ${filtered.length}. Usa os filtros ou o mapa para ver os restantes.`));
   }
-  if (!filtered.length) items.push(h("li", { class: "more" }, "Nenhum espaço com estes filtros."));
+  if (!filtered.length) items.push(h("li", { class: "more" }, t("noResults")));
   $("list").replaceChildren(...items);
 }
 
+function chip(set, key, label) {
+  return h("button", { type: "button", class: "chip", "aria-pressed": String(set.has(key)), onclick: (e) => toggle(set, key, e.currentTarget) }, label);
+}
 function buildChips() {
-  $("genre-chips").replaceChildren(...Object.entries(GENRES).filter(([k]) => !(site.genres[k] && site.genres[k].hidden)).map(([key, g]) =>
-    h("button", { type: "button", class: "chip", "aria-pressed": "false", onclick: (e) => toggle(state.genres, key, e.currentTarget) }, g.label)));
-  $("kind-chips").replaceChildren(...Object.entries(KIND_LABEL).filter(([k]) => !(site.kinds[k] && site.kinds[k].hidden)).map(([key, label]) =>
-    h("button", { type: "button", class: "chip", "aria-pressed": "false", onclick: (e) => toggle(state.kinds, key, e.currentTarget) }, label)));
+  const gs = T.genres().filter((g) => !g.hidden);
+  const main = gs.filter((g) => g.tier === "main");
+  const more = gs.filter((g) => g.tier === "more");
+  if ([...state.genres].some((k) => more.some((g) => g.key === k))) state.moreGenres = true;
+  const toggleMore = h("button", { type: "button", class: "chip ghost", "aria-expanded": String(state.moreGenres), onclick: () => { state.moreGenres = !state.moreGenres; buildChips(); } },
+    state.moreGenres ? t("lessGenres") : t("moreGenres"));
+  $("genre-chips").replaceChildren(...main.map((g) => chip(state.genres, g.key, g.label)),
+    ...(more.length ? [toggleMore] : []), ...(state.moreGenres ? more.map((g) => chip(state.genres, g.key, g.label)) : []));
+  $("kind-chips").replaceChildren(...T.kinds().filter((k) => !k.hidden).map((k) => chip(state.kinds, k.key, k.label)));
 }
 
 function toggle(set, key, btn) {
@@ -241,26 +253,45 @@ function select(id, { fly = true } = {}) {
 
 const SRC_LABEL = { osm: "OpenStreetMap", overture: "Overture Maps", site: "site do espaço", curadoria: "curadoria", comunidade: "comunidade" };
 
-function fichaActions(v) {
-  if (!B.enabled || !B.ready()) return null;
-  const items = [
-    h("button", { type: "button", onclick: () => P.suggest(v) }, "Sugerir alteração"),
+function directionsBtn(v) {
+  const ua = navigator.userAgent;
+  const ll = `${v.lat},${v.lon}`;
+  const links = [
+    ["Google Maps", `https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving`],
+    ["Waze", `https://waze.com/ul?ll=${ll}&navigate=yes`],
   ];
-  if (P.isAdmin()) {
-    items.push(h("button", {
-      type: "button",
-      style: "color:#ff4d6d;border-color:rgba(255,77,109,0.4)",
-      onclick: async () => {
-        if (!confirm(`Eliminar "${v.name}" do mapa?`)) return;
-        try {
-          await B.hideVenue(v);
-          closeFicha();
-          await reloadExtras();
-        } catch (e) {
-          alert(e.message || "Erro ao eliminar espaço.");
+  if (/iPhone|iPad|iPod/i.test(ua)) links.push(["Apple Maps", `https://maps.apple.com/?daddr=${ll}&dirflg=d`]);
+  if (/Android/i.test(ua)) links.push(["Outra aplicação…", `geo:${ll}?q=${ll}(${encodeURIComponent(v.name)})`]);
+  const menu = h("div", { class: "more-menu", hidden: true }, ...links.map(([label, href]) =>
+    h("a", { href, target: href.startsWith("http") ? "_blank" : null, rel: "noopener noreferrer", onclick: () => { menu.hidden = true; } }, label)));
+  const away = (e) => { if (!menu.contains(e.target) && !btn.contains(e.target)) { menu.hidden = true; document.removeEventListener("pointerdown", away); } };
+  const btn = h("button", { type: "button", class: "primary", "aria-haspopup": "true", onclick: () => {
+    menu.hidden = !menu.hidden;
+    if (!menu.hidden) document.addEventListener("pointerdown", away);
+  } }, t("fDirections"));
+  return [btn, menu];
+}
+
+function fichaActions(v) {
+  const items = [...directionsBtn(v)];
+  if (B.enabled && B.ready()) {
+    items.push(h("button", { type: "button", onclick: () => P.suggest(v) }, t("fSuggestChange")));
+    if (P.isAdmin()) {
+      items.push(h("button", {
+        type: "button",
+        style: "color:#ff4d6d;border-color:rgba(255,77,109,0.4)",
+        onclick: async () => {
+          if (!confirm(`Eliminar "${v.name}" do mapa?`)) return;
+          try {
+            await B.hideVenue(v);
+            closeFicha();
+            await reloadExtras();
+          } catch (e) {
+            alert(e.message || "Erro ao eliminar espaço.");
+          }
         }
-      }
-    }, "Eliminar espaço"));
+      }, "Eliminar espaço"));
+    }
   }
   return h("div", { class: "actions" }, ...items);
 }
@@ -280,23 +311,24 @@ function fichaOsmLinks(v) {
 function renderFicha(v) {
   const link = (href, text) => (href ? h("a", { href, target: "_blank", rel: "noopener noreferrer" }, text) : null);
   const row = (label, value) => (value ? [h("dt", {}, label), h("dd", {}, value)] : []);
-  const kind = h("span", { class: "tag kind" }, KIND_LABEL[v.kind] || v.kind);
-  const status = h("span", { class: "tag " + (v.status === "closed" ? "closed" : "ok") }, v.status === "closed" ? "Encerrado" : "Ativo");
+  const kinds = v.kinds.map((k) => h("span", { class: "tag kind" }, T.kindLabel(k)));
+  const os = v.hours ? openStatus(v.hours, { tz: tzFor(v) }) : null;
+  const status = os ? h("span", { class: "tag " + (os.open ? "ok" : "closed"), title: os.detail }, os.open ? t("fOpen") : t("fClosed"), os.detail ? h("small", {}, "· " + os.detail) : null) : null;
   const ficha = $("ficha");
   ficha.replaceChildren(...[
     h("button", { class: "close", type: "button", "aria-label": "Fechar ficha", onclick: closeFicha }, "×"),
     h("h2", { class: "title" }, v.name),
-    h("div", { class: "tags" }, kind, status,
-      ...v.genres.map((g) => h("span", { class: "tag" }, GENRES[g].label)), v.verified ? h("span", { class: "tag ok" }, "Verificado") : null),
-    h("div", { class: "rating" }, starsEl(v), "Confiança"),
-    h("dl", {}, ...row("Cidade", v.city), ...row("Morada", v.address), ...row("Horário", v.hours), ...row("Descrição", v.description)),
+    h("div", { class: "tags" }, ...kinds, status,
+      ...v.genres.map((g) => h("span", { class: "tag" }, T.genreLabel(g))), v.verified ? h("span", { class: "tag ok" }, "Verificado") : null),
+    h("div", { class: "rating" }, starsEl(v), t("fRating")),
+    h("dl", {}, ...row(t("fCity"), v.city), ...row(t("fAddress"), v.address), ...row(t("fHours"), v.hours), ...row(t("fDesc"), v.description)),
     h("div", { class: "links" },
-      link(v.website, "Site oficial"), link(v.instagram, "Instagram"), link(v.facebook, "Facebook")),
+      link(v.website, t("fWebsite")), link(v.instagram, "Instagram"), link(v.facebook, "Facebook")),
     fichaActions(v),
     fichaOsmLinks(v),
     v.note ? h("p", { class: "note" }, v.note) : null,
     (v.signals || []).length
-      ? h("div", { class: "why" }, h("h3", {}, "Porque aparece"), h("ul", {}, ...v.signals.map((k) => h("li", {}, SIGNAL_LABEL[k] || k))))
+      ? h("div", { class: "why" }, h("h3", {}, t("fWhy")), h("ul", {}, ...v.signals.map((k) => h("li", {}, SIGNAL_LABEL[k] || k))))
       : null,
     h("p", { class: "note" }, "Fontes: " + (v.sources || ["osm"]).map((k) => SRC_LABEL[k] || k).join(", ") + ". " +
       (v.verified ? "Verificado manualmente." : "Género e confiança estimados automaticamente.")),
@@ -322,13 +354,6 @@ function wireUI() {
     t = setTimeout(() => applyFilters({ refit: false }), 200);
   });
   $("city").addEventListener("change", (e) => { state.city = e.target.value; applyFilters({ refit: true }); });
-  $("status-seg").addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    state.status = b.dataset.s;
-    for (const x of $("status-seg").children) x.setAttribute("aria-pressed", String(x === b));
-    applyFilters({ refit: false });
-  });
   $("proj").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setProjection(b.dataset.p); });
   $("low").addEventListener("change", (e) => { state.low = e.target.checked; applyFilters({ refit: false }); });
   $("radius-seg").addEventListener("click", (e) => {
@@ -344,7 +369,17 @@ function wireUI() {
     const open = document.body.classList.toggle("panel-open");
     $("toggle-panel").setAttribute("aria-expanded", String(open));
   });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("ficha").hidden) closeFicha(); });
+  $("close-panel").addEventListener("click", closePanel);
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!$("ficha").hidden) closeFicha();
+    else if (document.body.classList.contains("panel-open")) closePanel();
+  });
+}
+
+function closePanel() {
+  document.body.classList.remove("panel-open");
+  $("toggle-panel").setAttribute("aria-expanded", "false");
 }
 
 function locate() {
@@ -385,7 +420,7 @@ let previewing = false;
 function applySite(next) {
   site = mergeSite(next);
   if (!previewing) P.setCtxSite(site);
-  const t = site.texts;
+  T.setSite(site);
   applyTheme(site);
   $("brand1").textContent = site.brand1;
   $("brand2").textContent = site.brand2;
@@ -394,18 +429,15 @@ function applySite(next) {
   if (logo) $("logo-img").src = logo;
   $("logo-mark").hidden = !!logo;
   $("logo-word").hidden = !!(logo && site.logoOnly);
-  $("q").placeholder = t.searchPlaceholder;
-  $("near-label").textContent = t.near;
-  $("t-genre").textContent = t.genreTitle;
-  $("t-kind").textContent = t.kindTitle;
-  $("suggest").textContent = t.suggest;
-  $("foot-custom").textContent = t.footer;
-  $("foot-custom").hidden = !t.footer;
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
+  for (const el of document.querySelectorAll("[data-tp]")) el.placeholder = t(el.dataset.tp);
+  $("suggest").textContent = t("suggest");
+  $("foot-custom").textContent = site.texts.footer || "";
+  $("foot-custom").hidden = !site.texts.footer;
   document.title = `${site.brand1} ${site.brand2} · ${CONFIG.countries.map((c) => CONFIG.countryNames[c] || c).join(", ")}`;
-  for (const [k, g] of Object.entries(GENRES)) g.label = (site.genres[k] && site.genres[k].label) || BASE_LABELS.genres[k];
-  for (const k of Object.keys(KIND_LABEL)) KIND_LABEL[k] = (site.kinds[k] && site.kinds[k].label) || BASE_LABELS.kinds[k];
   buildChips();
   paintTheme();
+  P.relabel(site);
   if (all.length) applyFilters({ refit: false });
 }
 
@@ -414,7 +446,6 @@ function applySite(next) {
 function mergeExtras(venues, community, overrides) {
   const list = structuredClone(venues);
   const idx = new Map(list.map((v) => [v.id, v]));
-  const genres = Object.keys(GENRES);
   for (const o of overrides) {
     const v = idx.get(o.venue_id);
     if (!v) continue;
@@ -422,7 +453,7 @@ function mergeExtras(venues, community, overrides) {
       idx.delete(o.venue_id);
       continue;
     }
-    Object.assign(v, B.sanitizeData(o.data, genres));
+    Object.assign(v, B.sanitizeData(o.data));
     v.verified = true;
     if (!Array.isArray(v.sources)) v.sources = [];
     if (!v.sources.includes("comunidade")) v.sources.push("comunidade");
@@ -430,7 +461,7 @@ function mergeExtras(venues, community, overrides) {
   }
   const result = [...idx.values()];
   for (const c of community) {
-    const d = B.sanitizeData({ ...c.data, lat: c.lat, lon: c.lon }, genres);
+    const d = B.sanitizeData({ ...c.data, lat: c.lat, lon: c.lon });
     if (!d.name || d.lat == null) continue;
     result.push({
       id: String(c.id).replace(/[^a-z0-9]/gi, "").slice(0, 20), osm: "", status: "active", hours: "", description: "", signals: [], sources: ["comunidade"],
@@ -447,7 +478,10 @@ async function reloadExtras() {
 
 function setVenues(list) {
   all = list;
-  for (const v of all) v._s = strip([v.name, v.city, v.address].join(" "));
+  for (const v of all) {
+    if (!Array.isArray(v.kinds) || !v.kinds.length) v.kinds = [v.kind || "bar"];
+    v._s = strip([v.name, v.city, v.address].join(" "));
+  }
   byId = new Map(all.map((v) => [v.id, v]));
   buildCities();
   applyFilters({ refit: false });
@@ -456,6 +490,7 @@ function setVenues(list) {
 
 async function main() {
   document.title = `${CONFIG.siteName} · ${CONFIG.countries.map((c) => CONFIG.countryNames[c] || c).join(", ")}`;
+  T.setSite(site);
   buildChips();
   wireUI();
   initMap();
@@ -468,9 +503,10 @@ async function main() {
   await P.initPanels({
     site,
     setSite: (s) => applySite(s),
-    preview: (s) => { const keep = site; previewing = true; applySite(s); previewing = false; site = keep; },
+    preview: (s) => { previewing = true; applySite(s); previewing = false; },
     onDataChanged: () => reloadExtras(),
     getVenue: (id) => byId.get(id) || null,
+    getAll: () => all,
     onAuthChange: () => { if (state.selected && byId.has(state.selected)) renderFicha(byId.get(state.selected)); },
   });
   try {
