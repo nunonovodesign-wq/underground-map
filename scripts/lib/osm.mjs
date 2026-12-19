@@ -48,7 +48,9 @@ async function overpass(query, label) {
 export async function fetchOsm(countries) {
   if (process.env.OSM_FIXTURE) {
     const elements = JSON.parse(await readFile(process.env.OSM_FIXTURE, "utf8"));
-    const venues = countries.flatMap((iso) => normalize(elements, iso));
+    const nv = countries.map((iso) => normalize(elements, iso));
+    const venues = nv.flat();
+    venues.places = nv.flatMap((x) => x.places || []);
     venues.complete = true;
     return venues;
   }
@@ -74,6 +76,7 @@ export async function fetchOsm(countries) {
       }
     }
     const venues = normalize([...byKey.values()], iso);
+    (all.places ||= []).push(...(venues.places || []));
     console.log(`OSM: ${iso} -> ${venues.length} espaços (${failed} de ${tiles.length} blocos falharam)`);
     all.push(...venues);
   }

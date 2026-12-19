@@ -7,7 +7,7 @@ import { fetchOverture } from "./lib/overture.mjs";
 import { enrichWithWebsites, readCache, writeCache } from "./lib/web.mjs";
 import { loadCurated } from "./lib/curated.mjs";
 import { mergeVenues } from "./lib/merge.mjs";
-import { rate } from "../js/classify.mjs";
+import { rate, haversine } from "../js/classify.mjs";
 import { loadGeoCache, saveGeoCache } from "./lib/geocode.mjs";
 
 const OUT = process.env.OUT_FILE || "data/venues.json";
@@ -29,10 +29,12 @@ const prevById = new Map(prev.map((v) => [v.id, v]));
 const fromPrev = (source) => prev.filter((v) => (v.sources || []).includes(source) && !(v.sources || []).includes("curadoria"));
 
 let osm = [];
+let osmPlaces = [];
 let osmComplete = false;
 try {
   osm = await fetchOsm(countries);
   osmComplete = osm.complete !== false;
+  osmPlaces = osm.places || [];
 } catch (e) {
   console.warn("OSM indisponível (servidores Overpass sobrecarregados):", String(e.message || e).slice(0, 300));
 }
@@ -97,6 +99,20 @@ for (const w of watch) {
   for (const v of vs) for (const s of v.sources) bySrc[s] = (bySrc[s] || 0) + 1;
   console.log(`Cobertura ${w}: ${vs.length} espaços (${vs.filter((v) => v.score >= 2).length} com 2+ pontos) ${JSON.stringify(bySrc)}`);
 }
+// Cidades e vilas (OSM) sem nenhum espaço com 2+ pontos num raio de 8 km. Lista completa em data/cobertura.json.
+const seen = new Set();
+const towns = osmPlaces.filter((p) => !seen.has(cityKey(p.name)) && seen.add(cityKey(p.name)));
+const km = (a, b) => haversine(a.lat, a.lon, b.lat, b.lon);
+const cov = towns.map((t) => {
+  const near = venues.filter((v) => km(t, v) < 8);
+  return { name: t.name, espacos: near.length, visiveis: near.filter((v) => v.score >= 2).length };
+}).sort((a, b) => a.visiveis - b.visiveis || a.name.localeCompare(b.name, "pt"));
+if (towns.length) {
+  const empty = cov.filter((c) => c.visiveis === 0);
+  console.log(`Cobertura: ${empty.length} de ${towns.length} cidades/vilas sem nenhum espaço com 2+ pontos`);
+  console.log(`Cobertura (sem espaços): ${empty.map((c) => c.name).join(", ")}`);
+  await writeFile("data/cobertura.json", JSON.stringify({ generated: new Date().toISOString(), cidades: cov }, null, 1) + "\n");
+} else console.log("Cobertura: sem lista de cidades (OSM indisponível nesta execução)");
 const srcTotals = {};
 for (const v of venues) for (const s of v.sources) srcTotals[s] = (srcTotals[s] || 0) + 1;
 console.log(`Fontes: ${JSON.stringify(srcTotals)}`);

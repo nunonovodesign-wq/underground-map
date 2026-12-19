@@ -189,7 +189,7 @@ const MUSIC_VALS = "yes|rock|metal|punk|hardcore|jazz|blues|indie|alternativ|fol
 const NAME_WORDS = "rock|roque|rockeir|punk|metal|heavy|hardcore|jazz|blues|underground|indie|garage|garagem|grunge|rockabilly|vinyl|vinil|ao vivo|concert|alternativ|psicad|noise|techno|funk|soul|ska |live|goth|gotic|dark|music|musica|sessions|jam |tributo|banda|biker|harley|motard|moto clube|motoclube";
 export function buildQuery(iso, bbox = null) {
   const box = bbox ? `(${bbox.join(",")})` : "";
-  const places = bbox ? "" : '\n  node["place"~"^(city|town)$"](area.a);';
+  const places = `\n  node["place"~"^(city|town)$"](area.a)${box};`;
   return `[out:json][timeout:180];
 area["ISO3166-1"="${iso}"][admin_level=2]->.a;
 (
@@ -314,5 +314,6 @@ export function normalize(elements, iso) {
     if (v._needsCity) v.city = nearestPlace(v.lat, v.lon, places);
     delete v._needsCity;
   }
+  venues.places = places;
   return venues;
 }
