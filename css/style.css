@@ -285,3 +285,16 @@ input[type="color"] { width: 54px; height: 38px; border: 1px solid var(--line); 
 .card.slim .grow { flex: 1; min-width: 0; }
 .card.slim .grow small { display: block; }
 #ficha .more-menu[hidden] { display: none; }
+
+/* ---------- idioma ---------- */
+.pill.icon { gap: 6px; padding: 0 12px; }
+.lang-trigger .lc { font: 600 12px var(--font); letter-spacing: .04em; }
+.lang-m { display: none; }
+.legend b { font-weight: inherit; }
+.umenu .on { color: var(--cyan); }
+.umenu.lang { min-width: 170px; }
+@media (max-width: 780px) {
+  #lang-btn { display: none; }
+  #panel .lang-m { display: inline-flex; align-items: center; gap: 5px; position: absolute; z-index: 2; top: 10px; left: 12px; height: 32px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: var(--text); cursor: pointer; }
+  .umenu.lang { top: auto; bottom: 14px; right: 12px; left: 12px; }
+}

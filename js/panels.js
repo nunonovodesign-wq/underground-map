@@ -2,6 +2,7 @@
 import { SIGNAL_LABEL, STAR_SIGNALS, DEFAULT_STARS, starsWith, safeUrl } from "./classify.mjs";
 import * as B from "./backend.js";
 import * as T from "./taxonomy.js";
+import { tr, locale } from "./i18n.js";
 import { PALETTES, TEXT_FIELDS, applyTheme, safeLogo, tx } from "./theme.js";
 
 function h(tag, attrs = {}, ...children) {
@@ -26,7 +27,7 @@ function openModal(title, content, { wide = false } = {}) {
   closeModal();
   const back = h("div", { class: "modal-back", onmousedown: (e) => { if (e.target === back) closeModal(); } });
   const box = h("div", { class: "modal glass" + (wide ? " wide" : ""), role: "dialog", "aria-modal": "true", "aria-label": title },
-    h("button", { type: "button", class: "close", "aria-label": "Fechar", onclick: closeModal }, "×"),
+    h("button", { type: "button", class: "close", "aria-label": tr("sg.close"), onclick: closeModal }, "×"),
     h("h3", {}, title), content);
   back.append(box);
   document.body.append(back);
@@ -48,12 +49,12 @@ function say(el, text, kind = "err") {
 }
 function errText(e) {
   const m = String((e && e.message) || e);
-  if (/Invalid login/i.test(m)) return "Email ou palavra-passe errados.";
-  if (/already registered|already been registered/i.test(m)) return "Este email já está registado. Usa “Entrar”.";
-  if (/expired|invalid/i.test(m) && /token|otp|code/i.test(m)) return "Código inválido ou expirado. Pede um novo.";
-  if (/at least|weak|short/i.test(m)) return "A palavra-passe precisa de pelo menos 8 caracteres.";
-  if (/rate limit|too many|seconds/i.test(m)) return "Demasiados pedidos. Espera um minuto e tenta outra vez.";
-  if (/row-level security|permission/i.test(m)) return "Sem permissão para esta ação.";
+  if (/Invalid login/i.test(m)) return tr("e.badLogin");
+  if (/already registered|already been registered/i.test(m)) return tr("e.alreadyReg");
+  if (/expired|invalid/i.test(m) && /token|otp|code/i.test(m)) return tr("e.badCode");
+  if (/at least|weak|short/i.test(m)) return tr("e.short");
+  if (/rate limit|too many|seconds/i.test(m)) return tr("e.rate");
+  if (/row-level security|permission/i.test(m)) return tr("e.perm");
   return m;
 }
 function field(label, input, hint) {
@@ -66,21 +67,21 @@ export function openAuth(then) {
   let tab = "in";
   let pending = null;
   const body = h("div", {});
-  const box = openModal("Entrar", body);
+  const box = openModal(tr("a.signIn"), body);
   const title = box.querySelector("h3");
 
   function render() {
     body.replaceChildren();
     msg.textContent = "";
     if (pending) return renderCode();
-    title.textContent = tab === "in" ? "Entrar" : "Criar conta";
+    title.textContent = tab === "in" ? tr("a.signIn") : tr("a.createAccount");
     const tabs = h("div", { class: "seg block" },
-      h("button", { type: "button", "aria-pressed": String(tab === "in"), onclick: () => { tab = "in"; render(); } }, "Entrar"),
-      h("button", { type: "button", "aria-pressed": String(tab === "up"), onclick: () => { tab = "up"; render(); } }, "Registar"));
+      h("button", { type: "button", "aria-pressed": String(tab === "in"), onclick: () => { tab = "in"; render(); } }, tr("a.signIn")),
+      h("button", { type: "button", "aria-pressed": String(tab === "up"), onclick: () => { tab = "up"; render(); } }, tr("a.register")));
     const name = h("input", { type: "text", autocomplete: "name", maxlength: "60", required: true });
     const email = h("input", { type: "email", autocomplete: "email", required: true });
     const pass = h("input", { type: "password", autocomplete: tab === "in" ? "current-password" : "new-password", minlength: "8", required: true });
-    const go = h("button", { type: "submit", class: "btn" }, tab === "in" ? "Entrar" : "Criar conta");
+    const go = h("button", { type: "submit", class: "btn" }, tab === "in" ? tr("a.signIn") : tr("a.createAccount"));
     const form = h("form", { onsubmit: async (e) => {
       e.preventDefault();
       go.disabled = true;
@@ -99,7 +100,7 @@ export function openAuth(then) {
           closeModal();
           then && then();
         } else {
-          if (pass.value.length < 8) throw new Error("A palavra-passe precisa de pelo menos 8 caracteres.");
+          if (pass.value.length < 8) throw new Error(tr("e.short"));
           const r = await B.signUp(name.value.trim(), email.value.trim(), pass.value);
           if (r.done) { closeModal(); then && then(); return; }
           pending = { email: email.value.trim() };
@@ -111,30 +112,30 @@ export function openAuth(then) {
         go.disabled = false;
       }
     } },
-      tab === "up" ? field("Nome", name) : null,
-      field("Email", email),
-      field("Palavra-passe", pass, tab === "up" ? "Mínimo 8 caracteres." : null),
+      tab === "up" ? field(tr("a.name"), name) : null,
+      field(tr("a.email"), email),
+      field(tr("a.password"), pass, tab === "up" ? tr("a.minChars") : null),
       msg, go);
     body.append(tabs, form);
-    if (tab === "up") body.append(h("p", { class: "hint" }, "Vamos enviar-te um código por email para confirmar a conta."));
+    if (tab === "up") body.append(h("p", { class: "hint" }, tr("a.codeHint")));
   }
 
   function renderCode() {
-    title.textContent = "Confirma o teu email";
+    title.textContent = tr("a.confirmTitle");
     const code = h("input", { type: "text", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "10", class: "code", required: true });
-    const go = h("button", { type: "submit", class: "btn" }, "Confirmar");
+    const go = h("button", { type: "submit", class: "btn" }, tr("a.confirm"));
     const resend = h("button", { type: "button", class: "link", onclick: async () => {
-      try { await B.resend(pending.email); say(msg, "Código enviado outra vez.", "ok"); } catch (e) { say(msg, errText(e)); }
-    } }, "Reenviar código");
+      try { await B.resend(pending.email); say(msg, tr("a.resent"), "ok"); } catch (e) { say(msg, errText(e)); }
+    } }, tr("a.resend"));
     body.append(
-      h("p", {}, "Enviámos um código para ", h("b", {}, pending.email), ". Escreve-o aqui para concluir o registo."),
+      h("p", {}, tr("a.codeSent1"), h("b", {}, pending.email), tr("a.codeSent2")),
       h("form", { onsubmit: async (e) => {
         e.preventDefault();
         go.disabled = true;
         try { await B.verify(pending.email, code.value); closeModal(); then && then(); } catch (err) { say(msg, errText(err)); } finally { go.disabled = false; }
-      } }, field("Código", code), msg, go),
+      } }, field(tr("a.code"), code), msg, go),
       resend,
-      h("button", { type: "button", class: "link", onclick: () => { pending = null; render(); } }, "Voltar"));
+      h("button", { type: "button", class: "link", onclick: () => { pending = null; render(); } }, tr("a.back")));
   }
   render();
 }
@@ -146,7 +147,7 @@ function picker({ title, hint, list, chosen, custom, hasMore, moreLabel, addLabe
   const main = h("div", { class: "chips" });
   const sub = h("div", { class: "chips sub" });
   const input = h("input", { type: "text", maxlength: "30", placeholder, onkeydown: (e) => { if (e.key === "Enter") { e.preventDefault(); add(); } } });
-  const addRow = h("div", { class: "addrow" }, input, h("button", { type: "button", class: "btn small", onclick: add }, "Adicionar"));
+  const addRow = h("div", { class: "addrow" }, input, h("button", { type: "button", class: "btn small", onclick: add }, tr("sg.add")));
   const visible = () => list.filter((x) => !x.hidden || chosen.has(x.key));
   let open = hasMore && (visible().some((x) => x.tier === "more" && chosen.has(x.key)) || [...custom.keys()].some((k) => chosen.has(k)));
   const toggleBtn = h("button", { type: "button", class: "chip ghost", onclick: () => { open = !open; render(); if (open) input.focus(); } });
@@ -171,7 +172,7 @@ function picker({ title, hint, list, chosen, custom, hasMore, moreLabel, addLabe
     sub.replaceChildren(...(hasMore && open ? [...v.filter((x) => x.tier === "more").map((x) => item(x.key, x.label)), ...customItems] : []));
     sub.hidden = sub.childNodes.length === 0;
     addRow.hidden = !open;
-    toggleBtn.textContent = open ? "Fechar" : (hasMore ? moreLabel : addLabel);
+    toggleBtn.textContent = open ? tr("sg.close") : (hasMore ? moreLabel : addLabel);
   }
   render();
   return h("div", { class: "f" }, h("span", {}, title), hint ? h("small", {}, hint) : null, main, h("div", {}, toggleBtn), sub, addRow);
@@ -185,27 +186,27 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
   const val = (k) => pre[k] || "";
   const name = h("input", { type: "text", maxlength: "120", required: true, value: val("name") });
   const city = h("input", { type: "text", maxlength: "80", required: !isEdit, value: val("city") });
-  const address = h("input", { type: "text", maxlength: "200", required: !isEdit, placeholder: "Rua, número, código postal", value: val("address") });
+  const address = h("input", { type: "text", maxlength: "200", required: !isEdit, placeholder: tr("sg.addressPh"), value: val("address") });
   const website = h("input", { type: "url", maxlength: "200", placeholder: "https://", value: val("website") });
-  const instagram = h("input", { type: "text", maxlength: "200", placeholder: "@nome ou ligação", value: val("instagram") });
-  const facebook = h("input", { type: "text", maxlength: "200", placeholder: "ligação da página", value: val("facebook") });
-  const hours = h("input", { type: "text", maxlength: "200", placeholder: "Ex.: Qua–Sáb 22h–04h", value: val("hours") });
+  const instagram = h("input", { type: "text", maxlength: "200", placeholder: tr("sg.instagramPh"), value: val("instagram") });
+  const facebook = h("input", { type: "text", maxlength: "200", placeholder: tr("sg.facebookPh"), value: val("facebook") });
+  const hours = h("input", { type: "text", maxlength: "200", placeholder: tr("sg.hoursPh"), value: val("hours") });
   const note = h("textarea", { rows: "3", maxlength: "500", placeholder: tx(ctx.site, "sNotePlaceholder") }, val("note"));
   const kindsNow = Array.isArray(pre.kinds) && pre.kinds.length ? pre.kinds : pre.kind ? [pre.kind] : [];
   const chosenKinds = new Set(kindsNow);
   const chosenGenres = new Set(pre.genres || []);
   const customKinds = new Map(Object.entries(B.sanitizeNew(pre.newKinds)));
   const customGenres = new Map(Object.entries(B.sanitizeNew(pre.newGenres)));
-  const kindPick = picker({ title: tx(ctx.site, "kindTitle"), hint: "Podes escolher vários.", list: T.kinds(), chosen: chosenKinds, custom: customKinds, hasMore: false, addLabel: "+ Outro tipo", placeholder: "Nome do novo tipo" });
-  const genrePick = picker({ title: tx(ctx.site, "genreTitle"), hint: "Podes escolher vários.", list: T.genres(), chosen: chosenGenres, custom: customGenres, hasMore: true, moreLabel: "Outros géneros", placeholder: "Nome do novo género" });
-  const go = h("button", { type: "submit", class: "btn" }, isEdit ? "Enviar alteração" : "Enviar sugestão");
+  const kindPick = picker({ title: tx(ctx.site, "kindTitle"), hint: tr("sg.pickMany"), list: T.kinds(), chosen: chosenKinds, custom: customKinds, hasMore: false, addLabel: tr("sg.otherKind"), placeholder: tr("sg.newKindPh") });
+  const genrePick = picker({ title: tx(ctx.site, "genreTitle"), hint: tr("sg.pickMany"), list: T.genres(), chosen: chosenGenres, custom: customGenres, hasMore: true, moreLabel: tr("sg.otherGenres"), placeholder: tr("sg.newGenrePh") });
+  const go = h("button", { type: "submit", class: "btn" }, isEdit ? tr("sg.sendEdit") : tr("sg.sendNew"));
   const form = h("form", { onsubmit: async (e) => {
     e.preventDefault();
     go.disabled = true;
-    say(msg, "A procurar a morada…", "ok");
+    say(msg, tr("sg.searching"), "ok");
     try {
       const kinds = [...chosenKinds];
-      if (!kinds.length) throw new Error("Escolhe pelo menos um tipo de espaço.");
+      if (!kinds.length) throw new Error(tr("sg.needKind"));
       const data = {
         name: name.value.trim(), kinds, kind: kinds[0], city: city.value.trim(), address: address.value.trim(),
         genres: [...chosenGenres], website: website.value.trim(), instagram: instagram.value.trim(), facebook: facebook.value.trim(),
@@ -215,12 +216,12 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
       const newK = Object.fromEntries([...customKinds].filter(([k]) => chosenKinds.has(k)));
       if (Object.keys(newG).length) data.newGenres = newG;
       if (Object.keys(newK).length) data.newKinds = newK;
-      if (website.value.trim() && !safeUrl(website.value.trim())) throw new Error("O site tem de começar por http:// ou https://");
+      if (website.value.trim() && !safeUrl(website.value.trim())) throw new Error(tr("sg.badUrl"));
       let payload = data;
       const addressChanged = !isEdit ? true : !!data.address && (data.address !== (base.address || "") || data.city !== (base.city || ""));
       if (addressChanged) {
         const g = await B.geocode(`${data.address}, ${data.city}`) || await B.geocode(data.address);
-        if (!g) throw new Error("Não encontrei esta morada no mapa. Confirma a rua, o número e a cidade.");
+        if (!g) throw new Error(tr("sg.noAddr"));
         data.lat = g.lat; data.lon = g.lon; data.country = g.country || "PT";
       }
       if (isEdit) {
@@ -233,25 +234,25 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
           const changed = k === "genres" ? !same(v, base.genres) : k === "kinds" ? !same(v, baseKinds) : String(base[k] ?? "") !== String(v ?? "");
           if (changed) payload[k] = v;
         }
-        if (Object.keys(payload).filter((k) => !["note", "lat", "lon", "country", "venueName", "newGenres", "newKinds"].includes(k)).length === 0) throw new Error("Não alteraste nada.");
+        if (Object.keys(payload).filter((k) => !["note", "lat", "lon", "country", "venueName", "newGenres", "newKinds"].includes(k)).length === 0) throw new Error(tr("sg.noChange"));
       }
       await B.submit(isEdit ? "edit" : "new", isEdit ? base.id : null, payload);
       closeModal();
-      openModal("Recebido!", h("div", {},
-        h("p", {}, "Obrigado! A tua ", isEdit ? "alteração" : "sugestão", " vai ser revista. Recebes um email com a decisão."),
-        h("button", { type: "button", class: "btn", onclick: closeModal }, "Fechar")));
+      openModal(tr("sg.thanksTitle"), h("div", {},
+        h("p", {}, tr(isEdit ? "sg.thanksEdit" : "sg.thanksNew")),
+        h("button", { type: "button", class: "btn", onclick: closeModal }, tr("sg.close"))));
     } catch (err) {
       say(msg, errText(err));
       go.disabled = false;
     }
   } },
-    isEdit ? h("p", { class: "hint" }, "Estás a sugerir uma alteração a ", h("b", {}, base.name), ". Só é publicada depois de aprovada.")
-      : h("p", { class: "hint" }, "Indica a morada exata: é com ela que o espaço aparece no mapa. Só é publicado depois de aprovado."),
-    field("Nome do espaço", name), field("Cidade", city), field("Morada exata", address),
+    isEdit ? h("p", { class: "hint" }, tr("sg.hintEdit1"), h("b", {}, base.name), tr("sg.hintEdit2"))
+      : h("p", { class: "hint" }, tr("sg.hintNew")),
+    field(tr("sg.name"), name), field(tr("sg.city"), city), field(tr("sg.address"), address),
     kindPick, genrePick,
-    field("Site", website), h("div", { class: "row2" }, field("Instagram", instagram), field("Facebook", facebook)),
-    field("Horário", hours), field(tx(ctx.site, "sNoteLabel"), note), msg, go);
-  openModal(isEdit ? "Sugerir alteração" : "Sugerir espaço", form);
+    field(tr("sg.site"), website), h("div", { class: "row2" }, field("Instagram", instagram), field("Facebook", facebook)),
+    field(tr("sg.hours"), hours), field(tx(ctx.site, "sNoteLabel"), note), msg, go);
+  openModal(isEdit ? tr("sg.titleEdit") : tr("sg.titleNew"), form);
 }
 
 export async function suggest(venue = null) {
@@ -260,21 +261,22 @@ export async function suggest(venue = null) {
 }
 
 /* ---------- as minhas sugestões ---------- */
-const STATUS = { pending: "Em análise", approved: "Aceite", rejected: "Recusada" };
+const STATUS_PT = { pending: "Em análise", approved: "Aceite", rejected: "Recusada" };
+const statusLabel = (st) => tr("st." + st, null, st);
 export async function openMine() {
-  const list = h("div", { class: "list" }, h("p", { class: "hint" }, "A carregar…"));
-  openModal("As minhas sugestões", list, { wide: true });
+  const list = h("div", { class: "list" }, h("p", { class: "hint" }, tr("mi.loading")));
+  openModal(tr("m.mine"), list, { wide: true });
   try {
     const rows = await B.mySubmissions();
     list.replaceChildren(...(rows.length ? rows.map((s) => h("div", { class: "card" },
-      h("div", { class: "card-h" }, h("b", {}, (s.data && s.data.name) || (ctx.getVenue(s.venue_id) || {}).name || "Espaço"),
-        h("span", { class: "tag " + s.status }, STATUS[s.status] || s.status)),
-      h("small", {}, (s.kind === "new" ? "Novo espaço" : "Alteração") + " · " + new Date(s.created_at).toLocaleDateString("pt-PT")),
-      s.admin_note ? h("p", {}, "Mensagem do administrador: ", s.admin_note) : null,
+      h("div", { class: "card-h" }, h("b", {}, (s.data && s.data.name) || (s.data && s.data.venueName) || (ctx.getVenue(s.venue_id) || {}).name || tr("mi.space")),
+        h("span", { class: "tag " + s.status }, statusLabel(s.status))),
+      h("small", {}, (s.kind === "new" ? tr("mi.newVenue") : tr("mi.edit")) + " · " + new Date(s.created_at).toLocaleDateString(locale())),
+      s.admin_note ? h("p", {}, tr("mi.adminMsg"), s.admin_note) : null,
       s.status === "rejected" ? h("button", { type: "button", class: "btn small", onclick: () => {
         const v = s.venue_id ? ctx.getVenue(s.venue_id) : null;
         openSuggest({ venue: v, prefill: s.data });
-      } }, "Rever e voltar a submeter") : null)) : [h("p", { class: "hint" }, "Ainda não enviaste nenhuma sugestão.")]));
+      } }, tr("mi.resubmit")) : null)) : [h("p", { class: "hint" }, tr("mi.none"))]));
   } catch (e) {
     list.replaceChildren(h("p", { class: "msg err" }, errText(e)));
   }
@@ -339,7 +341,7 @@ export function openAdmin(tabName = "sug") {
           done.length ? out : null,
           ...done.map((s) => h("div", { class: "card slim" },
             h("div", { class: "grow" }, h("b", {}, nameOf(s)), h("small", {}, `${s.email} · ${fmtDate(s.created_at)} · ${s.kind === "new" ? "Novo espaço" : "Alteração"}`)),
-            h("span", { class: "tag " + s.status }, STATUS[s.status]),
+            h("span", { class: "tag " + s.status }, STATUS_PT[s.status]),
             h("button", { type: "button", class: "link danger", onclick: async () => {
               if (!confirm(`Apagar do histórico: ${nameOf(s)}?`)) return;
               try { await B.deleteSubmission(s.id); render(); } catch (e) { say(out, errText(e)); }
@@ -442,7 +444,7 @@ export function openAdmin(tabName = "sug") {
   function tabFilt() {
     const row = (store, e) => {
       const set = (patch) => { store[e.key] = { ...(store[e.key] || {}), ...patch }; preview(); };
-      const label = h("input", { type: "text", maxlength: "30", value: e.label, oninput: (ev) => set({ label: ev.target.value }) });
+      const label = h("input", { type: "text", maxlength: "30", value: e.edit, oninput: (ev) => set({ label: ev.target.value }) });
       const show = h("input", { type: "checkbox", checked: !e.hidden, onchange: (ev) => set({ hidden: !ev.target.checked }) });
       return h("div", { class: "frow" }, label, h("label", { class: "check" }, show, h("span", {}, "Visível")),
         e.custom ? h("button", { type: "button", class: "link danger", onclick: () => { if (confirm(`Apagar “${e.label}”? Os espaços que o usam deixam de o mostrar.`)) { delete store[e.key]; preview(); render(); } } }, "Apagar") : null);
@@ -556,11 +558,11 @@ function userMenu(anchor) {
   const away = (e) => { if (!m.contains(e.target) && e.target !== anchor) close(); };
   const item = (label, fn) => h("button", { type: "button", onclick: () => { close(); fn(); } }, label);
   const m = h("div", { class: "umenu glass" },
-    h("div", { class: "who" }, h("b", {}, ctx.me.name || "Conta"), h("small", {}, ctx.me.email)),
-    item("Sugerir espaço", () => openSuggest()),
-    item("As minhas sugestões", openMine),
+    h("div", { class: "who" }, h("b", {}, ctx.me.name || tr("m.account")), h("small", {}, ctx.me.email)),
+    item(tr("m.suggest"), () => openSuggest()),
+    item(tr("m.mine"), openMine),
     ctx.me.isAdmin ? item("Painel de administração", () => openAdmin()) : null,
-    item("Sair", async () => { await B.signOut(); }));
+    item(tr("m.signOut"), async () => { await B.signOut(); }));
   document.body.append(m);
   setTimeout(() => document.addEventListener("mousedown", away), 0);
 }
@@ -575,7 +577,7 @@ export async function initPanels({ site, setSite, preview, onDataChanged, getVen
   btn.hidden = false;
   const refresh = async () => {
     try { ctx.me = await B.profile(); } catch { ctx.me = null; }
-    btn.textContent = ctx.me ? (ctx.me.name || "Conta").split(" ")[0] : tx(ctx.site, "login");
+    btn.textContent = ctx.me ? (ctx.me.name || tr("m.account")).split(" ")[0] : tx(ctx.site, "login");
     btn.classList.toggle("on", !!ctx.me);
     onAuthChange && onAuthChange(ctx.me);
   };
@@ -587,5 +589,5 @@ export const setCtxSite = (s) => { ctx.site = s; };
 // Atualiza o texto do botão "Entrar" quando o administrador muda os textos.
 export function relabel(site) {
   const btn = document.getElementById("user-btn");
-  if (btn && !ctx.me) btn.textContent = tx(site || ctx.site, "login");
+  if (btn) btn.textContent = ctx.me ? (ctx.me.name || tr("m.account")).split(" ")[0] : tx(site || ctx.site, "login");
 }

@@ -3,14 +3,15 @@ import { SIGNAL_LABEL, buildQuery, normalize, haversine, starsWith } from "./cla
 import * as B from "./backend.js";
 import * as T from "./taxonomy.js";
 import { mergeSite, applyTheme, safeLogo, tx } from "./theme.js";
-import { openStatus, tzFor } from "./hours.js";
+import { openStatus, describe, tzFor } from "./hours.js";
+import { LANGS, tr, has, lang, locale, setLang, onLang, initLang } from "./i18n.js";
 import * as P from "./panels.js";
 
 const $ = (id) => document.getElementById(id);
 const COLORS = { music_venue: "#ff2e7e", nightclub: "#a78bfa", bar: "#22d3ee", pub: "#22d3ee", closed: "#64748b" };
 const t = (k) => tx(site, k);
 const S = (v) => starsWith(v, site.stars);
-const starsEl = (v) => { const n = S(v); return h("span", { class: "stars", title: `Confiança ${n} de 5` }, "★".repeat(n), h("i", {}, "★".repeat(5 - n))); };
+const starsEl = (v) => { const n = S(v); return h("span", { class: "stars", title: tr("u.confTitle", { n }) }, "★".repeat(n), h("i", {}, "★".repeat(5 - n))); };
 const catOf = (v) => T.kindGroup((v.kinds && v.kinds[0]) || v.kind);
 const LIST_LIMIT = 150;
 
@@ -65,7 +66,7 @@ async function loadData() {
       if (j.venues && j.venues.length) return { venues: j.venues, generated: j.generated, live: false };
     }
   } catch {}
-  $("loading").textContent = "A obter espaços do OpenStreetMap (pode demorar ~30 s)…";
+  $("loading").textContent = tr("u.loadingOsm");
   const venues = [];
   for (const iso of CONFIG.countries) venues.push(...normalize(await overpass(buildQuery(iso)), iso));
   return { venues, generated: new Date().toISOString(), live: true };
@@ -185,16 +186,16 @@ function applyFilters({ refit = false } = {}) {
     return true;
   });
   filtered.sort((a, b) =>
-    state.pos ? a._d - b._d : S(b) - S(a) || a.name.localeCompare(b.name, "pt"));
+    state.pos ? a._d - b._d : S(b) - S(a) || a.name.localeCompare(b.name, lang()));
   if (mapReady) map.getSource("venues").setData(toGeoJSON(filtered));
   renderList();
   if (refit) fit(filtered);
 }
 
 function renderList() {
-  const n = filtered.length.toLocaleString("pt-PT");
+  const n = filtered.length.toLocaleString(locale());
   $("count").replaceChildren(h("b", {}, n), " " + (filtered.length === 1 ? t("countOne") : t("countMany")));
-  $("top-count").textContent = `${n} ${filtered.length === 1 ? "espaço" : "espaços"} no mapa`;
+  $("top-count").textContent = tr(filtered.length === 1 ? "u.topOne" : "u.topMany", { n });
   const items = filtered.slice(0, LIST_LIMIT).map((v) =>
     h("li", {},
       h("button", { type: "button", "aria-current": v.id === state.selected ? "true" : null, onclick: () => select(v.id) },
@@ -203,7 +204,7 @@ function renderList() {
           [v.kinds.map(T.kindLabel).join(", "), v.city, v.genres.map(T.genreLabel).join(", "),
             v._d != null && state.pos ? `${v._d < 10 ? v._d.toFixed(1) : Math.round(v._d)} km` : ""].filter(Boolean).join(" · ")))));
   if (filtered.length > LIST_LIMIT) {
-    items.push(h("li", { class: "more" }, `A mostrar ${LIST_LIMIT} de ${filtered.length}. Usa os filtros ou o mapa para ver os restantes.`));
+    items.push(h("li", { class: "more" }, tr("u.moreLimit", { n: LIST_LIMIT, m: filtered.length })));
   }
   if (!filtered.length) items.push(h("li", { class: "more" }, t("noResults")));
   $("list").replaceChildren(...items);
@@ -233,8 +234,9 @@ function toggle(set, key, btn) {
 function buildCities() {
   const counts = new Map();
   for (const v of all) if (v.city) counts.set(v.city, (counts.get(v.city) || 0) + 1);
-  const cities = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt")).slice(0, 300);
-  $("city").replaceChildren(h("option", { value: "" }, "Todas"), ...cities.map(([c, n]) => h("option", { value: c }, `${c} (${n})`)));
+  const cities = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], lang())).slice(0, 300);
+  $("city").replaceChildren(h("option", { value: "" }, t("cityAll")), ...cities.map(([c, n]) => h("option", { value: c }, `${c} (${n})`)));
+  $("city").value = state.city;
 }
 
 /* ---------- ficha ---------- */
@@ -251,7 +253,8 @@ function select(id, { fly = true } = {}) {
   renderList();
 }
 
-const SRC_LABEL = { osm: "OpenStreetMap", overture: "Overture Maps", site: "site do espaço", curadoria: "curadoria", comunidade: "comunidade" };
+const srcLabel = (k) => (k === "osm" ? "OpenStreetMap" : k === "overture" ? "Overture Maps" : has("u.src." + k) ? tr("u.src." + k) : tr("u.src." + k, null, k));
+const signalLabel = (k) => (has("s." + k) ? tr("s." + k) : SIGNAL_LABEL[k] || k);
 
 function directionsBtn(v) {
   const ua = navigator.userAgent;
@@ -261,7 +264,7 @@ function directionsBtn(v) {
     ["Waze", `https://waze.com/ul?ll=${ll}&navigate=yes`],
   ];
   if (/iPhone|iPad|iPod/i.test(ua)) links.push(["Apple Maps", `https://maps.apple.com/?daddr=${ll}&dirflg=d`]);
-  if (/Android/i.test(ua)) links.push(["Outra aplicação…", `geo:${ll}?q=${ll}(${encodeURIComponent(v.name)})`]);
+  if (/Android/i.test(ua)) links.push([tr("u.otherApp"), `geo:${ll}?q=${ll}(${encodeURIComponent(v.name)})`]);
   const menu = h("div", { class: "more-menu", hidden: true }, ...links.map(([label, href]) =>
     h("a", { href, target: href.startsWith("http") ? "_blank" : null, rel: "noopener noreferrer", onclick: () => { menu.hidden = true; } }, label)));
   const away = (e) => { if (!menu.contains(e.target) && !btn.contains(e.target)) { menu.hidden = true; document.removeEventListener("pointerdown", away); } };
@@ -302,9 +305,9 @@ function fichaOsmLinks(v) {
   const linkStyle = "color:inherit;text-decoration:underline;text-underline-offset:2px;opacity:0.85";
   return h("p", { class: "note", style: "margin-top:8px;margin-bottom:4px;font-size:12px" },
     "OpenStreetMap: ",
-    h("a", { href: `https://www.openstreetmap.org/${v.osm}`, target: "_blank", rel: "noopener noreferrer", style: linkStyle }, "Ver no mapa"),
+    h("a", { href: `https://www.openstreetmap.org/${v.osm}`, target: "_blank", rel: "noopener noreferrer", style: linkStyle }, tr("u.osmView")),
     " · ",
-    h("a", { href: `https://www.openstreetmap.org/edit?${osmType}=${osmId}`, target: "_blank", rel: "noopener noreferrer", style: linkStyle }, "Corrigir")
+    h("a", { href: `https://www.openstreetmap.org/edit?${osmType}=${osmId}`, target: "_blank", rel: "noopener noreferrer", style: linkStyle }, tr("u.osmFix"))
   );
 }
 
@@ -313,13 +316,14 @@ function renderFicha(v) {
   const row = (label, value) => (value ? [h("dt", {}, label), h("dd", {}, value)] : []);
   const kinds = v.kinds.map((k) => h("span", { class: "tag kind" }, T.kindLabel(k)));
   const os = v.hours ? openStatus(v.hours, { tz: tzFor(v) }) : null;
-  const status = os ? h("span", { class: "tag " + (os.open ? "ok" : "closed"), title: os.detail }, os.open ? t("fOpen") : t("fClosed"), os.detail ? h("small", {}, "· " + os.detail) : null) : null;
+  const detail = describe(os, tr);
+  const status = os ? h("span", { class: "tag " + (os.open ? "ok" : "closed"), title: detail }, os.open ? t("fOpen") : t("fClosed"), detail ? h("small", {}, "· " + detail) : null) : null;
   const ficha = $("ficha");
   ficha.replaceChildren(...[
-    h("button", { class: "close", type: "button", "aria-label": "Fechar ficha", onclick: closeFicha }, "×"),
+    h("button", { class: "close", type: "button", "aria-label": tr("u.closeFicha"), onclick: closeFicha }, "×"),
     h("h2", { class: "title" }, v.name),
     h("div", { class: "tags" }, ...kinds, status,
-      ...v.genres.map((g) => h("span", { class: "tag" }, T.genreLabel(g))), v.verified ? h("span", { class: "tag ok" }, "Verificado") : null),
+      ...v.genres.map((g) => h("span", { class: "tag" }, T.genreLabel(g))), v.verified ? h("span", { class: "tag ok" }, tr("u.verified")) : null),
     h("div", { class: "rating" }, starsEl(v), t("fRating")),
     h("dl", {}, ...row(t("fCity"), v.city), ...row(t("fAddress"), v.address), ...row(t("fHours"), v.hours), ...row(t("fDesc"), v.description)),
     h("div", { class: "links" },
@@ -328,10 +332,10 @@ function renderFicha(v) {
     fichaOsmLinks(v),
     v.note ? h("p", { class: "note" }, v.note) : null,
     (v.signals || []).length
-      ? h("div", { class: "why" }, h("h3", {}, t("fWhy")), h("ul", {}, ...v.signals.map((k) => h("li", {}, SIGNAL_LABEL[k] || k))))
+      ? h("div", { class: "why" }, h("h3", {}, t("fWhy")), h("ul", {}, ...v.signals.map((k) => h("li", {}, signalLabel(k)))))
       : null,
-    h("p", { class: "note" }, "Fontes: " + (v.sources || ["osm"]).map((k) => SRC_LABEL[k] || k).join(", ") + ". " +
-      (v.verified ? "Verificado manualmente." : "Género e confiança estimados automaticamente.")),
+    h("p", { class: "note" }, tr("u.sources") + ": " + (v.sources || ["osm"]).map(srcLabel).join(", ") + ". " +
+      (v.verified ? tr("u.verifiedManual") : tr("u.estimated"))),
   ].filter(Boolean));
   ficha.hidden = false;
   ficha.scrollTop = 0;
@@ -383,7 +387,7 @@ function closePanel() {
 }
 
 function locate() {
-  if (!navigator.geolocation) return alert("O teu browser não suporta geolocalização.");
+  if (!navigator.geolocation) return alert(tr("u.noGeo"));
   $("near").disabled = true;
   navigator.geolocation.getCurrentPosition(
     (p) => {
@@ -396,7 +400,7 @@ function locate() {
       $("near").disabled = false;
       state.radius = 0;
       for (const x of $("radius-seg").children) x.setAttribute("aria-pressed", String(x.dataset.r === "0"));
-      alert("Não consegui obter a tua localização.");
+      alert(tr("u.geoFail"));
     },
     { timeout: 10000 });
 }
@@ -416,6 +420,27 @@ function paintTheme() {
   } catch {}
 }
 
+// Textos fixos do HTML: dependem da língua e (em português) do que o administrador editou.
+function applyStatic() {
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
+  for (const el of document.querySelectorAll("[data-tp]")) el.placeholder = t(el.dataset.tp);
+  for (const el of document.querySelectorAll("[data-i]")) el.textContent = tr(el.dataset.i);
+  for (const el of document.querySelectorAll("[data-ia]")) { const [attr, key] = el.dataset.ia.split(":"); el.setAttribute(attr, tr(key)); }
+  for (const el of document.querySelectorAll("[data-kind]")) el.textContent = T.kindLabel(el.dataset.kind);
+  for (const el of document.querySelectorAll(".lang-trigger .lc")) el.textContent = lang().toUpperCase();
+  $("suggest").textContent = t("suggest");
+}
+
+function langMenu(anchor) {
+  document.querySelector(".umenu.lang")?.remove();
+  const close = () => { m.remove(); document.removeEventListener("pointerdown", away); };
+  const away = (e) => { if (!m.contains(e.target) && !anchor.contains(e.target)) close(); };
+  const m = h("div", { class: "umenu lang glass", role: "menu", "aria-label": tr("u.lang") },
+    ...LANGS.map((l) => h("button", { type: "button", role: "menuitem", class: l.code === lang() ? "on" : null, onclick: () => { close(); setLang(l.code); } }, (l.code === lang() ? "✓ " : "") + l.name)));
+  document.body.append(m);
+  setTimeout(() => document.addEventListener("pointerdown", away), 0);
+}
+
 let previewing = false;
 function applySite(next) {
   site = mergeSite(next);
@@ -429,9 +454,7 @@ function applySite(next) {
   if (logo) $("logo-img").src = logo;
   $("logo-mark").hidden = !!logo;
   $("logo-word").hidden = !!(logo && site.logoOnly);
-  for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
-  for (const el of document.querySelectorAll("[data-tp]")) el.placeholder = t(el.dataset.tp);
-  $("suggest").textContent = t("suggest");
+  applyStatic();
   $("foot-custom").textContent = site.texts.footer || "";
   $("foot-custom").hidden = !site.texts.footer;
   document.title = `${site.brand1} ${site.brand2} · ${CONFIG.countries.map((c) => CONFIG.countryNames[c] || c).join(", ")}`;
@@ -490,9 +513,20 @@ function setVenues(list) {
 
 async function main() {
   document.title = `${CONFIG.siteName} · ${CONFIG.countries.map((c) => CONFIG.countryNames[c] || c).join(", ")}`;
+  initLang();
   T.setSite(site);
+  applyStatic();
   buildChips();
   wireUI();
+  for (const b of document.querySelectorAll(".lang-trigger")) b.addEventListener("click", () => langMenu(b));
+  onLang(() => {
+    applyStatic();
+    buildChips();
+    buildCities();
+    applyFilters({ refit: false });
+    if (state.selected && byId.has(state.selected)) renderFicha(byId.get(state.selected));
+    P.relabel(site);
+  });
   initMap();
   const backendReady = await B.init();
   if (backendReady) {
@@ -522,7 +556,7 @@ async function main() {
   } catch (e) {
     console.error(e);
     $("loading").className = "err";
-    $("loading").textContent = "Não foi possível carregar os dados. Tenta novamente daqui a pouco.";
+    $("loading").textContent = tr("u.loadErr");
   }
 }
 

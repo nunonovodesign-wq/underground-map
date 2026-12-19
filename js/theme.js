@@ -1,4 +1,5 @@
 import { DEFAULT_STARS } from "./classify.mjs";
+import { lang, has, tr } from "./i18n.js";
 
 // Aspeto do site: 5 conjuntos de cores em degradê + cor sólida dos botões + textos por omissão.
 export const PALETTES = [
@@ -46,7 +47,11 @@ export const TEXT_FIELDS = [
   ["sNotePlaceholder", "Texto de ajuda dessa nota", "Opcional: justifica a fiabilidade da informação (ex.: site oficial, Instagram, agenda de concertos, ano de abertura).", "Sugestões", true],
 ];
 export const DEFAULT_TEXTS = Object.fromEntries(TEXT_FIELDS.map(([k, , d]) => [k, d]));
-export const tx = (site, key) => (site && site.texts && site.texts[key]) || DEFAULT_TEXTS[key] || "";
+// Texto da interface. Em português vale o que o administrador editou; nas outras línguas, a tradução própria (o rodapé é sempre o do administrador).
+export const tx = (site, key) => {
+  if (key !== "footer" && lang() !== "pt" && has("t." + key)) return tr("t." + key);
+  return (site && site.texts && site.texts[key]) || DEFAULT_TEXTS[key] || "";
+};
 
 export const DEFAULT_SITE = {
   brand1: "UNDERGROUND",

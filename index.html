@@ -24,24 +24,26 @@
     <span class="live"><i></i><span id="top-count">–</span></span>
     <span class="grow"></span>
     <div class="seg" id="proj" role="group" aria-label="Tipo de mapa">
-      <button type="button" data-p="mercator" aria-pressed="true">Mapa</button>
-      <button type="button" data-p="globe" aria-pressed="false">Globo 3D</button>
+      <button type="button" data-p="mercator" aria-pressed="true" data-i="u.map">Mapa</button>
+      <button type="button" data-p="globe" aria-pressed="false" data-i="u.globe">Globo 3D</button>
     </div>
     <button id="near" type="button" class="pill accent">
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg>
       <span id="near-label" data-t="near">Perto de mim</span>
     </button>
+    <button id="lang-btn" type="button" class="pill icon lang-trigger" aria-haspopup="true" data-ia="aria-label:u.lang"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 0c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.4-3.8-9S9.5 5.4 12 3zM3.5 9h17M3.5 15h17"/></svg><span class="lc"></span></button>
     <button id="user-btn" type="button" class="pill" hidden>Entrar</button>
     <button id="toggle-panel" type="button" class="pill" aria-expanded="false" aria-controls="panel" data-t="filters">Filtros</button>
   </header>
 
   <aside id="panel" class="glass" aria-label="Filtros e lista de espaços">
     <div class="handle" aria-hidden="true"></div>
-    <button id="close-panel" class="close-panel" type="button" aria-label="Fechar filtros">×</button>
+    <button id="close-panel" class="close-panel" type="button" aria-label="Fechar filtros" data-ia="aria-label:u.closePanel">×</button>
+    <button id="lang-btn-m" class="lang-m lang-trigger" type="button" aria-haspopup="true" data-ia="aria-label:u.lang"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 0c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.4-3.8-9S9.5 5.4 12 3zM3.5 9h17M3.5 15h17"/></svg><span class="lc"></span></button>
     <div class="scroll">
       <div class="search">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4.2-4.2"/></svg>
-        <input id="q" type="search" data-tp="searchPlaceholder" placeholder="Pesquisar nome, cidade ou morada" autocomplete="off" aria-label="Pesquisar">
+        <input id="q" type="search" data-tp="searchPlaceholder" placeholder="Pesquisar nome, cidade ou morada" autocomplete="off" aria-label="Pesquisar" data-ia="aria-label:u.searchAria">
       </div>
 
       <section>
@@ -71,9 +73,9 @@
       </section>
 
       <div class="legend" aria-label="Legenda">
-        <span><i style="--c:#ff2e7e"></i>Sala de concertos</span>
-        <span><i style="--c:#a78bfa"></i>Clube</span>
-        <span><i style="--c:#22d3ee"></i>Bar / Pub</span>
+        <span><i style="--c:#ff2e7e"></i><b data-kind="music_venue">Sala de concertos</b></span>
+        <span><i style="--c:#a78bfa"></i><b data-kind="nightclub">Clube</b></span>
+        <span><i style="--c:#22d3ee"></i><b data-i="u.legBarPub">Bar / Pub</b></span>
       </div>
 
       <div class="count" id="count" role="status"></div>
@@ -82,8 +84,8 @@
       <footer class="foot">
         <button id="suggest" type="button" style="display:none" hidden></button>
         <p id="foot-custom" class="foot-custom" hidden></p>
-        Dados © <a href="https://openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL) ·
-        <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a> (CDLA 2.0 / Apache 2.0). Informação gerada automaticamente.
+        <span data-i="u.dataLabel">Dados</span> © <a href="https://openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL) ·
+        <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a> (CDLA 2.0 / Apache 2.0). <span data-i="u.autoGen">Informação gerada automaticamente.</span>
       </footer>
     </div>
   </aside>

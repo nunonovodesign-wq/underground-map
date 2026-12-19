@@ -1,5 +1,6 @@
 // Géneros e tipos de espaço: os do código + os extra + os que o administrador acrescenta.
 import { GENRES, KIND_LABEL } from "./classify.mjs";
+import { has, tr } from "./i18n.js";
 
 // Géneros extra (só se atribuem à mão; a varredura automática não os deteta).
 export const EXTRA_GENRES = {
@@ -33,19 +34,24 @@ export function setSite(s) {
   store.kinds = (s && s.kinds) || {};
 }
 
-const entry = (st, key, label, tier) => ({ key, label: (st[key] && st[key].label) || label, hidden: !!(st[key] && st[key].hidden), tier, custom: false, base: label });
-function build(st, base, extra, customTier) {
+// label: o que se mostra (o nome que o administrador pôs, senão a tradução da língua atual, senão o nome base).
+// edit: o nome em português que o administrador edita.
+const entry = (st, key, base, tier, prefix) => {
+  const own = st[key] && st[key].label;
+  return { key, label: own || (has(prefix + key) ? tr(prefix + key) : base), edit: own || base, hidden: !!(st[key] && st[key].hidden), tier, custom: false, base };
+};
+function build(st, baseList, extra, customTier, prefix) {
   const out = [];
-  for (const [k, l] of Object.entries(base)) out.push(entry(st, k, l, "main"));
-  for (const [k, l] of Object.entries(extra)) out.push(entry(st, k, l, customTier === "main" ? "main" : "more"));
-  for (const [k, o] of Object.entries(st)) if (o && o.custom) out.push({ key: k, label: o.label || k, hidden: !!o.hidden, tier: customTier, custom: true, base: o.label || k });
+  for (const [k, l] of Object.entries(baseList)) out.push(entry(st, k, l, "main", prefix));
+  for (const [k, l] of Object.entries(extra)) out.push(entry(st, k, l, customTier === "main" ? "main" : "more", prefix));
+  for (const [k, o] of Object.entries(st)) if (o && o.custom) out.push({ key: k, label: o.label || k, edit: o.label || k, hidden: !!o.hidden, tier: customTier, custom: true, base: o.label || k });
   return out;
 }
 const BASE_GENRES = Object.fromEntries(Object.entries(GENRES).map(([k, g]) => [k, g.label]));
 const BASE_KINDS = { ...KIND_LABEL };
 
-export const genres = () => build(store.genres, BASE_GENRES, EXTRA_GENRES, "more");
-export const kinds = () => build(store.kinds, { ...BASE_KINDS, ...EXTRA_KINDS }, {}, "main");
+export const genres = () => build(store.genres, BASE_GENRES, EXTRA_GENRES, "more", "g.");
+export const kinds = () => build(store.kinds, { ...BASE_KINDS, ...EXTRA_KINDS }, {}, "main", "k.");
 
 const pretty = (k) => String(k).replace(/^x_/, "").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 export const genreLabel = (k) => (genres().find((g) => g.key === k) || {}).label || pretty(k);
