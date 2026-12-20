@@ -12,7 +12,7 @@ const UA = `underground-map/0.4 (+https://github.com/${REPO}; mapa cultural sem 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const DELAY = Number(process.env.AGENDA_DELAY_MS ?? 1200);
 const WORKERS = Number(process.env.AGENDA_WORKERS ?? 3);
-const stats = { req: 0, fail: 0, ms: 0 };
+const stats = { req: 0, fail: 0, ms: 0, codes: {} };
 const CATS = ["concerts", "clubbing"];
 const DISTRICTS = ["aveiro", "beja", "braga", "braganca", "castelo-branco", "coimbra", "evora", "faro", "guarda", "leiria", "lisboa", "portalegre", "porto", "santarem", "setubal", "viana-do-castelo", "vila-real", "viseu", "acores", "madeira"];
 const NOT_CITY = new Set([...CATS, "literature", "tradition", "festivals", "theatre", "theater", "exhibitions", "cinema", "dance", "workshops", "sports", "kids", "gastronomy", "events", "p", "search", "education", "calls", "meetings", "performing-arts", "celebrations", "creative-experiences", "cinema-video", "markets-fairs", "tourism", "conferences", "comedy", "well-being", "music", "art", "nightlife", "fairs", "volunteering", "religion", "science", "technology", "fashion", "other"]);
@@ -34,10 +34,11 @@ async function getText(url) {
     const res = await fetch(url, { headers: { "User-Agent": UA, Accept: "text/html" }, signal: ctrl.signal, redirect: "follow" });
     stats.ms += Date.now() - t1;
     await sleep(DELAY);
-    if (!res.ok) { stats.fail++; return null; }
+    if (!res.ok) { stats.fail++; stats.codes[res.status] = (stats.codes[res.status] || 0) + 1; return null; }
     return await res.text();
   } catch {
     stats.fail++;
+    stats.codes.erro = (stats.codes.erro || 0) + 1;
     return null;
   } finally {
     clearTimeout(t);
@@ -128,7 +129,7 @@ export async function fetchAgenda({ file = "data/agenda-cache.json", budgetMs = 
       }
     };
     await Promise.all(Array.from({ length: Math.max(1, WORKERS) }, worker));
-    console.log(`Agenda: ${refreshed} cidades lidas nesta execução (${due.length - refreshed} por ler); ${stats.req} pedidos, ${stats.fail} falhados, ${stats.req ? Math.round(stats.ms / stats.req) : 0} ms em média`);
+    console.log(`Agenda: ${refreshed} cidades lidas nesta execução (${due.length - refreshed} por ler); ${stats.req} pedidos, ${stats.fail} falhados, ${stats.req ? Math.round(stats.ms / stats.req) : 0} ms em média; códigos de erro ${JSON.stringify(stats.codes)}`);
   } catch (e) {
     console.warn("Agenda: falhou, a continuar com o que está em cache:", String(e.message || e).slice(0, 300));
   }
