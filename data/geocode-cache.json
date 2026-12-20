@@ -6,5 +6,80 @@
  "pt|rua da madeira 84, porto, porto, pt": {
   "lat": 41.1455905,
   "lon": -8.6078274
- }
+ },
+ "pt|município de arouca, arouca, portugal": {
+  "lat": 40.9530721,
+  "lon": -8.1775422
+ },
+ "pt|zénite, arouca, portugal": null,
+ "pt|hoochie coochie, santa maria da feira, portugal": null,
+ "pt|lusitano (s.m. feira), santa maria da feira, portugal": null,
+ "pt|transat, santa maria da feira, portugal": {
+  "lat": 40.9256961,
+  "lon": -8.5429372
+ },
+ "pt|discoteca hollywood, santa maria da feira, portugal": {
+  "lat": 40.9834012,
+  "lon": -8.4816634
+ },
+ "pt|quartel das artes dr. alípio sol, oliveira do bairro, portugal": {
+  "lat": 40.5130996,
+  "lon": -8.4948461
+ },
+ "pt|círculo de cultura musical da bairrada, oliveira do bairro, portugal": null,
+ "pt|município de oliveira do bairro, oliveira do bairro, portugal": {
+  "lat": 40.5129172,
+  "lon": -8.4963214
+ },
+ "pt|a taberna (oliveira do bairro), oliveira do bairro, portugal": null,
+ "pt|hard bar, oliveira do bairro, portugal": {
+  "lat": 40.4904375,
+  "lon": -8.5861368
+ },
+ "pt|café progresso, ovar, portugal": {
+  "lat": 40.8591921,
+  "lon": -8.6241998
+ },
+ "pt|bar cao - bar do centro de arte de ovar, ovar, portugal": null,
+ "pt|buraco pub (ovar), ovar, portugal": null,
+ "pt|fnac aveiro, fnac portugal, portugal": null,
+ "pt|gretua, musgos, portugal": null,
+ "pt|aveiro (cidade), município de aveiro, portugal": {
+  "lat": 40.6440273,
+  "lon": -8.6406955
+ },
+ "pt|8ª avenida shopping, são joão da madeira, portugal": null,
+ "pt|casa da criatividade - são joão da madeira, são joão da madeira, portugal": {
+  "lat": 40.8988258,
+  "lon": -8.4897897
+ },
+ "pt|old rock & blues, são joão da madeira, portugal": null,
+ "pt|orange bar, são joão da madeira, portugal": null,
+ "pt|beer place, são joão da madeira, portugal": null,
+ "pt|município de ílhavo, ílhavo, portugal": {
+  "lat": 40.6061661,
+  "lon": -8.6520064
+ },
+ "pt|vale de ílhavo, ílhavo, portugal": {
+  "lat": 40.5725214,
+  "lon": -8.6533938
+ },
+ "pt|cais criativo da costa nova, ílhavo, portugal": {
+  "lat": 40.6122256,
+  "lon": -8.7520332
+ },
+ "pt|praia da costa nova, ílhavo, portugal": {
+  "lat": 40.6200727,
+  "lon": -8.7526244
+ },
+ "pt|turol club, albergaria-a-velha, portugal": {
+  "lat": 40.6860288,
+  "lon": -8.5215757
+ },
+ "pt|município da murtosa, murtosa, portugal": {
+  "lat": 40.7190104,
+  "lon": -8.6989512
+ },
+ "pt|oficina de artes da murtosa, murtosa, portugal": null,
+ "pt|bar o pátio, murtosa, portugal": null
 }
