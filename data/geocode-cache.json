@@ -81,5 +81,298 @@
   "lon": -8.6989512
  },
  "pt|oficina de artes da murtosa, murtosa, portugal": null,
- "pt|bar o pátio, murtosa, portugal": null
+ "pt|bar o pátio, murtosa, portugal": null,
+ "addr|zenitearouca": "",
+ "pt|arouca, portugal": {
+  "lat": 40.9289214,
+  "lon": -8.2441746
+ },
+ "addr|v-HoochieCoochie": "",
+ "addr|LusitanoTabernaePubSMF": "",
+ "pt|lusitano, santa maria da feira, portugal": {
+  "lat": 38.0394012,
+  "lon": -7.8710502
+ },
+ "addr|transatII": "",
+ "addr|discoteca.hollywood.lobao": "",
+ "addr|v-CirculodeCulturaMusicaldaBairrada": "",
+ "pt|oliveira do bairro, portugal": {
+  "lat": 40.5138208,
+  "lon": -8.4928163
+ },
+ "addr|atabernaolb": "",
+ "pt|a taberna, oliveira do bairro, portugal": null,
+ "addr|HardBar.Hamburgueria": "",
+ "addr|progresso1949": "",
+ "addr|BardoCentrodeArtedeOvar": "",
+ "addr|v-BuracoPubOvar": "",
+ "pt|buraco pub, ovar, portugal": null,
+ "addr|GrETUA.oficial": "",
+ "pt|gretua, aveiro, portugal": null,
+ "pt|aveiro, portugal": {
+  "lat": 40.640496,
+  "lon": -8.6537841
+ },
+ "addr|v-108433265847399": "",
+ "pt|aveiro, aveiro, portugal": {
+  "lat": 40.640496,
+  "lon": -8.6537841
+ },
+ "addr|8avenidashopping": "",
+ "pt|8ª avenida shopping, sao joao da madeira, portugal": null,
+ "pt|sao joao da madeira, portugal": {
+  "lat": 40.9020813,
+  "lon": -8.4896358
+ },
+ "addr|oldrocksjm": "",
+ "pt|old rock & blues, sao joao da madeira, portugal": null,
+ "addr|orangebarsjm": "",
+ "pt|orange bar, sao joao da madeira, portugal": null,
+ "addr|BeerPlaceCervejaria": "",
+ "pt|beer place, sao joao da madeira, portugal": null,
+ "addr|v-TurolClub": "",
+ "addr|v-OficinadeArtesMurtosa": "",
+ "addr|bar.opatio": "",
+ "pt|murtosa, portugal": {
+  "lat": 40.7606571,
+  "lon": -8.6717057
+ },
+ "addr|sonsemtransito": "",
+ "pt|sons em trânsito, carrazeda de ansiaes, portugal": null,
+ "pt|carrazeda de ansiaes, portugal": {
+  "lat": 41.2435491,
+  "lon": -7.3054015
+ },
+ "addr|v-BasilicaMenordeTorredeMoncorvo": "",
+ "pt|basílica menor de torre de moncorvo, torre de moncorvo, portugal": null,
+ "pt|torre de moncorvo, portugal": {
+  "lat": 41.1739499,
+  "lon": -7.0526159
+ },
+ "addr|v-EstacaoMirandela": "",
+ "pt|estação das artes mirandela, mirandela, portugal": null,
+ "pt|mirandela, portugal": {
+  "lat": 41.489615,
+  "lon": -7.1774792
+ },
+ "pt|sons em trânsito, miranda do douro, portugal": null,
+ "pt|miranda do douro, portugal": {
+  "lat": 41.497385,
+  "lon": -6.2738187
+ },
+ "addr|v-IPDJBraganca": "",
+ "pt|ipdj - bragança, bragança, portugal": null,
+ "addr|aldeiasdoxisto": "",
+ "pt|aldeias do xisto, proenca a nova, portugal": null,
+ "pt|proenca a nova, portugal": {
+  "lat": 39.74995,
+  "lon": -7.92494
+ },
+ "addr|cafetariagaleria": "",
+ "pt|cafetaria galeria municipal, proenca a nova, portugal": null,
+ "addr|v-395403920493034": "",
+ "pt|a moagem - cidade do engenho e das artes, fundao, portugal": null,
+ "pt|fundao, portugal": {
+  "lat": 40.1408065,
+  "lon": -7.5017521
+ },
+ "addr|miscarosfestivalcogumelo": "",
+ "pt|miscaros festival do cogumelo, fundao, portugal": null,
+ "addr|v-PiscinasMunicipaisDoFundao": "",
+ "pt|piscinas municipais do fundão, fundao, portugal": {
+  "lat": 40.1429438,
+  "lon": -7.5015065
+ },
+ "addr|FundaoMusicFestival": "",
+ "pt|fmf - fundão music festival, fundao, portugal": null,
+ "addr|v-BempostaPenamacor": "",
+ "pt|bemposta, penamacor, penamacor, portugal": {
+  "lat": 40.0708918,
+  "lon": -7.2124192
+ },
+ "addr|v-106516942718152": "",
+ "pt|penamacor, penamacor, portugal": {
+  "lat": 40.1711031,
+  "lon": -7.1497757
+ },
+ "addr|v-AranhasPenamacor": "",
+ "pt|aranhas, penamacor, portugal": {
+  "lat": 40.1116292,
+  "lon": -7.1194971
+ },
+ "addr|Salva.a.Terra": "",
+ "pt|salva a terra - ecofestival, idanha a nova, portugal": null,
+ "pt|idanha a nova, portugal": {
+  "lat": 39.9260883,
+  "lon": -7.2436356
+ },
+ "addr|FeiraRaiana": "",
+ "pt|feira raiana, idanha a nova, portugal": null,
+ "pt|aldeias do xisto, vila de rei, portugal": null,
+ "pt|vila de rei, portugal": {
+  "lat": 39.6759822,
+  "lon": -8.1442213
+ },
+ "addr|v-TocadoSadhu": "",
+ "pt|toca do sadhu, vila de rei, portugal": null,
+ "pt|sons em trânsito, covilhã, portugal": null,
+ "addr|cortesdo.meio": "",
+ "pt|cortes do meio, covilhã, portugal": {
+  "lat": 40.2565541,
+  "lon": -7.5782584
+ },
+ "addr|companhiaclub": "",
+ "pt|companhia club, covilhã, portugal": null,
+ "pt|covilhã, portugal": {
+  "lat": 40.2804021,
+  "lon": -7.504191
+ },
+ "addr|exlibrisclub": "",
+ "pt|ex-libris club, covilhã, portugal": null,
+ "addr|primeiralinhapt": "",
+ "pt|primeira linha, vila velha de rodao, portugal": null,
+ "addr|RuelaMusic": "",
+ "pt|ruela music, vila velha de rodao, portugal": null,
+ "pt|aldeias do xisto, arganil, portugal": null,
+ "pt|arganil, portugal": {
+  "lat": 40.2202451,
+  "lon": -7.9807002
+ },
+ "addr|filarmonicadecovoes": "",
+ "pt|filarmónica de covões, arganil, portugal": null,
+ "addr|v-RIJuCoja": "",
+ "pt|riju - côja, arganil, portugal": null,
+ "addr|TUTTIClub": "",
+ "pt|tutti club, arganil, portugal": null,
+ "addr|v-conventosaofranciscocoimbra": "",
+ "pt|convento são francisco, coimbra, portugal": {
+  "lat": 40.2037267,
+  "lon": -8.4359495
+ },
+ "addr|v-103312666377601": "",
+ "pt|aldeia das dez, oliveira do hospital, portugal": {
+  "lat": 40.2947706,
+  "lon": -7.8657308
+ },
+ "addr|bufalusbar": "",
+ "pt|bufalus bar, oliveira do hospital, portugal": null,
+ "addr|clubevilanovense": "",
+ "pt|clube união vilanovense, cantanhede, portugal": null,
+ "addr|v-LuciaLima": "",
+ "pt|lúcia-lima associação cultural, cantanhede, portugal": null,
+ "pt|cantanhede, portugal": {
+  "lat": 40.3461879,
+  "lon": -8.5940128
+ },
+ "addr|CasinoFigueira": "",
+ "pt|casino figueira, figueira da foz, portugal": {
+  "lat": 40.1502369,
+  "lon": -8.8633226
+ },
+ "addr|v-Domino": "",
+ "pt|dominó, figueira da foz, portugal": {
+  "lat": 40.1665434,
+  "lon": -8.8612063
+ },
+ "addr|v-LocomiaClub": "",
+ "pt|locomia club, figueira da foz, portugal": null,
+ "pt|figueira da foz, portugal": {
+  "lat": 40.1485808,
+  "lon": -8.855655
+ },
+ "addr|WEAREDRAC": "",
+ "pt|drac - direito de resposta associação cultural, figueira da foz, portugal": null,
+ "pt|aldeias do xisto, lousã, portugal": {
+  "lat": 40.1006756,
+  "lon": -8.2352483
+ },
+ "addr|v-AMinaLOUSA": "",
+ "pt|a mina | lousã, lousã, portugal": {
+  "lat": 40.1575743,
+  "lon": -8.2147552
+ },
+ "addr|Reggae.Playground": "",
+ "pt|reggae playground, lousã, portugal": null,
+ "addr|v-106504502720358": "",
+ "pt|alandroal, alandroal, portugal": {
+  "lat": 38.6621357,
+  "lon": -7.3721802
+ },
+ "addr|v-ForumCulturalTransfronteirico": "",
+ "pt|fórum cultural alandroal, alandroal, portugal": {
+  "lat": 38.7019789,
+  "lon": -7.4057798
+ },
+ "addr|v-HortinhasAlandroal": "",
+ "pt|hortinhas, alandroal, portugal": {
+  "lat": 38.6111758,
+  "lon": -7.4474273
+ },
+ "addr|v-109191652433051": "",
+ "pt|évora, évora, portugal": {
+  "lat": 38.5707742,
+  "lon": -7.9092808
+ },
+ "addr|sociedadeharmoniaeborense": "",
+ "pt|sociedade harmonia eborense, évora, portugal": {
+  "lat": 38.5705729,
+  "lon": -7.9094345
+ },
+ "addr|v-105634842803397": "",
+ "pt|reguengos de monsaraz, reguengos de monsaraz, portugal": {
+  "lat": 38.4282477,
+  "lon": -7.5389978
+ },
+ "addr|v-Monsaraz": "",
+ "pt|monsaraz, reguengos de monsaraz, portugal": {
+  "lat": 38.4439897,
+  "lon": -7.3803765
+ },
+ "addr|v-BolsaDOriginais": "",
+ "pt|bolsa d'originais, reguengos de monsaraz, portugal": null,
+ "addr|ClassicPub": "",
+ "pt|classic-pub, reguengos de monsaraz, portugal": null,
+ "pt|reguengos de monsaraz, portugal": {
+  "lat": 38.4243996,
+  "lon": -7.5347109
+ },
+ "pt|primeira linha, vendas novas, portugal": null,
+ "addr|v-EnotecadeRedondo": "",
+ "pt|enoteca de redondo, redondo, portugal": null,
+ "addr|v-SociedadeFilarmonicaMunicipalRedondense": "",
+ "pt|sociedade filarmónica municipal redondense, redondo, portugal": null,
+ "addr|v-DokasBar": "",
+ "pt|doka's bar, redondo, portugal": null,
+ "addr|pitasbaredondo": "",
+ "pt|pitas bar, redondo, portugal": null,
+ "pt|redondo, portugal": {
+  "lat": 38.6466891,
+  "lon": -7.5467636
+ },
+ "addr|v-AguiarVianadoAlentejo": "",
+ "pt|aguiar, viana do alentejo, portugal": {
+  "lat": 38.3940844,
+  "lon": -7.9664227
+ },
+ "addr|musicafe.bar": "",
+ "pt|musiccafé, montemor-o-novo, portugal": null,
+ "pt|montemor-o-novo, portugal": {
+  "lat": 38.6481777,
+  "lon": -8.2115858
+ },
+ "addr|farense30": "",
+ "pt|club farense, faro, portugal": {
+  "lat": 37.0160514,
+  "lon": -7.9323234
+ },
+ "addr|v-ArtHausClub": "",
+ "pt|art haus club, faro, portugal": null,
+ "pt|faro, portugal": {
+  "lat": 37.0162944,
+  "lon": -7.935182
+ },
+ "addr|v-Terrazo": "",
+ "pt|terrazo, faro, portugal": null,
+ "addr|ARCMusicos": "",
+ "pt|arcm associação de músicos, faro, portugal": null
 }
