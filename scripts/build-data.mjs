@@ -12,7 +12,7 @@ import { fetchAgenda, applyAgenda } from "./lib/agenda.mjs";
 import { loadGeoCache, saveGeoCache } from "./lib/geocode.mjs";
 
 // Versão das regras de classificação. Quando muda, a trava de segurança não compara com a execução anterior (o resultado é legitimamente diferente).
-const RULES = 2;
+const RULES = 3;
 const OUT = process.env.OUT_FILE || "data/venues.json";
 const countries = (process.env.COUNTRIES || CONFIG.countries.join(",")).split(",").map((s) => s.trim()).filter(Boolean);
 const repo = process.env.GITHUB_REPOSITORY || CONFIG.repo || "";

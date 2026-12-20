@@ -201,7 +201,7 @@ nwr["amenity"~"^(events_venue|arts_centre|community_centre|social_centre)$"](are
   nwr["amenity"="nightclub"](area.a)${box};
 ${musicOn("b")}
 ${musicOn("e")}
-  nwr.b["amenity"~"^(bar|pub)$"]["name"~"${NAME_WORDS}",i];
+  nwr.b["amenity"~"^(bar|pub)$"]["name"];
   nwr["disused:amenity"~"^(music_venue|nightclub)$"]["name"](area.a)${box};
   nwr["was:amenity"~"^(music_venue|nightclub)$"]["name"](area.a)${box};
   node["place"~"^(city|town)$"](area.a)${box};
