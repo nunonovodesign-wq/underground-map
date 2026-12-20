@@ -178,6 +178,18 @@ function picker({ title, hint, list, chosen, custom, hasMore, moreLabel, addLabe
   return h("div", { class: "f" }, h("span", {}, title), hint ? h("small", {}, hint) : null, main, h("div", {}, toggleBtn), sub, addRow);
 }
 
+// Géneros e tipos novos que vêm numa alteração passam a existir no site (usado quando o administrador altera diretamente).
+async function adoptNewSite(d) {
+  const ng = B.sanitizeNew(d.newGenres);
+  const nk = B.sanitizeNew(d.newKinds);
+  if (!Object.keys(ng).length && !Object.keys(nk).length) return;
+  const next = structuredClone(ctx.site);
+  for (const [k, l] of Object.entries(ng)) if (!T.hasGenre(k)) next.genres[k] = { label: l, custom: true };
+  for (const [k, l] of Object.entries(nk)) if (!T.hasKind(k)) next.kinds[k] = { label: l, custom: true };
+  await B.saveSite(next);
+  ctx.setSite(next);
+}
+
 export function openSuggest({ venue = null, prefill = null } = {}) {
   const isEdit = !!venue;
   const base = venue || {};
@@ -199,7 +211,7 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
   const customGenres = new Map(Object.entries(B.sanitizeNew(pre.newGenres)));
   const kindPick = picker({ title: tx(ctx.site, "kindTitle"), hint: tr("sg.pickMany"), list: T.kinds(), chosen: chosenKinds, custom: customKinds, hasMore: false, addLabel: tr("sg.otherKind"), placeholder: tr("sg.newKindPh") });
   const genrePick = picker({ title: tx(ctx.site, "genreTitle"), hint: tr("sg.pickMany"), list: T.genres(), chosen: chosenGenres, custom: customGenres, hasMore: true, moreLabel: tr("sg.otherGenres"), placeholder: tr("sg.newGenrePh") });
-  const go = h("button", { type: "submit", class: "btn" }, isEdit ? tr("sg.sendEdit") : tr("sg.sendNew"));
+  const go = h("button", { type: "submit", class: "btn" }, isAdmin() ? (isEdit ? "Guardar alteração" : "Acrescentar espaço") : isEdit ? tr("sg.sendEdit") : tr("sg.sendNew"));
   const form = h("form", { onsubmit: async (e) => {
     e.preventDefault();
     go.disabled = true;
@@ -236,7 +248,18 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
         }
         if (Object.keys(payload).filter((k) => !["note", "lat", "lon", "country", "venueName", "newGenres", "newKinds"].includes(k)).length === 0) throw new Error(tr("sg.noChange"));
       }
-      await B.submit(isEdit ? "edit" : "new", isEdit ? base.id : null, payload);
+      const row = await B.submit(isEdit ? "edit" : "new", isEdit ? base.id : null, payload);
+      if (isAdmin() && row && row.id) {
+        // O administrador não sugere: a alteração aplica-se logo (sem email nem passagem pelo painel).
+        await B.review(row.id, "approved", "", { notify: false });
+        try { await adoptNewSite(payload); } catch (e) { console.warn("Géneros/tipos novos:", e.message); }
+        ctx.onDataChanged();
+        closeModal();
+        openModal("Feito", h("div", {},
+          h("p", {}, isEdit ? "Alteração aplicada." : "Espaço acrescentado."),
+          h("button", { type: "button", class: "btn", onclick: closeModal }, "Fechar")));
+        return;
+      }
       closeModal();
       openModal(tr("sg.thanksTitle"), h("div", {},
         h("p", {}, tr(isEdit ? "sg.thanksEdit" : "sg.thanksNew")),
@@ -246,13 +269,14 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
       go.disabled = false;
     }
   } },
-    isEdit ? h("p", { class: "hint" }, tr("sg.hintEdit1"), h("b", {}, base.name), tr("sg.hintEdit2"))
+    isAdmin() ? h("p", { class: "hint" }, "Como administrador, a alteração aplica-se logo, sem passar pelo painel.")
+    : isEdit ? h("p", { class: "hint" }, tr("sg.hintEdit1"), h("b", {}, base.name), tr("sg.hintEdit2"))
       : h("p", { class: "hint" }, tr("sg.hintNew")),
     field(tr("sg.name"), name), field(tr("sg.city"), city), field(tr("sg.address"), address),
     kindPick, genrePick,
     field(tr("sg.site"), website), h("div", { class: "row2" }, field("Instagram", instagram), field("Facebook", facebook)),
     field(tr("sg.hours"), hours), field(tx(ctx.site, "sNoteLabel"), note), msg, go);
-  openModal(isEdit ? tr("sg.titleEdit") : tr("sg.titleNew"), form);
+  openModal(isAdmin() ? (isEdit ? "Alterar espaço" : "Acrescentar espaço") : isEdit ? tr("sg.titleEdit") : tr("sg.titleNew"), form);
 }
 
 export async function suggest(venue = null) {

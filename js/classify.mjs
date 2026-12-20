@@ -94,13 +94,14 @@ export const SIGNAL_LABEL = {
   site_ao_vivo: "O site fala de música ao vivo",
   site_genero: "O site indica o género",
   site_eventos: "O site tem eventos agendados",
+  agenda_concertos: "Concertos e festas em agendas de eventos",
 };
 
 export function scoreSignals(sigs) {
   const has = (k) => sigs.includes(k);
   let s = 0;
   if (has("sala_de_concertos")) s += 3;
-  if (has("ao_vivo") || has("site_ao_vivo") || has("site_eventos")) s += 2;
+  if (has("ao_vivo") || has("site_ao_vivo") || has("site_eventos") || has("agenda_concertos")) s += 2;
   if (has("genero_nome")) s += 2;
   else if (has("genero_etiquetas")) s += 3;
   else if (has("site_genero")) s += 2;
@@ -113,11 +114,11 @@ export function scoreSignals(sigs) {
 // Pontos por sinal: dentro de cada grupo conta só o maior (ao vivo; género).
 export const STAR_SIGNALS = {
   base: ["sala_de_concertos", "underground", "clube"],
-  live: ["ao_vivo", "site_ao_vivo", "site_eventos"],
+  live: ["ao_vivo", "site_ao_vivo", "site_eventos", "agenda_concertos"],
   genre: ["genero_nome", "genero_etiquetas", "site_genero"],
 };
 export const DEFAULT_STARS = {
-  w: { sala_de_concertos: 3, underground: 1, clube: 1, ao_vivo: 2, site_ao_vivo: 2, site_eventos: 2, genero_nome: 2, genero_etiquetas: 3, site_genero: 2 },
+  w: { sala_de_concertos: 3, underground: 1, clube: 1, ao_vivo: 2, site_ao_vivo: 2, site_eventos: 2, agenda_concertos: 2, genero_nome: 2, genero_etiquetas: 3, site_genero: 2 },
   t: [2, 3, 4, 5], // pontos precisos para 2, 3, 4 e 5 estrelas
   bonus: 1, bonusMin: 2, bonusSources: 2, // +1 estrela se tiver 2+ fontes e pelo menos 2 pontos
   floor: { high: 3, medium: 2, low: 1 }, // mínimo garantido pela confiança da varredura
@@ -139,7 +140,7 @@ export function starsWith(v, c = DEFAULT_STARS) {
   const sc = sigs.length ? pointsOf(sigs, c.w) : v.score || 0;
   const t = [...c.t].map(Number).sort((a, b) => a - b);
   let n = 1 + t.filter((x) => sc >= x).length;
-  const src = (v.sources || []).filter((x) => ["osm", "overture", "site"].includes(x)).length;
+  const src = (v.sources || []).filter((x) => ["osm", "overture", "site", "agenda"].includes(x)).length;
   if (sc >= c.bonusMin && src >= c.bonusSources) n += Number(c.bonus) || 0;
   return clamp(Math.max(n, c.floor[v.confidence] || 1));
 }

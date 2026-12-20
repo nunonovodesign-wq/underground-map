@@ -8,6 +8,7 @@ import { enrichWithWebsites, readCache, writeCache } from "./lib/web.mjs";
 import { loadCurated } from "./lib/curated.mjs";
 import { mergeVenues } from "./lib/merge.mjs";
 import { rate, haversine } from "../js/classify.mjs";
+import { fetchAgenda, applyAgenda } from "./lib/agenda.mjs";
 import { loadGeoCache, saveGeoCache } from "./lib/geocode.mjs";
 
 // Versão das regras de classificação. Quando muda, a trava de segurança não compara com a execução anterior (o resultado é legitimamente diferente).
@@ -63,6 +64,16 @@ const community = [];
 
 let venues = mergeVenues([curated, community, osm, overture]);
 console.log(`Junção: ${venues.length} espaços (OSM ${osm.length}, Overture ${overture.length}, curadoria ${curated.length}, comunidade ${community.length})`);
+
+// Agendas de eventos: quem faz concertos e festas com frequência (falha sem estragar a varredura).
+if (!process.env.SKIP_AGENDA) {
+  try {
+    const agenda = await fetchAgenda();
+    await applyAgenda(venues, agenda, geo);
+  } catch (e) {
+    console.warn("Agenda: ignorada por erro:", String(e.message || e).slice(0, 300));
+  }
+}
 
 const webCache = await readCache(webFile);
 await enrichWithWebsites(venues.filter((v) => v.website), { cache: webCache, limit: webLimit });

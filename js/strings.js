@@ -67,6 +67,7 @@ const ROWS = {
   "s.clube": [null, "Nightclub", "Club nocturno", "Boîte de nuit", "Nachtclub", "Locale notturno"],
   "s.site_ao_vivo": [null, "The website mentions live music", "La web habla de música en directo", "Le site parle de musique live", "Die Website erwähnt Livemusik", "Il sito parla di musica dal vivo"],
   "s.site_genero": [null, "The website states the genre", "La web indica el género", "Le site indique le genre", "Die Website nennt das Genre", "Il sito indica il genere"],
+  "s.agenda_concertos": [null, "Concerts and parties in event listings", "Conciertos y fiestas en agendas de eventos", "Concerts et soirées dans les agendas", "Konzerte und Partys in Veranstaltungskalendern", "Concerti e feste nelle agende di eventi"],
   "s.site_eventos": [null, "The website lists upcoming events", "La web tiene eventos programados", "Le site a des événements programmés", "Die Website hat geplante Events", "Il sito ha eventi in programma"],
 
   // ---- horários ----
@@ -93,6 +94,7 @@ const ROWS = {
   "u.verified": ["Verificado", "Verified", "Verificado", "Vérifié", "Verifiziert", "Verificato"],
   "u.sources": ["Fontes", "Sources", "Fuentes", "Sources", "Quellen", "Fonti"],
   "u.src.site": ["site do espaço", "the venue's website", "web del local", "site du lieu", "Website des Ortes", "sito del locale"],
+  "u.src.agenda": ["agenda de eventos", "event listings", "agenda de eventos", "agenda d'événements", "Veranstaltungskalender", "agenda di eventi"],
   "u.src.curadoria": ["curadoria", "curation", "curaduría", "curation", "Kuratierung", "curatela"],
   "u.src.comunidade": ["comunidade", "community", "comunidad", "communauté", "Community", "comunità"],
   "u.verifiedManual": ["Verificado manualmente.", "Manually verified.", "Verificado manualmente.", "Vérifié manuellement.", "Manuell verifiziert.", "Verificato manualmente."],

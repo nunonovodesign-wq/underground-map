@@ -2,7 +2,7 @@ import { CONFIG } from "./config.js";
 import { SIGNAL_LABEL, buildQuery, normalize, haversine, starsWith } from "./classify.mjs";
 import * as B from "./backend.js";
 import * as T from "./taxonomy.js";
-import { mergeSite, applyTheme, safeLogo, tx } from "./theme.js";
+import { mergeSite, applyTheme, themeVars, safeLogo, tx } from "./theme.js";
 import { openStatus, describe, tzFor } from "./hours.js";
 import { LANGS, tr, has, lang, locale, setLang, onLang, initLang } from "./i18n.js";
 import * as P from "./panels.js";
@@ -278,7 +278,7 @@ function directionsBtn(v) {
 function fichaActions(v) {
   const items = [...directionsBtn(v)];
   if (B.enabled && B.ready()) {
-    items.push(h("button", { type: "button", onclick: () => P.suggest(v) }, t("fSuggestChange")));
+    items.push(h("button", { type: "button", onclick: () => P.suggest(v) }, P.isAdmin() ? "Alterar espaço" : t("fSuggestChange")));
     if (P.isAdmin()) {
       items.push(h("button", {
         type: "button",
@@ -441,19 +441,31 @@ function langMenu(anchor) {
   setTimeout(() => document.addEventListener("pointerdown", away), 0);
 }
 
+// As últimas definições ficam neste aparelho: na visita seguinte as cores e o nome aparecem logo, sem o salto das cores originais.
+function rememberSite(raw) {
+  try {
+    localStorage.setItem("um-site", JSON.stringify(raw));
+    localStorage.setItem("um-theme", JSON.stringify({ v: themeVars(site) }));
+  } catch {}
+}
+function paintBrand(s) {
+  $("brand1").textContent = s.brand1;
+  $("brand2").textContent = s.brand2;
+  const logo = safeLogo(s.logo);
+  $("logo-img").hidden = !logo;
+  if (logo) $("logo-img").src = logo;
+  $("logo-mark").hidden = !!logo;
+  $("logo-word").hidden = !!(logo && s.logoOnly);
+}
+
 let previewing = false;
 function applySite(next) {
   site = mergeSite(next);
   if (!previewing) P.setCtxSite(site);
   T.setSite(site);
   applyTheme(site);
-  $("brand1").textContent = site.brand1;
-  $("brand2").textContent = site.brand2;
-  const logo = safeLogo(site.logo);
-  $("logo-img").hidden = !logo;
-  if (logo) $("logo-img").src = logo;
-  $("logo-mark").hidden = !!logo;
-  $("logo-word").hidden = !!(logo && site.logoOnly);
+  paintBrand(site);
+  if (!previewing) { rememberSite(next); document.documentElement.classList.remove("pre"); }
   applyStatic();
   $("foot-custom").textContent = site.texts.footer || "";
   $("foot-custom").hidden = !site.texts.footer;
@@ -514,6 +526,10 @@ function setVenues(list) {
 async function main() {
   document.title = `${CONFIG.siteName} · ${CONFIG.countries.map((c) => CONFIG.countryNames[c] || c).join(", ")}`;
   initLang();
+  try {
+    const cached = JSON.parse(localStorage.getItem("um-site") || "null");
+    if (cached) { site = mergeSite(cached); applyTheme(site); paintBrand(site); }
+  } catch {}
   T.setSite(site);
   applyStatic();
   buildChips();
@@ -532,8 +548,8 @@ async function main() {
   if (backendReady) {
     $("suggest").hidden = false;
     $("suggest").addEventListener("click", () => P.suggest());
-    B.loadSite().then((saved) => saved && applySite(saved));
-  }
+    B.loadSite().then((saved) => { if (saved) applySite(saved); document.documentElement.classList.remove("pre"); });
+  } else document.documentElement.classList.remove("pre");
   await P.initPanels({
     site,
     setSite: (s) => applySite(s),

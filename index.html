@@ -6,6 +6,18 @@
   <meta name="theme-color" content="#07080d">
   <title>Underground Map</title>
   <meta name="description" content="Atlas digital de bares, clubes e salas de música underground: rock, punk, metal, hardcore, indie e mais.">
+  <script>
+    /* Cores e nome guardados na última visita: aplicam-se antes do primeiro desenho, sem o salto. */
+    (function () {
+      var r = document.documentElement;
+      try {
+        var t = JSON.parse(localStorage.getItem("um-theme") || "null");
+        if (t && t.v) { for (var k in t.v) r.style.setProperty(k, t.v[k]); return; }
+      } catch (e) {}
+      r.classList.add("pre"); /* primeira visita: esconde o topo até chegarem as definições */
+      setTimeout(function () { r.classList.remove("pre"); }, 2500);
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">

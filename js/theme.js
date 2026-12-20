@@ -93,15 +93,20 @@ export function mergeSite(saved) {
 
 export const paletteOf = (site) => PALETTES.find((p) => p.id === site.palette) || PALETTES[0];
 
-export function applyTheme(site) {
+export function themeVars(site) {
   const p = paletteOf(site);
+  return {
+    "--pink": p.c[0], "--violet": p.c[1], "--cyan": p.c[2],
+    "--grad": `linear-gradient(135deg, ${p.c[0]} 0%, ${p.c[1]} 55%, ${p.c[2]} 100%)`,
+    "--btn": HEX.test(site.btn) ? site.btn : "#ff2e7e",
+  };
+}
+
+export function applyTheme(site) {
   const r = document.documentElement.style;
-  r.setProperty("--pink", p.c[0]);
-  r.setProperty("--violet", p.c[1]);
-  r.setProperty("--cyan", p.c[2]);
-  r.setProperty("--grad", `linear-gradient(135deg, ${p.c[0]} 0%, ${p.c[1]} 55%, ${p.c[2]} 100%)`);
-  r.setProperty("--btn", HEX.test(site.btn) ? site.btn : "#ff2e7e");
-  return p.c;
+  const v = themeVars(site);
+  for (const k of Object.keys(v)) r.setProperty(k, v[k]);
+  return paletteOf(site).c;
 }
 
 // Só aceita imagens PNG ou SVG em data URL (usadas apenas dentro de <img>, onde scripts não correm).

@@ -136,7 +136,7 @@ export const cleanHandle = handle;
 export async function submit(kind, venueId, data) {
   const s = await session();
   if (!s) throw new Error("Precisas de entrar primeiro.");
-  ok(await sb.from("submissions").insert({ user_id: s.user.id, email: s.user.email, kind, venue_id: venueId || null, data }));
+  return ok(await sb.from("submissions").insert({ user_id: s.user.id, email: s.user.email, kind, venue_id: venueId || null, data }).select("id").single());
 }
 export async function mySubmissions() {
   return ok(await sb.from("submissions").select("*").order("created_at", { ascending: false }).limit(50)) || [];
@@ -147,8 +147,9 @@ export async function pendingSubmissions() {
 export async function reviewedSubmissions() {
   return ok(await sb.from("submissions").select("*").neq("status", "pending").order("reviewed_at", { ascending: false }).limit(20)) || [];
 }
-export async function review(id, decision, note) {
+export async function review(id, decision, note, { notify = true } = {}) {
   ok(await sb.rpc("review_submission", { p_id: id, p_decision: decision, p_note: note || null }));
+  if (!notify) return { emailed: false, silent: true };
   // Aviso por email (função no Vercel). Se falhar, a decisão já ficou guardada.
   try {
     const s = await session();

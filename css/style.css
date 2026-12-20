@@ -306,3 +306,6 @@ input[type="color"] { width: 54px; height: 38px; border: 1px solid var(--line); 
 .sortbox { display: block; }
 .gone { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 @media (max-width: 520px) { .frow { flex-wrap: wrap; } .frow input[type=text] { flex-basis: calc(100% - 40px); } }
+.frow .link { white-space: nowrap; }
+
+html.pre .bar > * { visibility: hidden; }
