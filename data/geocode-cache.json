@@ -374,5 +374,40 @@
  "addr|v-Terrazo": "",
  "pt|terrazo, faro, portugal": null,
  "addr|ARCMusicos": "",
- "pt|arcm associação de músicos, faro, portugal": null
+ "pt|arcm associação de músicos, faro, portugal": null,
+ "pt|são joão da madeira, portugal": {
+  "lat": 40.897404,
+  "lon": -8.4906838
+ },
+ "pt|sons em trânsito, carrazeda de ansiães, portugal": null,
+ "pt|carrazeda de ansiães, portugal": {
+  "lat": 41.2435491,
+  "lon": -7.3054015
+ },
+ "pt|aldeias do xisto, proença-a-nova, portugal": null,
+ "pt|proença-a-nova, portugal": {
+  "lat": 39.74995,
+  "lon": -7.92494
+ },
+ "pt|cafetaria galeria municipal, proença-a-nova, portugal": null,
+ "pt|a moagem - cidade do engenho e das artes, fundão, portugal": null,
+ "pt|fundão, portugal": {
+  "lat": 40.1408065,
+  "lon": -7.5017521
+ },
+ "pt|miscaros festival do cogumelo, fundão, portugal": null,
+ "pt|piscinas municipais do fundão, fundão, portugal": {
+  "lat": 40.1429438,
+  "lon": -7.5015065
+ },
+ "pt|fmf - fundão music festival, fundão, portugal": null,
+ "pt|primeira linha, vila velha de ródão, portugal": null,
+ "pt|ruela music, vila velha de ródão, portugal": null,
+ "addr|v-RooftopEva": "",
+ "pt|rooftop eva faro, faro, portugal": null,
+ "addr|v-ClubeUniaoPortimonense": "",
+ "pt|clube união portimonense, portimao, portugal": {
+  "lat": 37.1411187,
+  "lon": -8.5376605
+ }
 }
