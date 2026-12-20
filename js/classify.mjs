@@ -184,22 +184,26 @@ const IGNORE_BRANDS = /hard rock (cafe|hotel)/g;
 // `bbox` = [sul, oeste, norte, este] (opcional): permite pedir o país por pedaços mais leves.
 // Além das salas e clubes, apanha bares/pubs/cafés com etiquetas de música (live_music, music:*, genre)
 // ou com palavras de música no nome, e salas de eventos / centros de artes / associações com música.
-const MUSIC_KEYS = '^(live_music|music:.*|genre|music_genre)$';
-const MUSIC_VALS = "yes|rock|metal|punk|hardcore|jazz|blues|indie|alternativ|folk|electro|techno|ska|funk|soul|reggae|garage|grunge|psych|hip|dnb|goth";
+const MUSIC_TAGS = ["genre", "music_genre", "music:rock", "music:metal", "music:punk", "music:hardcore", "music:jazz", "music:blues", "music:indie", "music:alternative",
+  "music:electronic", "music:techno", "music:folk", "music:ska", "music:funk", "music:soul", "music:reggae", "music:garage", "music:hip_hop"];
 const NAME_WORDS = "rock|roque|rockeir|punk|metal|heavy|hardcore|jazz|blues|underground|indie|garage|garagem|grunge|rockabilly|vinyl|vinil|ao vivo|concert|alternativ|psicad|noise|techno|funk|soul|ska |live|goth|gotic|dark|music|musica|sessions|jam |tributo|banda|biker|harley|motard|moto clube|motoclube";
 export function buildQuery(iso, bbox = null) {
   const box = bbox ? `(${bbox.join(",")})` : "";
-  const places = `\n  node["place"~"^(city|town)$"](area.a)${box};`;
-  return `[out:json][timeout:180];
+  const musicOn = (set) => ['["live_music"="yes"]', ...MUSIC_TAGS.map((k) => `["${k}"]`)].map((f) => `  nwr.${set}${f};`).join("\n");
+  // Primeiro escolhe-se o conjunto (bares/pubs/cafés; salas de eventos...) e só depois se filtra: muito mais leve para o servidor.
+  return `[out:json][timeout:240];
 area["ISO3166-1"="${iso}"][admin_level=2]->.a;
+nwr["amenity"~"^(bar|pub|cafe)$"](area.a)${box}->.b;
+nwr["amenity"~"^(events_venue|arts_centre|community_centre|social_centre)$"](area.a)${box}->.e;
 (
   nwr["amenity"="music_venue"](area.a)${box};
   nwr["amenity"="nightclub"](area.a)${box};
-  nwr["amenity"~"^(bar|pub|cafe)$"][~"${MUSIC_KEYS}"~"${MUSIC_VALS}"](area.a)${box};
-  nwr["amenity"~"^(events_venue|arts_centre|community_centre|social_centre)$"][~"${MUSIC_KEYS}"~"${MUSIC_VALS}"](area.a)${box};
-  nwr["amenity"~"^(bar|pub)$"]["name"~"${NAME_WORDS}",i](area.a)${box};
+${musicOn("b")}
+${musicOn("e")}
+  nwr.b["amenity"~"^(bar|pub)$"]["name"~"${NAME_WORDS}",i];
   nwr["disused:amenity"~"^(music_venue|nightclub)$"]["name"](area.a)${box};
-  nwr["was:amenity"~"^(music_venue|nightclub)$"]["name"](area.a)${box};${places}
+  nwr["was:amenity"~"^(music_venue|nightclub)$"]["name"](area.a)${box};
+  node["place"~"^(city|town)$"](area.a)${box};
 );
 out center tags;`;
 }

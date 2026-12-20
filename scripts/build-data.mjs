@@ -10,6 +10,8 @@ import { mergeVenues } from "./lib/merge.mjs";
 import { rate, haversine } from "../js/classify.mjs";
 import { loadGeoCache, saveGeoCache } from "./lib/geocode.mjs";
 
+// Versão das regras de classificação. Quando muda, a trava de segurança não compara com a execução anterior (o resultado é legitimamente diferente).
+const RULES = 2;
 const OUT = process.env.OUT_FILE || "data/venues.json";
 const countries = (process.env.COUNTRIES || CONFIG.countries.join(",")).split(",").map((s) => s.trim()).filter(Boolean);
 const repo = process.env.GITHUB_REPOSITORY || CONFIG.repo || "";
@@ -22,8 +24,11 @@ const geo = await loadGeoCache(geoFile);
 
 // Execução anterior: rede de segurança. Se uma fonte falhar hoje, não perdemos o que ela já tinha dado.
 let prev = [];
+let prevRules = 0;
 try {
-  prev = JSON.parse(await readFile(OUT, "utf8")).venues || [];
+  const pj = JSON.parse(await readFile(OUT, "utf8"));
+  prev = pj.venues || [];
+  prevRules = pj.rules || 0;
 } catch {}
 const prevById = new Map(prev.map((v) => [v.id, v]));
 const fromPrev = (source) => prev.filter((v) => (v.sources || []).includes(source) && !(v.sources || []).includes("curadoria"));
@@ -125,12 +130,12 @@ for (const v of venues) {
 venues.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "pt"));
 
 // Trava de segurança: se o resultado encolher muito, algo falhou; não escreve por cima do bom.
-if (prev.length >= 50 && venues.length < prev.length * 0.8 && !process.env.FORCE_WRITE) {
+if (prevRules === RULES && prev.length >= 50 && venues.length < prev.length * 0.8 && !process.env.FORCE_WRITE) {
   console.error(`Resultado suspeito: ${venues.length} espaços contra ${prev.length} na execução anterior. A manter o ficheiro anterior (FORCE_WRITE=1 para forçar).`);
   await saveGeoCache(geoFile, geo);
   process.exit(0);
 }
 
 await saveGeoCache(geoFile, geo);
-await writeFile(OUT, JSON.stringify({ generated: new Date().toISOString(), countries, count: venues.length, venues }) + "\n");
+await writeFile(OUT, JSON.stringify({ generated: new Date().toISOString(), rules: RULES, countries, count: venues.length, venues }) + "\n");
 console.log(`Escrito ${OUT}: ${venues.length} espaços`);
