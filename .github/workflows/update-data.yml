@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   issues: read
+  models: read   # deixa a varredura usar a IA gratuita do GitHub Models
 
 jobs:
   update:
