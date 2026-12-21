@@ -7,8 +7,8 @@ import { buildQuery, buildPlacesQuery, normalize } from "../../js/classify.mjs";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ENDPOINTS = process.env.OVERPASS_ENDPOINTS ? process.env.OVERPASS_ENDPOINTS.split(",") : CONFIG.overpassEndpoints;
 const PAUSE = Number(process.env.OSM_PAUSE_MS ?? 2000);
-const ROUNDS = Number(process.env.OSM_ROUNDS ?? 3);
-const BUDGET_MS = Number(process.env.OSM_BUDGET_MIN ?? 28) * 60000; // depois disto fica-se com o que já veio
+const ROUNDS = Number(process.env.OSM_ROUNDS ?? 2);
+const BUDGET_MS = Number(process.env.OSM_BUDGET_MIN ?? 32) * 60000; // depois disto fica-se com o que já veio
 
 // Grelha de blocos pequenos: cada pedido fica leve para o servidor (os pedidos grandes falham muito).
 function grid(south, north, offsets) {
@@ -88,10 +88,11 @@ export async function fetchOsm(countries) {
       }
     };
     for (const [i, box] of tiles.entries()) if (!(await run(i, box))) failedTiles.push(i);
-    // Segunda passagem: os servidores públicos recuperam ao fim de um minuto ou dois.
-    if (failedTiles.length && Date.now() < DEADLINE && PAUSE) {
-      console.log(`OSM: ${failedTiles.length} blocos falharam; nova tentativa daqui a 90 s`);
-      await sleep(90000);
+    // Mais passagens: os servidores públicos recuperam ao fim de um ou dois minutos.
+    for (const wait of [60000, 120000]) {
+      if (!failedTiles.length || Date.now() + wait > DEADLINE || !PAUSE) break;
+      console.log(`OSM: ${failedTiles.length} blocos falharam; nova tentativa daqui a ${wait / 1000} s`);
+      await sleep(wait);
       const again = [];
       for (const i of failedTiles) if (!(await run(i, tiles[i]))) again.push(i);
       failedTiles = again;

@@ -158,7 +158,7 @@ console.log(`Fontes: ${JSON.stringify(srcTotals)}`);
   const promoted = venues.filter((v) => v.signals.includes("ia_alternativo") && (starsBefore.get(v.id) || 1) <= 1);
   console.log(`IA travou ${blocked.length} espaços que subiam por palavras${blocked.length ? `: ${blocked.slice(0, 12).map((v) => v.name).join(", ")}` : ""}`);
   console.log(`IA promoveu ${promoted.length} espaços${promoted.length ? `: ${promoted.slice(0, 12).map((v) => v.name).join(", ")}` : ""}`);
-  console.log(`Mainstream (secção secundária): ${venues.filter((v) => final(v) <= 1).length} espaços`);
+  console.log(`Na secção secundária (mainstream ou sem provas de música alternativa): ${venues.filter((v) => final(v) <= 1).length} espaços, dos quais ${venues.filter((v) => v.signals.includes("nao_alternativo")).length} a IA viu mesmo como mainstream ou outra coisa`);
 }
 
 for (const v of venues) {

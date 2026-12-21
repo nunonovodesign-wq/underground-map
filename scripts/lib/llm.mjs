@@ -55,15 +55,28 @@ export function parseAnswer(raw, text) {
   return { ok: true, tipo: j.tipo, generos, ao_vivo: j.ao_vivo === true, evidencia: String(j.evidencia).slice(0, 120) };
 }
 
-async function ask(cfg, prompt) {
+async function ask(cfg, prompt, withFormat = true) {
   const res = await fetch(cfg.url, {
     method: "POST",
-    headers: { "Content-Type": "application/json", ...(cfg.token ? { Authorization: `Bearer ${cfg.token}` } : {}) },
-    body: JSON.stringify({ model: cfg.model, temperature: 0, max_tokens: 220, response_format: { type: "json_object" }, messages: [{ role: "system", content: SYSTEM }, { role: "user", content: prompt }] }),
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      ...(cfg.token ? { Authorization: `Bearer ${cfg.token}` } : {}),
+    },
+    body: JSON.stringify({ model: cfg.model, temperature: 0, max_tokens: 220, ...(withFormat ? { response_format: { type: "json_object" } } : {}), messages: [{ role: "system", content: SYSTEM }, { role: "user", content: prompt }] }),
   });
   if (res.status === 429) throw Object.assign(new Error("limite"), { limit: true });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = await res.json();
+  const body = await res.text();
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${body.slice(0, 160).replace(/\s+/g, " ")}`);
+  let data;
+  try {
+    data = JSON.parse(body);
+  } catch {
+    // Resposta que não é JSON (já vimos "OK"): mostra o início para diagnosticar e tenta uma vez sem o formato forçado.
+    if (withFormat) return ask(cfg, prompt, false);
+    throw new Error(`resposta inesperada (HTTP ${res.status}, ${res.headers.get("content-type") || "?"}): ${body.slice(0, 160).replace(/\s+/g, " ")}`);
+  }
   return data.choices?.[0]?.message?.content || "";
 }
 
