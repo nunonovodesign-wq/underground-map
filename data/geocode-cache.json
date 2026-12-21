@@ -422,5 +422,11 @@
   "lat": 40.1575743,
   "lon": -8.2147552
  },
- "pt|reggae playground, lousa, portugal": null
+ "pt|reggae playground, lousa, portugal": null,
+ "pt|salva a terra - ecofestival, idanha-a-nova, portugal": null,
+ "pt|idanha-a-nova, portugal": {
+  "lat": 39.9260883,
+  "lon": -7.2436356
+ },
+ "pt|feira raiana, idanha-a-nova, portugal": null
 }
