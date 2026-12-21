@@ -57,6 +57,7 @@ export function parseAnswer(raw, text) {
 
 async function ask(cfg, prompt, withFormat = true) {
   const res = await fetch(cfg.url, {
+    signal: AbortSignal.timeout(45000),
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -89,6 +90,25 @@ export async function classifyWithAI(venues, webCache, keyOf, { file = "data/llm
   if (!cfg || process.env.SKIP_LLM) {
     console.log("IA: desligada (sem token ou SKIP_LLM)");
     return { decided: new Map() };
+  }
+  // Sonda: testa vários serviços/modelos e fica com o primeiro que responde bem (um só run chega para descobrir).
+  if (!process.env.LLM_URL) {
+    const urls = ["https://models.github.ai/inference/chat/completions", "https://models.inference.ai.azure.com/chat/completions"];
+    const models = process.env.LLM_MODEL ? [process.env.LLM_MODEL] : ["openai/gpt-4.1-mini", "openai/gpt-4o-mini", "meta/Llama-3.3-70B-Instruct", "openai/gpt-4.1-nano"];
+    let found = null;
+    outer: for (const url of urls) for (const m of models) {
+      const model = url.includes("azure") ? m.replace(/^[^/]+\//, "") : m;
+      try {
+        const r = await ask({ ...cfg, url, model }, 'Responde só com este JSON: {"tipo":"outro","generos":[],"ao_vivo":false,"evidencia":"teste de ligação"}');
+        if (r && /\{/.test(r)) { found = { ...cfg, url, model }; console.log(`IA: sonda OK com ${model} em ${new URL(url).host}`); break outer; }
+        console.log(`IA: sonda sem JSON com ${model} em ${new URL(url).host}: ${String(r).slice(0, 80)}`);
+      } catch (e) {
+        console.log(`IA: sonda falhou com ${model} em ${new URL(url).host}: ${String(e.message).slice(0, 140)}`);
+        if (e.limit) break outer;
+      }
+    }
+    if (!found) { console.log("IA: nenhum serviço respondeu; segue sem IA"); return { decided: new Map() }; }
+    Object.assign(cfg, found);
   }
   let cache = {};
   try { cache = JSON.parse(await readFile(file, "utf8")); } catch {}
