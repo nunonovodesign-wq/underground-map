@@ -1,24 +1,9 @@
 {
- "generated": "2026-12-20T17:52:38.432Z",
+ "generated": "2026-12-21T02:51:46.277Z",
  "cidades": [
-  {
-   "name": "A dos Cunhados",
-   "espacos": 16,
-   "visiveis": 0
-  },
-  {
-   "name": "A dos Francos",
-   "espacos": 2,
-   "visiveis": 0
-  },
   {
    "name": "Abragão",
    "espacos": 5,
-   "visiveis": 0
-  },
-  {
-   "name": "Abrantes",
-   "espacos": 12,
    "visiveis": 0
   },
   {
@@ -32,38 +17,8 @@
    "visiveis": 0
   },
   {
-   "name": "Alcains",
+   "name": "Alfândega da Fé",
    "espacos": 0,
-   "visiveis": 0
-  },
-  {
-   "name": "Alcanena",
-   "espacos": 3,
-   "visiveis": 0
-  },
-  {
-   "name": "Alcanhões",
-   "espacos": 9,
-   "visiveis": 0
-  },
-  {
-   "name": "Alcobaça",
-   "espacos": 6,
-   "visiveis": 0
-  },
-  {
-   "name": "Alcobertas",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
-   "name": "Alfarelos",
-   "espacos": 8,
-   "visiveis": 0
-  },
-  {
-   "name": "Alfeizerão",
-   "espacos": 9,
    "visiveis": 0
   },
   {
@@ -72,23 +27,18 @@
    "visiveis": 0
   },
   {
-   "name": "Alhandra",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
    "name": "Alijó",
    "espacos": 3,
    "visiveis": 0
   },
   {
-   "name": "Aljubarrota",
-   "espacos": 8,
+   "name": "Almeida",
+   "espacos": 1,
    "visiveis": 0
   },
   {
-   "name": "Almeirim",
-   "espacos": 12,
+   "name": "Almendra",
+   "espacos": 1,
    "visiveis": 0
   },
   {
@@ -97,33 +47,8 @@
    "visiveis": 0
   },
   {
-   "name": "Alpiarça",
-   "espacos": 1,
-   "visiveis": 0
-  },
-  {
-   "name": "Alter do Chão",
-   "espacos": 0,
-   "visiveis": 0
-  },
-  {
-   "name": "Alvaiázere",
-   "espacos": 0,
-   "visiveis": 0
-  },
-  {
    "name": "Alvarães",
    "espacos": 11,
-   "visiveis": 0
-  },
-  {
-   "name": "Alvares",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
-   "name": "Alverca do Ribatejo",
-   "espacos": 8,
    "visiveis": 0
   },
   {
@@ -132,18 +57,13 @@
    "visiveis": 0
   },
   {
-   "name": "Amiais de Baixo",
-   "espacos": 2,
+   "name": "Amarante",
+   "espacos": 15,
    "visiveis": 0
   },
   {
    "name": "Anadia",
    "espacos": 15,
-   "visiveis": 0
-  },
-  {
-   "name": "Ansião",
-   "espacos": 5,
    "visiveis": 0
   },
   {
@@ -154,11 +74,6 @@
   {
    "name": "Apúlia",
    "espacos": 21,
-   "visiveis": 0
-  },
-  {
-   "name": "Arazede",
-   "espacos": 3,
    "visiveis": 0
   },
   {
@@ -173,51 +88,16 @@
   },
   {
    "name": "Arcozelo",
-   "espacos": 40,
+   "espacos": 41,
+   "visiveis": 0
+  },
+  {
+   "name": "Argozelo",
+   "espacos": 0,
    "visiveis": 0
   },
   {
    "name": "Armamar",
-   "espacos": 0,
-   "visiveis": 0
-  },
-  {
-   "name": "Arraiolos",
-   "espacos": 1,
-   "visiveis": 0
-  },
-  {
-   "name": "Arranhó",
-   "espacos": 7,
-   "visiveis": 0
-  },
-  {
-   "name": "Arruda dos Vinhos",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
-   "name": "Aveiras de Cima",
-   "espacos": 1,
-   "visiveis": 0
-  },
-  {
-   "name": "Avelar",
-   "espacos": 6,
-   "visiveis": 0
-  },
-  {
-   "name": "Avis",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
-   "name": "Azambuja",
-   "espacos": 0,
-   "visiveis": 0
-  },
-  {
-   "name": "Azueira",
    "espacos": 0,
    "visiveis": 0
   },
@@ -233,42 +113,12 @@
   },
   {
    "name": "Barcelos",
-   "espacos": 12,
+   "espacos": 13,
    "visiveis": 0
   },
   {
    "name": "Barroselas",
    "espacos": 6,
-   "visiveis": 0
-  },
-  {
-   "name": "Batalha",
-   "espacos": 11,
-   "visiveis": 0
-  },
-  {
-   "name": "Belmonte",
-   "espacos": 0,
-   "visiveis": 0
-  },
-  {
-   "name": "Benavente",
-   "espacos": 5,
-   "visiveis": 0
-  },
-  {
-   "name": "Benedita",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
-   "name": "Benfica do Ribatejo",
-   "espacos": 1,
-   "visiveis": 0
-  },
-  {
-   "name": "Borba",
-   "espacos": 0,
    "visiveis": 0
   },
   {
@@ -282,11 +132,6 @@
    "visiveis": 0
   },
   {
-   "name": "Bucelas",
-   "espacos": 13,
-   "visiveis": 0
-  },
-  {
    "name": "Cabanas de Viriato",
    "espacos": 2,
    "visiveis": 0
@@ -297,6 +142,16 @@
    "visiveis": 0
   },
   {
+   "name": "Caldelas",
+   "espacos": 19,
+   "visiveis": 0
+  },
+  {
+   "name": "Calheta",
+   "espacos": 58,
+   "visiveis": 0
+  },
+  {
    "name": "Cambres",
    "espacos": 10,
    "visiveis": 0
@@ -304,11 +159,6 @@
   {
    "name": "Caminha",
    "espacos": 20,
-   "visiveis": 0
-  },
-  {
-   "name": "Campelos",
-   "espacos": 2,
    "visiveis": 0
   },
   {
@@ -332,22 +182,12 @@
    "visiveis": 0
   },
   {
+   "name": "Caniçal",
+   "espacos": 75,
+   "visiveis": 0
+  },
+  {
    "name": "Caramulo",
-   "espacos": 0,
-   "visiveis": 0
-  },
-  {
-   "name": "Caranguejeira",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
-   "name": "Carapinheira",
-   "espacos": 10,
-   "visiveis": 0
-  },
-  {
-   "name": "Caria",
    "espacos": 0,
    "visiveis": 0
   },
@@ -362,18 +202,8 @@
    "visiveis": 0
   },
   {
-   "name": "Cartaxo",
-   "espacos": 3,
-   "visiveis": 0
-  },
-  {
    "name": "Carvalhos",
-   "espacos": 23,
-   "visiveis": 0
-  },
-  {
-   "name": "Castanheira de Pera",
-   "espacos": 6,
+   "espacos": 24,
    "visiveis": 0
   },
   {
@@ -387,13 +217,8 @@
    "visiveis": 0
   },
   {
-   "name": "Castelo de Vide",
-   "espacos": 11,
-   "visiveis": 0
-  },
-  {
    "name": "Castelo do Neiva",
-   "espacos": 11,
+   "espacos": 12,
    "visiveis": 0
   },
   {
@@ -412,18 +237,8 @@
    "visiveis": 0
   },
   {
-   "name": "Caxarias",
-   "espacos": 3,
-   "visiveis": 0
-  },
-  {
    "name": "Cedovim",
    "espacos": 4,
-   "visiveis": 0
-  },
-  {
-   "name": "Cela",
-   "espacos": 28,
    "visiveis": 0
   },
   {
@@ -437,11 +252,6 @@
    "visiveis": 0
   },
   {
-   "name": "Cernache do Bonjardim",
-   "espacos": 5,
-   "visiveis": 0
-  },
-  {
    "name": "Cerva",
    "espacos": 1,
    "visiveis": 0
@@ -452,11 +262,6 @@
    "visiveis": 0
   },
   {
-   "name": "Chamusca",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
    "name": "Chaves",
    "espacos": 22,
    "visiveis": 0
@@ -464,36 +269,6 @@
   {
    "name": "Cinfães",
    "espacos": 3,
-   "visiveis": 0
-  },
-  {
-   "name": "Colares",
-   "espacos": 32,
-   "visiveis": 0
-  },
-  {
-   "name": "Condeixa-a-Nova",
-   "espacos": 6,
-   "visiveis": 0
-  },
-  {
-   "name": "Constância",
-   "espacos": 1,
-   "visiveis": 0
-  },
-  {
-   "name": "Coruche",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
-   "name": "Couço",
-   "espacos": 0,
-   "visiveis": 0
-  },
-  {
-   "name": "Crato",
-   "espacos": 0,
    "visiveis": 0
   },
   {
@@ -508,27 +283,12 @@
   },
   {
    "name": "Darque",
-   "espacos": 13,
-   "visiveis": 0
-  },
-  {
-   "name": "Entroncamento",
    "espacos": 14,
    "visiveis": 0
   },
   {
-   "name": "Ericeira",
-   "espacos": 5,
-   "visiveis": 0
-  },
-  {
    "name": "Ervedosa do Douro",
-   "espacos": 7,
-   "visiveis": 0
-  },
-  {
-   "name": "Espinhal",
-   "espacos": 1,
+   "espacos": 8,
    "visiveis": 0
   },
   {
@@ -547,11 +307,6 @@
    "visiveis": 0
   },
   {
-   "name": "Estremoz",
-   "espacos": 3,
-   "visiveis": 0
-  },
-  {
    "name": "Fafe",
    "espacos": 4,
    "visiveis": 0
@@ -562,18 +317,8 @@
    "visiveis": 0
   },
   {
-   "name": "Fátima",
-   "espacos": 5,
-   "visiveis": 0
-  },
-  {
    "name": "Favaios",
    "espacos": 3,
-   "visiveis": 0
-  },
-  {
-   "name": "Fazendas de Almeirim",
-   "espacos": 1,
    "visiveis": 0
   },
   {
@@ -587,18 +332,8 @@
    "visiveis": 0
   },
   {
-   "name": "Ferreira do Zêzere",
+   "name": "Figueira de Castelo Rodrigo",
    "espacos": 1,
-   "visiveis": 0
-  },
-  {
-   "name": "Ferrel",
-   "espacos": 15,
-   "visiveis": 0
-  },
-  {
-   "name": "Figueiró dos Vinhos",
-   "espacos": 4,
    "visiveis": 0
   },
   {
@@ -627,23 +362,18 @@
    "visiveis": 0
   },
   {
-   "name": "Forte da Casa",
-   "espacos": 12,
-   "visiveis": 0
-  },
-  {
    "name": "Frazão",
    "espacos": 9,
    "visiveis": 0
   },
   {
-   "name": "Freixianda",
+   "name": "Freixo de Espada à Cinta",
    "espacos": 0,
    "visiveis": 0
   },
   {
-   "name": "Fronteira",
-   "espacos": 4,
+   "name": "Freixo de Numão",
+   "espacos": 2,
    "visiveis": 0
   },
   {
@@ -657,28 +387,8 @@
    "visiveis": 0
   },
   {
-   "name": "Gavião",
-   "espacos": 1,
-   "visiveis": 0
-  },
-  {
    "name": "Gerês",
    "espacos": 1,
-   "visiveis": 0
-  },
-  {
-   "name": "Glória do Ribatejo",
-   "espacos": 0,
-   "visiveis": 0
-  },
-  {
-   "name": "Góis",
-   "espacos": 3,
-   "visiveis": 0
-  },
-  {
-   "name": "Golegã",
-   "espacos": 9,
    "visiveis": 0
   },
   {
@@ -697,18 +407,13 @@
    "visiveis": 0
   },
   {
-   "name": "Guia",
+   "name": "Izeda",
    "espacos": 1,
    "visiveis": 0
   },
   {
    "name": "Joane",
    "espacos": 12,
-   "visiveis": 0
-  },
-  {
-   "name": "Juncal",
-   "espacos": 8,
    "visiveis": 0
   },
   {
@@ -742,11 +447,6 @@
    "visiveis": 0
   },
   {
-   "name": "Leiria",
-   "espacos": 26,
-   "visiveis": 0
-  },
-  {
    "name": "Leomil",
    "espacos": 1,
    "visiveis": 0
@@ -767,43 +467,13 @@
    "visiveis": 0
   },
   {
-   "name": "Loriga",
-   "espacos": 3,
-   "visiveis": 0
-  },
-  {
-   "name": "Lorvão",
-   "espacos": 1,
-   "visiveis": 0
-  },
-  {
    "name": "Loureiro",
    "espacos": 14,
    "visiveis": 0
   },
   {
-   "name": "Louriçal",
-   "espacos": 0,
-   "visiveis": 0
-  },
-  {
-   "name": "Lourinhã",
-   "espacos": 8,
-   "visiveis": 0
-  },
-  {
-   "name": "Luso",
-   "espacos": 11,
-   "visiveis": 0
-  },
-  {
-   "name": "Mação",
-   "espacos": 0,
-   "visiveis": 0
-  },
-  {
-   "name": "Maceira",
-   "espacos": 16,
+   "name": "Machico",
+   "espacos": 93,
    "visiveis": 0
   },
   {
@@ -812,23 +482,13 @@
    "visiveis": 0
   },
   {
-   "name": "Mafra",
-   "espacos": 2,
-   "visiveis": 0
-  },
-  {
    "name": "Maia",
    "espacos": 53,
    "visiveis": 0
   },
   {
-   "name": "Maiorca",
-   "espacos": 8,
-   "visiveis": 0
-  },
-  {
-   "name": "Malveira",
-   "espacos": 3,
+   "name": "Mangualde",
+   "espacos": 1,
    "visiveis": 0
   },
   {
@@ -842,33 +502,13 @@
    "visiveis": 0
   },
   {
-   "name": "Marinha das Ondas",
-   "espacos": 2,
+   "name": "Marialva",
+   "espacos": 7,
    "visiveis": 0
   },
   {
-   "name": "Marinha Grande",
-   "espacos": 13,
-   "visiveis": 0
-  },
-  {
-   "name": "Marinhais",
-   "espacos": 1,
-   "visiveis": 0
-  },
-  {
-   "name": "Marmeleira",
-   "espacos": 0,
-   "visiveis": 0
-  },
-  {
-   "name": "Marvão",
-   "espacos": 13,
-   "visiveis": 0
-  },
-  {
-   "name": "Mealhada",
-   "espacos": 16,
+   "name": "Mêda",
+   "espacos": 7,
    "visiveis": 0
   },
   {
@@ -887,28 +527,18 @@
    "visiveis": 0
   },
   {
-   "name": "Minde",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
    "name": "Mira",
    "espacos": 6,
    "visiveis": 0
   },
   {
-   "name": "Mira de Aire",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
-   "name": "Miranda do Corvo",
-   "espacos": 7,
-   "visiveis": 0
-  },
-  {
    "name": "Mões",
    "espacos": 5,
+   "visiveis": 0
+  },
+  {
+   "name": "Mogadouro",
+   "espacos": 9,
    "visiveis": 0
   },
   {
@@ -927,43 +557,8 @@
    "visiveis": 0
   },
   {
-   "name": "Monforte",
-   "espacos": 0,
-   "visiveis": 0
-  },
-  {
    "name": "Montalegre",
    "espacos": 5,
-   "visiveis": 0
-  },
-  {
-   "name": "Monte Real",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
-   "name": "Monte Redondo",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
-   "name": "Montelavar",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
-   "name": "Montemor-o-Velho",
-   "espacos": 11,
-   "visiveis": 0
-  },
-  {
-   "name": "Mora",
-   "espacos": 2,
-   "visiveis": 0
-  },
-  {
-   "name": "Mortágua",
-   "espacos": 2,
    "visiveis": 0
   },
   {
@@ -977,18 +572,8 @@
    "visiveis": 0
   },
   {
-   "name": "Nazaré",
-   "espacos": 26,
-   "visiveis": 0
-  },
-  {
    "name": "Nelas",
    "espacos": 1,
-   "visiveis": 0
-  },
-  {
-   "name": "Nisa",
-   "espacos": 4,
    "visiveis": 0
   },
   {
@@ -997,13 +582,8 @@
    "visiveis": 0
   },
   {
-   "name": "Oleiros",
-   "espacos": 0,
-   "visiveis": 0
-  },
-  {
    "name": "Olival",
-   "espacos": 5,
+   "espacos": 12,
    "visiveis": 0
   },
   {
@@ -1012,33 +592,8 @@
    "visiveis": 0
   },
   {
-   "name": "Ourém",
-   "espacos": 5,
-   "visiveis": 0
-  },
-  {
-   "name": "Paço de Arcos",
-   "espacos": 67,
-   "visiveis": 0
-  },
-  {
    "name": "Paço de Sousa",
    "espacos": 9,
-   "visiveis": 0
-  },
-  {
-   "name": "Paião",
-   "espacos": 3,
-   "visiveis": 0
-  },
-  {
-   "name": "Pampilhosa da Serra",
-   "espacos": 1,
-   "visiveis": 0
-  },
-  {
-   "name": "Pampilhosa do Botão",
-   "espacos": 12,
    "visiveis": 0
   },
   {
@@ -1057,28 +612,13 @@
    "visiveis": 0
   },
   {
-   "name": "Pataias",
-   "espacos": 9,
-   "visiveis": 0
-  },
-  {
    "name": "Pedras Salgadas",
    "espacos": 7,
    "visiveis": 0
   },
   {
-   "name": "Pedrógão Grande",
-   "espacos": 1,
-   "visiveis": 0
-  },
-  {
    "name": "Pedroso",
-   "espacos": 19,
-   "visiveis": 0
-  },
-  {
-   "name": "Penacova",
-   "espacos": 2,
+   "espacos": 20,
    "visiveis": 0
   },
   {
@@ -1092,28 +632,8 @@
    "visiveis": 0
   },
   {
-   "name": "Penela",
-   "espacos": 2,
-   "visiveis": 0
-  },
-  {
-   "name": "Peniche",
-   "espacos": 15,
-   "visiveis": 0
-  },
-  {
-   "name": "Pereira",
-   "espacos": 5,
-   "visiveis": 0
-  },
-  {
-   "name": "Pero Pinheiro",
-   "espacos": 5,
-   "visiveis": 0
-  },
-  {
    "name": "Perosinho",
-   "espacos": 37,
+   "espacos": 38,
    "visiveis": 0
   },
   {
@@ -1122,13 +642,8 @@
    "visiveis": 0
   },
   {
-   "name": "Pinhal Novo",
-   "espacos": 10,
-   "visiveis": 0
-  },
-  {
    "name": "Pinhão",
-   "espacos": 4,
+   "espacos": 5,
    "visiveis": 0
   },
   {
@@ -1137,8 +652,13 @@
    "visiveis": 0
   },
   {
-   "name": "Pombeiro da Beira",
-   "espacos": 8,
+   "name": "Pinhel",
+   "espacos": 0,
+   "visiveis": 0
+  },
+  {
+   "name": "Ponta do Sol",
+   "espacos": 74,
    "visiveis": 0
   },
   {
@@ -1152,28 +672,8 @@
    "visiveis": 0
   },
   {
-   "name": "Ponte de Sor",
-   "espacos": 11,
-   "visiveis": 0
-  },
-  {
-   "name": "Pontével",
-   "espacos": 3,
-   "visiveis": 0
-  },
-  {
-   "name": "Portalegre",
-   "espacos": 17,
-   "visiveis": 0
-  },
-  {
-   "name": "Porto de Mós",
-   "espacos": 8,
-   "visiveis": 0
-  },
-  {
-   "name": "Póvoa de Santa Iria",
-   "espacos": 14,
+   "name": "Porto da Cruz",
+   "espacos": 65,
    "visiveis": 0
   },
   {
@@ -1197,18 +697,13 @@
    "visiveis": 0
   },
   {
-   "name": "Riachos",
-   "espacos": 14,
-   "visiveis": 0
-  },
-  {
    "name": "Riba de Ave",
    "espacos": 17,
    "visiveis": 0
   },
   {
-   "name": "Ribamar",
-   "espacos": 8,
+   "name": "Ribeira Brava",
+   "espacos": 69,
    "visiveis": 0
   },
   {
@@ -1222,11 +717,6 @@
    "visiveis": 0
   },
   {
-   "name": "Rio Maior",
-   "espacos": 2,
-   "visiveis": 0
-  },
-  {
    "name": "Rossas",
    "espacos": 1,
    "visiveis": 0
@@ -1237,18 +727,8 @@
    "visiveis": 0
   },
   {
-   "name": "Salir do Porto",
-   "espacos": 9,
-   "visiveis": 0
-  },
-  {
    "name": "Salto",
    "espacos": 1,
-   "visiveis": 0
-  },
-  {
-   "name": "Salvaterra de Magos",
-   "espacos": 2,
    "visiveis": 0
   },
   {
@@ -1257,28 +737,13 @@
    "visiveis": 0
   },
   {
-   "name": "Samora Correia",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
    "name": "Sanfins do Douro",
    "espacos": 2,
    "visiveis": 0
   },
   {
-   "name": "Santa Catarina",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
-   "name": "Santa Catarina da Serra",
-   "espacos": 3,
-   "visiveis": 0
-  },
-  {
-   "name": "Santa Comba Dão",
-   "espacos": 4,
+   "name": "Santa Cruz",
+   "espacos": 121,
    "visiveis": 0
   },
   {
@@ -1289,11 +754,6 @@
   {
    "name": "Santa Eulália",
    "espacos": 8,
-   "visiveis": 0
-  },
-  {
-   "name": "Santa Iria de Azoia",
-   "espacos": 18,
    "visiveis": 0
   },
   {
@@ -1322,13 +782,13 @@
    "visiveis": 0
   },
   {
-   "name": "Santar",
-   "espacos": 1,
+   "name": "Santana",
+   "espacos": 42,
    "visiveis": 0
   },
   {
-   "name": "Santarém",
-   "espacos": 13,
+   "name": "Santar",
+   "espacos": 1,
    "visiveis": 0
   },
   {
@@ -1352,11 +812,6 @@
    "visiveis": 0
   },
   {
-   "name": "São João de Areias",
-   "espacos": 8,
-   "visiveis": 0
-  },
-  {
    "name": "São João de Tarouca",
    "espacos": 3,
    "visiveis": 0
@@ -1364,11 +819,6 @@
   {
    "name": "São João do Monte",
    "espacos": 1,
-   "visiveis": 0
-  },
-  {
-   "name": "São Mamede",
-   "espacos": 4,
    "visiveis": 0
   },
   {
@@ -1387,23 +837,8 @@
    "visiveis": 0
   },
   {
-   "name": "São Martinho do Porto",
-   "espacos": 9,
-   "visiveis": 0
-  },
-  {
-   "name": "São Miguel de Machede",
-   "espacos": 0,
-   "visiveis": 0
-  },
-  {
    "name": "São Paio de Oleiros",
    "espacos": 51,
-   "visiveis": 0
-  },
-  {
-   "name": "São Pedro de Alva",
-   "espacos": 2,
    "visiveis": 0
   },
   {
@@ -1413,7 +848,7 @@
   },
   {
    "name": "São Pedro de Rates",
-   "espacos": 2,
+   "espacos": 3,
    "visiveis": 0
   },
   {
@@ -1424,11 +859,6 @@
   {
    "name": "São Romão",
    "espacos": 8,
-   "visiveis": 0
-  },
-  {
-   "name": "Sardoal",
-   "espacos": 1,
    "visiveis": 0
   },
   {
@@ -1447,11 +877,6 @@
    "visiveis": 0
   },
   {
-   "name": "Semide",
-   "espacos": 10,
-   "visiveis": 0
-  },
-  {
    "name": "Sendim",
    "espacos": 1,
    "visiveis": 0
@@ -1462,18 +887,8 @@
    "visiveis": 0
   },
   {
-   "name": "Serra d'El-Rei",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
-   "name": "Sertã",
-   "espacos": 7,
-   "visiveis": 0
-  },
-  {
    "name": "Serzedo",
-   "espacos": 39,
+   "espacos": 40,
    "visiveis": 0
   },
   {
@@ -1492,23 +907,8 @@
    "visiveis": 0
   },
   {
-   "name": "Silvares",
-   "espacos": 1,
-   "visiveis": 0
-  },
-  {
-   "name": "Silveira",
-   "espacos": 10,
-   "visiveis": 0
-  },
-  {
    "name": "Soajo",
    "espacos": 1,
-   "visiveis": 0
-  },
-  {
-   "name": "Soalheira",
-   "espacos": 0,
    "visiveis": 0
   },
   {
@@ -1517,28 +917,8 @@
    "visiveis": 0
   },
   {
-   "name": "Sobral de Monte Agraço",
-   "espacos": 3,
-   "visiveis": 0
-  },
-  {
-   "name": "Sobralinho",
-   "espacos": 5,
-   "visiveis": 0
-  },
-  {
    "name": "Sobreira",
    "espacos": 6,
-   "visiveis": 0
-  },
-  {
-   "name": "Soure",
-   "espacos": 2,
-   "visiveis": 0
-  },
-  {
-   "name": "Sousel",
-   "espacos": 0,
    "visiveis": 0
   },
   {
@@ -1552,11 +932,6 @@
    "visiveis": 0
   },
   {
-   "name": "Tábua",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
    "name": "Tabuaço",
    "espacos": 1,
    "visiveis": 0
@@ -1567,28 +942,8 @@
    "visiveis": 0
   },
   {
-   "name": "Tentúgal",
-   "espacos": 6,
-   "visiveis": 0
-  },
-  {
    "name": "Terras de Bouro",
    "espacos": 2,
-   "visiveis": 0
-  },
-  {
-   "name": "Terrugem",
-   "espacos": 20,
-   "visiveis": 0
-  },
-  {
-   "name": "Tocha",
-   "espacos": 6,
-   "visiveis": 0
-  },
-  {
-   "name": "Tomar",
-   "espacos": 7,
    "visiveis": 0
   },
   {
@@ -1597,23 +952,13 @@
    "visiveis": 0
   },
   {
+   "name": "Torre de Dona Chama",
+   "espacos": 0,
+   "visiveis": 0
+  },
+  {
    "name": "Torredeita",
    "espacos": 3,
-   "visiveis": 0
-  },
-  {
-   "name": "Torres Novas",
-   "espacos": 12,
-   "visiveis": 0
-  },
-  {
-   "name": "Torres Vedras",
-   "espacos": 7,
-   "visiveis": 0
-  },
-  {
-   "name": "Tramagal",
-   "espacos": 12,
    "visiveis": 0
   },
   {
@@ -1622,33 +967,13 @@
    "visiveis": 0
   },
   {
-   "name": "Tremês",
-   "espacos": 0,
-   "visiveis": 0
-  },
-  {
    "name": "Trevões",
    "espacos": 3,
    "visiveis": 0
   },
   {
-   "name": "Turcifal",
-   "espacos": 7,
-   "visiveis": 0
-  },
-  {
-   "name": "Turquel",
-   "espacos": 4,
-   "visiveis": 0
-  },
-  {
    "name": "Vagos",
    "espacos": 1,
-   "visiveis": 0
-  },
-  {
-   "name": "Valado dos Frades",
-   "espacos": 32,
    "visiveis": 0
   },
   {
@@ -1662,38 +987,13 @@
    "visiveis": 0
   },
   {
-   "name": "Vale de Santarém",
-   "espacos": 14,
-   "visiveis": 0
-  },
-  {
    "name": "Valença",
    "espacos": 6,
    "visiveis": 0
   },
   {
-   "name": "Venda do Pinheiro",
-   "espacos": 3,
-   "visiveis": 0
-  },
-  {
-   "name": "Vendas Novas",
-   "espacos": 0,
-   "visiveis": 0
-  },
-  {
-   "name": "Verride",
-   "espacos": 6,
-   "visiveis": 0
-  },
-  {
-   "name": "Vialonga",
-   "espacos": 15,
-   "visiveis": 0
-  },
-  {
    "name": "Viana do Castelo",
-   "espacos": 12,
+   "espacos": 13,
    "visiveis": 0
   },
   {
@@ -1702,18 +1002,13 @@
    "visiveis": 0
   },
   {
-   "name": "Vieira de Leiria",
-   "espacos": 8,
-   "visiveis": 0
-  },
-  {
    "name": "Vieira do Minho",
    "espacos": 1,
    "visiveis": 0
   },
   {
-   "name": "Vila Chã de Ourique",
-   "espacos": 3,
+   "name": "Vila Baleira",
+   "espacos": 18,
    "visiveis": 0
   },
   {
@@ -1732,8 +1027,13 @@
    "visiveis": 0
   },
   {
-   "name": "Vila Franca de Xira",
-   "espacos": 3,
+   "name": "Vila Flor",
+   "espacos": 2,
+   "visiveis": 0
+  },
+  {
+   "name": "Vila Franca das Naves",
+   "espacos": 0,
    "visiveis": 0
   },
   {
@@ -1742,13 +1042,8 @@
    "visiveis": 0
   },
   {
-   "name": "Vila Nova da Barquinha",
-   "espacos": 8,
-   "visiveis": 0
-  },
-  {
    "name": "Vila Nova de Anha",
-   "espacos": 13,
+   "espacos": 14,
    "visiveis": 0
   },
   {
@@ -1758,7 +1053,12 @@
   },
   {
    "name": "Vila Nova de Famalicão",
-   "espacos": 17,
+   "espacos": 19,
+   "visiveis": 0
+  },
+  {
+   "name": "Vila Nova de Foz Coa",
+   "espacos": 2,
    "visiveis": 0
   },
   {
@@ -1787,23 +1087,13 @@
    "visiveis": 0
   },
   {
-   "name": "Vila Velha de Ródão",
-   "espacos": 1,
-   "visiveis": 0
-  },
-  {
-   "name": "Vila Viçosa",
-   "espacos": 0,
-   "visiveis": 0
-  },
-  {
    "name": "Vilar de Maçada",
    "espacos": 0,
    "visiveis": 0
   },
   {
-   "name": "Vilar dos Prazeres",
-   "espacos": 5,
+   "name": "Vilar Formoso",
+   "espacos": 3,
    "visiveis": 0
   },
   {
@@ -1817,6 +1107,16 @@
    "visiveis": 0
   },
   {
+   "name": "Vimioso",
+   "espacos": 2,
+   "visiveis": 0
+  },
+  {
+   "name": "Vinhais",
+   "espacos": 5,
+   "visiveis": 0
+  },
+  {
    "name": "Viseu",
    "espacos": 64,
    "visiveis": 0
@@ -1827,33 +1127,13 @@
    "visiveis": 0
   },
   {
-   "name": "Agualva-Cacém",
-   "espacos": 25,
-   "visiveis": 1
-  },
-  {
    "name": "Aguçadoura",
    "espacos": 23,
    "visiveis": 1
   },
   {
-   "name": "Alenquer",
-   "espacos": 4,
-   "visiveis": 1
-  },
-  {
-   "name": "Algueirão-Mem Martins",
-   "espacos": 30,
-   "visiveis": 1
-  },
-  {
-   "name": "Amarante",
-   "espacos": 15,
-   "visiveis": 1
-  },
-  {
-   "name": "Ançã",
-   "espacos": 5,
+   "name": "Amares",
+   "espacos": 24,
    "visiveis": 1
   },
   {
@@ -1892,28 +1172,8 @@
    "visiveis": 1
   },
   {
-   "name": "Avô",
-   "espacos": 10,
-   "visiveis": 1
-  },
-  {
-   "name": "Barcouço",
-   "espacos": 6,
-   "visiveis": 1
-  },
-  {
    "name": "Barrosas",
    "espacos": 8,
-   "visiveis": 1
-  },
-  {
-   "name": "Bombarral",
-   "espacos": 6,
-   "visiveis": 1
-  },
-  {
-   "name": "Botão",
-   "espacos": 4,
    "visiveis": 1
   },
   {
@@ -1932,23 +1192,8 @@
    "visiveis": 1
   },
   {
-   "name": "Cadaval",
-   "espacos": 7,
-   "visiveis": 1
-  },
-  {
-   "name": "Caldas da Rainha",
-   "espacos": 22,
-   "visiveis": 1
-  },
-  {
    "name": "Caldas das Taipas",
    "espacos": 25,
-   "visiveis": 1
-  },
-  {
-   "name": "Caldelas",
-   "espacos": 19,
    "visiveis": 1
   },
   {
@@ -1957,37 +1202,12 @@
    "visiveis": 1
   },
   {
-   "name": "Cantanhede",
-   "espacos": 2,
-   "visiveis": 1
-  },
-  {
    "name": "Carrazeda de Ansiães",
    "espacos": 2,
    "visiveis": 1
   },
   {
-   "name": "Carregado",
-   "espacos": 4,
-   "visiveis": 1
-  },
-  {
    "name": "Carvalhosa",
-   "espacos": 12,
-   "visiveis": 1
-  },
-  {
-   "name": "Castanheira do Ribatejo",
-   "espacos": 3,
-   "visiveis": 1
-  },
-  {
-   "name": "Castelo Branco",
-   "espacos": 18,
-   "visiveis": 1
-  },
-  {
-   "name": "Cernache",
    "espacos": 12,
    "visiveis": 1
   },
@@ -2012,18 +1232,13 @@
    "visiveis": 1
   },
   {
-   "name": "Foz do Arelho",
-   "espacos": 21,
-   "visiveis": 1
-  },
-  {
    "name": "Freamunde",
    "espacos": 8,
    "visiveis": 1
   },
   {
-   "name": "Gaeiras",
-   "espacos": 19,
+   "name": "Guarda",
+   "espacos": 4,
    "visiveis": 1
   },
   {
@@ -2037,33 +1252,28 @@
    "visiveis": 1
   },
   {
-   "name": "Loures",
-   "espacos": 33,
-   "visiveis": 1
-  },
-  {
    "name": "Lousada",
    "espacos": 7,
    "visiveis": 1
   },
   {
-   "name": "Mangualde",
-   "espacos": 1,
+   "name": "Macedo de Cavaleiros",
+   "espacos": 6,
    "visiveis": 1
   },
   {
-   "name": "Moita dos Ferreiros",
-   "espacos": 4,
+   "name": "Miranda do Douro",
+   "espacos": 7,
+   "visiveis": 1
+  },
+  {
+   "name": "Mirandela",
+   "espacos": 7,
    "visiveis": 1
   },
   {
    "name": "Monção",
    "espacos": 18,
-   "visiveis": 1
-  },
-  {
-   "name": "Montemor-o-Novo",
-   "espacos": 2,
    "visiveis": 1
   },
   {
@@ -2093,17 +1303,12 @@
   },
   {
    "name": "Negrelos (São Tomé)",
-   "espacos": 20,
+   "espacos": 21,
    "visiveis": 1
   },
   {
    "name": "Nespereira",
    "espacos": 3,
-   "visiveis": 1
-  },
-  {
-   "name": "Óbidos",
-   "espacos": 21,
    "visiveis": 1
   },
   {
@@ -2127,11 +1332,6 @@
    "visiveis": 1
   },
   {
-   "name": "Paul",
-   "espacos": 5,
-   "visiveis": 1
-  },
-  {
    "name": "Penafiel",
    "espacos": 7,
    "visiveis": 1
@@ -2147,23 +1347,18 @@
    "visiveis": 1
   },
   {
-   "name": "Pombal",
-   "espacos": 7,
-   "visiveis": 1
-  },
-  {
    "name": "Ponte",
    "espacos": 23,
    "visiveis": 1
   },
   {
-   "name": "Porto Salvo",
-   "espacos": 58,
+   "name": "Porto Moniz",
+   "espacos": 11,
    "visiveis": 1
   },
   {
    "name": "Póvoa de Lanhoso",
-   "espacos": 3,
+   "espacos": 4,
    "visiveis": 1
   },
   {
@@ -2173,12 +1368,7 @@
   },
   {
    "name": "Rebordões",
-   "espacos": 21,
-   "visiveis": 1
-  },
-  {
-   "name": "Redondo",
-   "espacos": 1,
+   "espacos": 22,
    "visiveis": 1
   },
   {
@@ -2188,12 +1378,7 @@
   },
   {
    "name": "Ribeirão",
-   "espacos": 24,
-   "visiveis": 1
-  },
-  {
-   "name": "Rio de Mouro",
-   "espacos": 33,
+   "espacos": 26,
    "visiveis": 1
   },
   {
@@ -2208,12 +1393,7 @@
   },
   {
    "name": "Roriz",
-   "espacos": 23,
-   "visiveis": 1
-  },
-  {
-   "name": "Salir de Matos",
-   "espacos": 12,
+   "espacos": 24,
    "visiveis": 1
   },
   {
@@ -2228,7 +1408,7 @@
   },
   {
    "name": "Santo Tirso",
-   "espacos": 32,
+   "espacos": 33,
    "visiveis": 1
   },
   {
@@ -2242,7 +1422,12 @@
    "visiveis": 1
   },
   {
-   "name": "Senhora da Aparecida",
+   "name": "São Vicente",
+   "espacos": 19,
+   "visiveis": 1
+  },
+  {
+   "name": "Senhora Aparecida",
    "espacos": 8,
    "visiveis": 1
   },
@@ -2252,18 +1437,13 @@
    "visiveis": 1
   },
   {
-   "name": "Sintra",
-   "espacos": 35,
-   "visiveis": 1
-  },
-  {
    "name": "Sobrosa",
    "espacos": 13,
    "visiveis": 1
   },
   {
-   "name": "Souselas",
-   "espacos": 5,
+   "name": "Torre de Moncorvo",
+   "espacos": 6,
    "visiveis": 1
   },
   {
@@ -2273,12 +1453,7 @@
   },
   {
    "name": "Trofa",
-   "espacos": 18,
-   "visiveis": 1
-  },
-  {
-   "name": "Unhais da Serra",
-   "espacos": 3,
+   "espacos": 19,
    "visiveis": 1
   },
   {
@@ -2303,7 +1478,7 @@
   },
   {
    "name": "Vila das Aves",
-   "espacos": 21,
+   "espacos": 22,
    "visiveis": 1
   },
   {
@@ -2312,13 +1487,8 @@
    "visiveis": 1
   },
   {
-   "name": "Vila Nova da Rainha",
-   "espacos": 3,
-   "visiveis": 1
-  },
-  {
-   "name": "Vila Nova de Poiares",
-   "espacos": 6,
+   "name": "Vila Verde",
+   "espacos": 23,
    "visiveis": 1
   },
   {
@@ -2337,23 +1507,8 @@
    "visiveis": 2
   },
   {
-   "name": "Alandroal",
-   "espacos": 2,
-   "visiveis": 2
-  },
-  {
    "name": "Albergaria-a-Velha",
    "espacos": 21,
-   "visiveis": 2
-  },
-  {
-   "name": "Alcochete",
-   "espacos": 24,
-   "visiveis": 2
-  },
-  {
-   "name": "Amares",
-   "espacos": 24,
    "visiveis": 2
   },
   {
@@ -2367,23 +1522,23 @@
    "visiveis": 2
   },
   {
-   "name": "Belas",
-   "espacos": 30,
+   "name": "Braga",
+   "espacos": 41,
    "visiveis": 2
   },
   {
-   "name": "Caneças",
-   "espacos": 34,
+   "name": "Bragança",
+   "espacos": 21,
+   "visiveis": 2
+  },
+  {
+   "name": "Caniço",
+   "espacos": 157,
    "visiveis": 2
   },
   {
    "name": "Fermentelos",
    "espacos": 25,
-   "visiveis": 2
-  },
-  {
-   "name": "Ferro",
-   "espacos": 10,
    "visiveis": 2
   },
   {
@@ -2407,33 +1562,13 @@
    "visiveis": 2
   },
   {
-   "name": "Lagares",
-   "espacos": 13,
-   "visiveis": 2
-  },
-  {
    "name": "Lourosa",
    "espacos": 53,
    "visiveis": 2
   },
   {
-   "name": "Lousã",
-   "espacos": 11,
-   "visiveis": 2
-  },
-  {
    "name": "Maceda",
    "espacos": 52,
-   "visiveis": 2
-  },
-  {
-   "name": "Montijo",
-   "espacos": 27,
-   "visiveis": 2
-  },
-  {
-   "name": "Oeiras",
-   "espacos": 60,
    "visiveis": 2
   },
   {
@@ -2447,18 +1582,13 @@
    "visiveis": 2
   },
   {
+   "name": "Palmeira",
+   "espacos": 55,
+   "visiveis": 2
+  },
+  {
    "name": "Pardilhó",
    "espacos": 9,
-   "visiveis": 2
-  },
-  {
-   "name": "Proença-a-Nova",
-   "espacos": 3,
-   "visiveis": 2
-  },
-  {
-   "name": "Samouco",
-   "espacos": 27,
    "visiveis": 2
   },
   {
@@ -2472,11 +1602,6 @@
    "visiveis": 2
   },
   {
-   "name": "Santo André",
-   "espacos": 30,
-   "visiveis": 2
-  },
-  {
    "name": "São João",
    "espacos": 37,
    "visiveis": 2
@@ -2487,64 +1612,9 @@
    "visiveis": 2
   },
   {
-   "name": "Teixoso",
-   "espacos": 11,
+   "name": "Vila de Prado",
+   "espacos": 42,
    "visiveis": 2
-  },
-  {
-   "name": "Vila de Rei",
-   "espacos": 2,
-   "visiveis": 2
-  },
-  {
-   "name": "Vila do Carvalho",
-   "espacos": 11,
-   "visiveis": 2
-  },
-  {
-   "name": "Vila Nova de Oliveirinha",
-   "espacos": 16,
-   "visiveis": 2
-  },
-  {
-   "name": "Vila Verde",
-   "espacos": 23,
-   "visiveis": 2
-  },
-  {
-   "name": "Alhadas",
-   "espacos": 9,
-   "visiveis": 3
-  },
-  {
-   "name": "Alhos Vedros",
-   "espacos": 40,
-   "visiveis": 3
-  },
-  {
-   "name": "Amora",
-   "espacos": 79,
-   "visiveis": 3
-  },
-  {
-   "name": "Arganil",
-   "espacos": 13,
-   "visiveis": 3
-  },
-  {
-   "name": "Baixa da Banheira",
-   "espacos": 31,
-   "visiveis": 3
-  },
-  {
-   "name": "Boidobra",
-   "espacos": 16,
-   "visiveis": 3
-  },
-  {
-   "name": "Braga",
-   "espacos": 41,
-   "visiveis": 3
   },
   {
    "name": "Cacia",
@@ -2552,38 +1622,8 @@
    "visiveis": 3
   },
   {
-   "name": "Casal de Cambra",
-   "espacos": 42,
-   "visiveis": 3
-  },
-  {
-   "name": "Cascais",
-   "espacos": 65,
-   "visiveis": 3
-  },
-  {
-   "name": "Caxias",
-   "espacos": 83,
-   "visiveis": 3
-  },
-  {
-   "name": "Ceira",
-   "espacos": 97,
-   "visiveis": 3
-  },
-  {
-   "name": "Charneca de Caparica",
-   "espacos": 108,
-   "visiveis": 3
-  },
-  {
-   "name": "Côja",
-   "espacos": 15,
-   "visiveis": 3
-  },
-  {
-   "name": "Covilhã",
-   "espacos": 14,
+   "name": "Câmara de Lobos",
+   "espacos": 204,
    "visiveis": 3
   },
   {
@@ -2592,8 +1632,13 @@
    "visiveis": 3
   },
   {
-   "name": "Fundão",
-   "espacos": 12,
+   "name": "Estreito de Câmara de Lobos",
+   "espacos": 216,
+   "visiveis": 3
+  },
+  {
+   "name": "Funchal",
+   "espacos": 209,
    "visiveis": 3
   },
   {
@@ -2602,43 +1647,8 @@
    "visiveis": 3
   },
   {
-   "name": "Moita",
-   "espacos": 37,
-   "visiveis": 3
-  },
-  {
-   "name": "Nogueira do Cravo",
-   "espacos": 17,
-   "visiveis": 3
-  },
-  {
    "name": "Oiã",
    "espacos": 8,
-   "visiveis": 3
-  },
-  {
-   "name": "Oliveira do Hospital",
-   "espacos": 19,
-   "visiveis": 3
-  },
-  {
-   "name": "Parede",
-   "espacos": 74,
-   "visiveis": 3
-  },
-  {
-   "name": "Queluz",
-   "espacos": 46,
-   "visiveis": 3
-  },
-  {
-   "name": "São João do Campo",
-   "espacos": 55,
-   "visiveis": 3
-  },
-  {
-   "name": "Tortosendo",
-   "espacos": 17,
    "visiveis": 3
   },
   {
@@ -2657,28 +1667,13 @@
    "visiveis": 4
   },
   {
-   "name": "Coimbra",
-   "espacos": 101,
-   "visiveis": 4
-  },
-  {
    "name": "Fajões",
    "espacos": 25,
    "visiveis": 4
   },
   {
-   "name": "Famões",
-   "espacos": 62,
-   "visiveis": 4
-  },
-  {
-   "name": "Lavos",
-   "espacos": 35,
-   "visiveis": 4
-  },
-  {
-   "name": "Lavradio",
-   "espacos": 33,
+   "name": "Nogueira do Cravo",
+   "espacos": 38,
    "visiveis": 4
   },
   {
@@ -2687,38 +1682,8 @@
    "visiveis": 4
   },
   {
-   "name": "Palmeira",
-   "espacos": 55,
-   "visiveis": 4
-  },
-  {
-   "name": "Ramada",
-   "espacos": 62,
-   "visiveis": 4
-  },
-  {
-   "name": "São João da Talha",
-   "espacos": 34,
-   "visiveis": 4
-  },
-  {
    "name": "São Roque",
    "espacos": 50,
-   "visiveis": 4
-  },
-  {
-   "name": "Taveiro",
-   "espacos": 92,
-   "visiveis": 4
-  },
-  {
-   "name": "Vila Cova de Alva",
-   "espacos": 12,
-   "visiveis": 4
-  },
-  {
-   "name": "Vila de Prado",
-   "espacos": 42,
    "visiveis": 4
   },
   {
@@ -2728,11 +1693,6 @@
   },
   {
    "name": "Cucujães",
-   "espacos": 47,
-   "visiveis": 5
-  },
-  {
-   "name": "Figueira da Foz",
    "espacos": 47,
    "visiveis": 5
   },
@@ -2747,28 +1707,8 @@
    "visiveis": 5
   },
   {
-   "name": "São Pedro",
-   "espacos": 46,
-   "visiveis": 5
-  },
-  {
-   "name": "Tavarede",
-   "espacos": 50,
-   "visiveis": 5
-  },
-  {
    "name": "Caldas de São Jorge",
    "espacos": 56,
-   "visiveis": 6
-  },
-  {
-   "name": "Costa da Caparica",
-   "espacos": 109,
-   "visiveis": 6
-  },
-  {
-   "name": "Queijas",
-   "espacos": 76,
    "visiveis": 6
   },
   {
@@ -2777,204 +1717,89 @@
    "visiveis": 6
   },
   {
-   "name": "Amadora",
-   "espacos": 76,
-   "visiveis": 7
-  },
-  {
-   "name": "Bobadela",
-   "espacos": 67,
-   "visiveis": 7
-  },
-  {
-   "name": "Santo António dos Cavaleiros",
-   "espacos": 70,
-   "visiveis": 7
-  },
-  {
-   "name": "Seixal",
-   "espacos": 136,
-   "visiveis": 8
-  },
-  {
-   "name": "Camarate",
-   "espacos": 99,
-   "visiveis": 9
-  },
-  {
-   "name": "Carnaxide",
-   "espacos": 97,
-   "visiveis": 9
-  },
-  {
-   "name": "Cruz Quebrada-Dafundo",
-   "espacos": 152,
-   "visiveis": 9
-  },
-  {
-   "name": "Póvoa de Santo Adrião",
-   "espacos": 99,
-   "visiveis": 9
-  },
-  {
-   "name": "Odivelas",
-   "espacos": 119,
-   "visiveis": 10
-  },
-  {
-   "name": "Sacavém",
-   "espacos": 105,
-   "visiveis": 10
-  },
-  {
-   "name": "Linda-a-Velha",
-   "espacos": 121,
-   "visiveis": 11
-  },
-  {
-   "name": "Trafaria",
-   "espacos": 168,
-   "visiveis": 11
-  },
-  {
-   "name": "Olival Basto",
-   "espacos": 144,
-   "visiveis": 12
-  },
-  {
    "name": "Canelas",
-   "espacos": 230,
-   "visiveis": 14
+   "espacos": 234,
+   "visiveis": 7
   },
   {
    "name": "Águas Santas",
-   "espacos": 212,
-   "visiveis": 15
-  },
-  {
-   "name": "Prior Velho",
-   "espacos": 143,
-   "visiveis": 15
-  },
-  {
-   "name": "Avintes",
-   "espacos": 233,
-   "visiveis": 16
-  },
-  {
-   "name": "Fânzeres",
-   "espacos": 247,
-   "visiveis": 16
-  },
-  {
-   "name": "Gondomar",
-   "espacos": 247,
-   "visiveis": 16
+   "espacos": 214,
+   "visiveis": 8
   },
   {
    "name": "Guifões",
-   "espacos": 269,
-   "visiveis": 16
+   "espacos": 272,
+   "visiveis": 8
   },
   {
-   "name": "Barreiro",
-   "espacos": 247,
-   "visiveis": 17
+   "name": "Avintes",
+   "espacos": 237,
+   "visiveis": 9
+  },
+  {
+   "name": "Fânzeres",
+   "espacos": 250,
+   "visiveis": 9
+  },
+  {
+   "name": "Gondomar",
+   "espacos": 251,
+   "visiveis": 9
   },
   {
    "name": "Leça do Balio",
-   "espacos": 253,
-   "visiveis": 17
+   "espacos": 256,
+   "visiveis": 9
   },
   {
    "name": "Madalena",
-   "espacos": 262,
-   "visiveis": 17
+   "espacos": 266,
+   "visiveis": 9
   },
   {
    "name": "Valadares",
-   "espacos": 252,
-   "visiveis": 17
+   "espacos": 256,
+   "visiveis": 9
   },
   {
    "name": "Custóias",
-   "espacos": 284,
-   "visiveis": 18
+   "espacos": 287,
+   "visiveis": 10
   },
   {
    "name": "Matosinhos",
-   "espacos": 296,
-   "visiveis": 18
+   "espacos": 299,
+   "visiveis": 10
   },
   {
    "name": "Porto",
-   "espacos": 295,
-   "visiveis": 18
+   "espacos": 299,
+   "visiveis": 10
   },
   {
    "name": "Rio Tinto",
-   "espacos": 267,
-   "visiveis": 18
+   "espacos": 270,
+   "visiveis": 10
   },
   {
    "name": "Valbom",
-   "espacos": 261,
-   "visiveis": 18
+   "espacos": 265,
+   "visiveis": 10
   },
   {
    "name": "Vila Nova de Gaia",
-   "espacos": 284,
-   "visiveis": 18
+   "espacos": 288,
+   "visiveis": 10
   },
   {
    "name": "São Mamede de Infesta",
-   "espacos": 303,
-   "visiveis": 19
+   "espacos": 306,
+   "visiveis": 11
   },
   {
    "name": "Senhora da Hora",
-   "espacos": 303,
-   "visiveis": 19
-  },
-  {
-   "name": "Moscavide",
-   "espacos": 212,
-   "visiveis": 21
-  },
-  {
-   "name": "Sobreda",
-   "espacos": 311,
-   "visiveis": 22
-  },
-  {
-   "name": "Corroios",
-   "espacos": 330,
-   "visiveis": 24
-  },
-  {
-   "name": "Algés",
-   "espacos": 393,
-   "visiveis": 30
-  },
-  {
-   "name": "Monte de Caparica",
-   "espacos": 404,
-   "visiveis": 30
-  },
-  {
-   "name": "Pontinha",
-   "espacos": 345,
-   "visiveis": 32
-  },
-  {
-   "name": "Almada",
-   "espacos": 490,
-   "visiveis": 41
-  },
-  {
-   "name": "Lisboa",
-   "espacos": 510,
-   "visiveis": 45
+   "espacos": 306,
+   "visiveis": 11
   }
  ]
 }
