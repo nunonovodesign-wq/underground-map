@@ -95,15 +95,18 @@ export const SIGNAL_LABEL = {
   site_genero: "O site indica o género",
   site_eventos: "O site tem eventos agendados",
   agenda_concertos: "Concertos e festas em agendas de eventos",
+  ia_alternativo: "A IA leu o que o espaço publica e viu música alternativa",
+  ia_ao_vivo: "A IA viu música ao vivo no que o espaço publica",
+  nao_alternativo: "A IA leu o que o espaço publica e não viu música alternativa (mainstream ou outra coisa)",
 };
 
 export function scoreSignals(sigs) {
   const has = (k) => sigs.includes(k);
   let s = 0;
   if (has("sala_de_concertos")) s += 3;
-  if (has("ao_vivo") || has("site_ao_vivo") || has("site_eventos") || has("agenda_concertos")) s += 2;
+  if (has("ao_vivo") || has("site_ao_vivo") || has("site_eventos") || has("agenda_concertos") || has("ia_ao_vivo")) s += 2;
   if (has("genero_nome")) s += 2;
-  else if (has("genero_etiquetas")) s += 3;
+  else if (has("genero_etiquetas") || has("ia_alternativo")) s += 3;
   else if (has("site_genero")) s += 2;
   if (has("underground")) s += 1;
   if (has("clube")) s += 1;
@@ -114,11 +117,11 @@ export function scoreSignals(sigs) {
 // Pontos por sinal: dentro de cada grupo conta só o maior (ao vivo; género).
 export const STAR_SIGNALS = {
   base: ["sala_de_concertos", "underground", "clube"],
-  live: ["ao_vivo", "site_ao_vivo", "site_eventos", "agenda_concertos"],
-  genre: ["genero_nome", "genero_etiquetas", "site_genero"],
+  live: ["ao_vivo", "site_ao_vivo", "site_eventos", "agenda_concertos", "ia_ao_vivo"],
+  genre: ["genero_nome", "genero_etiquetas", "site_genero", "ia_alternativo"],
 };
 export const DEFAULT_STARS = {
-  w: { sala_de_concertos: 3, underground: 1, clube: 1, ao_vivo: 2, site_ao_vivo: 2, site_eventos: 2, agenda_concertos: 2, genero_nome: 2, genero_etiquetas: 3, site_genero: 2 },
+  w: { sala_de_concertos: 3, underground: 1, clube: 1, ao_vivo: 2, site_ao_vivo: 2, site_eventos: 2, agenda_concertos: 2, ia_ao_vivo: 2, genero_nome: 2, genero_etiquetas: 3, site_genero: 2, ia_alternativo: 3 },
   t: [2, 3, 4, 5], // pontos precisos para 2, 3, 4 e 5 estrelas
   bonus: 1, bonusMin: 2, bonusSources: 2, // +1 estrela se tiver 2+ fontes e pelo menos 2 pontos
   floor: { high: 3, medium: 2, low: 1 }, // mínimo garantido pela confiança da varredura
@@ -137,6 +140,8 @@ export function pointsOf(signals, w) {
 export function starsWith(v, c = DEFAULT_STARS) {
   if (v.verified) return clamp(c.verified);
   const sigs = v.signals || [];
+  // A IA leu o que o espaço publica e não viu nada alternativo: fica na secção mainstream (1 estrela).
+  if (sigs.includes("nao_alternativo")) return 1;
   const sc = sigs.length ? pointsOf(sigs, c.w) : v.score || 0;
   const t = [...c.t].map(Number).sort((a, b) => a - b);
   let n = 1 + t.filter((x) => sc >= x).length;

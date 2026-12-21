@@ -4,10 +4,11 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { CONFIG } from "../js/config.js";
 import { fetchOsm } from "./lib/osm.mjs";
 import { fetchOverture } from "./lib/overture.mjs";
-import { enrichWithWebsites, readCache, writeCache } from "./lib/web.mjs";
+import { enrichWithWebsites, readCache, writeCache, keyOf as webKey } from "./lib/web.mjs";
+import { classifyWithAI } from "./lib/llm.mjs";
 import { loadCurated } from "./lib/curated.mjs";
 import { mergeVenues } from "./lib/merge.mjs";
-import { rate, haversine } from "../js/classify.mjs";
+import { rate, haversine, starsWith, STAR_SIGNALS } from "../js/classify.mjs";
 import { fetchAgenda, applyAgenda } from "./lib/agenda.mjs";
 import { loadGeoCache, saveGeoCache } from "./lib/geocode.mjs";
 
@@ -79,6 +80,15 @@ const webCache = await readCache(webFile);
 await enrichWithWebsites(venues.filter((v) => v.website), { cache: webCache, limit: webLimit });
 await writeCache(webFile, webCache);
 
+// IA: lê o que cada espaço publica (site, eventos) e separa alternativo / mainstream / outra coisa. Falha sem estragar a varredura.
+let aiDecided = new Map();
+const starsBefore = new Map(venues.map((v) => [v.id, starsWith({ ...v, signals: v.signals.filter((x) => x !== "nao_alternativo") })]));
+try {
+  aiDecided = (await classifyWithAI(venues, webCache, webKey)).decided;
+} catch (e) {
+  console.warn("IA: ignorada por erro:", String(e.message || e).slice(0, 300));
+}
+
 // Funil: um espaço só do Overture sem qualquer sinal nem presença online fica de fora.
 const before = venues.length;
 venues = venues.filter(
@@ -132,6 +142,24 @@ if (towns.length) {
 const srcTotals = {};
 for (const v of venues) for (const s of v.sources) srcTotals[s] = (srcTotals[s] || 0) + 1;
 console.log(`Fontes: ${JSON.stringify(srcTotals)}`);
+
+// Avaliação automática (sem trabalho teu): quantas estrelas e quanta prova há por trás de cada decisão.
+{
+  const final = (v) => starsWith(v);
+  const groups = (v) => ["live", "genre", "base"].filter((g) => v.signals.some((s) => STAR_SIGNALS[g].includes(s))).length;
+  const top = venues.filter((v) => final(v) >= 3);
+  const corrob = top.filter((v) => groups(v) >= 2 || v.verified).length;
+  // Recall "sem a etiqueta": espaços com género nas etiquetas do OSM que continuariam a aparecer sem essa etiqueta.
+  const tagged = venues.filter((v) => v.sources.includes("osm") && v.signals.includes("genero_etiquetas") && !v.signals.includes("nao_alternativo"));
+  const kept = tagged.filter((v) => starsWith({ ...v, signals: v.signals.filter((s) => s !== "genero_etiquetas") }) >= 2).length;
+  console.log(`Avaliação: ${top.length} espaços com 3+ estrelas, ${corrob} (${top.length ? Math.round((100 * corrob) / top.length) : 0}%) com provas de 2 tipos diferentes`);
+  console.log(`Avaliação: dos ${tagged.length} espaços com género nas etiquetas do OSM, ${kept} (${tagged.length ? Math.round((100 * kept) / tagged.length) : 0}%) seriam encontrados mesmo sem essa etiqueta`);
+  const blocked = venues.filter((v) => aiDecided.has(v.id) && v.signals.includes("nao_alternativo") && (starsBefore.get(v.id) || 1) >= 2);
+  const promoted = venues.filter((v) => v.signals.includes("ia_alternativo") && (starsBefore.get(v.id) || 1) <= 1);
+  console.log(`IA travou ${blocked.length} espaços que subiam por palavras${blocked.length ? `: ${blocked.slice(0, 12).map((v) => v.name).join(", ")}` : ""}`);
+  console.log(`IA promoveu ${promoted.length} espaços${promoted.length ? `: ${promoted.slice(0, 12).map((v) => v.name).join(", ")}` : ""}`);
+  console.log(`Mainstream (secção secundária): ${venues.filter((v) => final(v) <= 1).length} espaços`);
+}
 
 for (const v of venues) {
   delete v._overtureConfidence;

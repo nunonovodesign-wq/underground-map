@@ -209,7 +209,7 @@ export function signalsFromPage(page, agenda) {
 
 /* ---------- cache e enriquecimento ---------- */
 
-const keyOf = (url) => {
+export const keyOf = (url) => {
   try {
     const u = new URL(url);
     return u.origin + u.pathname.replace(/\/$/, "");
@@ -217,7 +217,7 @@ const keyOf = (url) => {
     return "";
   }
 };
-const FORMAT = 2; // sobe quando as regras dos sinais mudam: obriga a rever os sites
+const FORMAT = 3; // sobe quando as regras dos sinais mudam: obriga a rever os sites
 const fresh = (e) => {
   if (!e || e.v !== FORMAT) return false;
   const maxDays = e.ok ? CACHE_DAYS_OK : CACHE_DAYS_FAIL;
@@ -245,7 +245,11 @@ async function inspect(website) {
     } catch {}
   }
   const { signals, genres, events } = signalsFromPage(page, agenda);
+  const evNames = [...page.eventNames, ...(agenda ? agenda.eventNames : [])].slice(0, 8).join(" | ");
+  const text = [page.title, page.description, page.headings, agenda ? `${agenda.title} ${agenda.headings}` : "", evNames && `Eventos: ${evNames}`, page.bodyBlocks.slice(0, 500)]
+    .filter(Boolean).join(". ").replace(/\s+/g, " ").slice(0, 900);
   return {
+    text,
     t: new Date().toISOString(),
     v: FORMAT,
     ok: true,

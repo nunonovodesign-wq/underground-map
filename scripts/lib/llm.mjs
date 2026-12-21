@@ -1,0 +1,135 @@
+// IA a ler o que cada espaço diz de si próprio (site, eventos, agenda) e a decidir se é alternativo, mainstream ou outra coisa.
+// Gratuito: usa o GitHub Models com o token do próprio workflow (precisa de "models: read"), ou qualquer servidor compatível
+// com a API da OpenAI (por exemplo um Ollama local) através de LLM_URL.
+// A IA é uma testemunha, não o juiz: só conta se citar uma frase que exista mesmo no texto, e os números das estrelas
+// continuam a vir dos sinais. Se falhar, a varredura segue sem ela.
+import { createHash } from "node:crypto";
+import { readFile, writeFile } from "node:fs/promises";
+import { GENRES, fold, rate } from "../../js/classify.mjs";
+
+const VERSION = 1;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const GENRE_KEYS = Object.keys(GENRES);
+const TIPOS = ["alternativo", "mainstream", "outro"];
+
+const SYSTEM = `És um especialista em cultura musical e vida noturna em Portugal.
+Ajudas um mapa que promove a música alternativa e underground: rock, punk, metal, hardcore, indie, jazz, blues, folk, eletrónica de culto, música experimental, bandas ao vivo, cenas de nicho.
+Recebes o texto que um espaço (bar, clube, sala) publica sobre si. Decide o que ele é, usando APENAS esse texto.
+Tipos:
+- "alternativo": a programação ou identidade é alternativa ou underground (bandas ao vivo de rock, metal, punk, indie, jazz, blues, noites temáticas de nicho).
+- "mainstream": música comercial para as massas (pop de rádio, reggaeton, sertanejo, funk comercial, pimba, house comercial, karaoke, bar de desporto, discoteca generalista).
+- "outro": restaurante, café, wine bar, hotel, loja ou instituição sem programação musical alternativa, ou texto que não diz nada de música.
+Se o texto não der prova clara, escolhe "outro". Não adivinhes.
+Responde só com JSON: {"tipo":"alternativo|mainstream|outro","generos":[...],"ao_vivo":true|false,"evidencia":"frase copiada tal e qual do texto que justifica"}.
+"generos" só pode usar: ${GENRE_KEYS.join(", ")}. "evidencia" tem de ser uma citação literal do texto (até 120 caracteres); se não houver, usa "".`;
+
+const norm = (s) => fold(String(s || "")).replace(/\s+/g, " ").trim();
+
+function buildInput(v, webText) {
+  const parts = [];
+  if (webText) parts.push(`Site: ${webText}`);
+  const t = v._titles;
+  if (t && t.length) parts.push(`Eventos recentes: ${t.slice(0, 8).join(" | ")}`);
+  if (v.description) parts.push(`Descrição: ${v.description}`);
+  const body = parts.join("\n").slice(0, 1800);
+  // Só vale a pena perguntar se há texto a sério além do nome.
+  if (body.length < 60) return null;
+  return { text: body, prompt: `Espaço: ${v.name} (${v.city || "Portugal"}, ${v.kind})\n${body}` };
+}
+
+export function parseAnswer(raw, text) {
+  let j;
+  try {
+    j = JSON.parse(String(raw).replace(/^```(?:json)?|```$/gm, "").trim());
+  } catch {
+    const m = String(raw).match(/\{[\s\S]*\}/);
+    if (!m) return null;
+    try { j = JSON.parse(m[0]); } catch { return null; }
+  }
+  if (!TIPOS.includes(j.tipo)) return null;
+  const ev = norm(j.evidencia);
+  const proven = ev.length >= 8 && norm(text).includes(ev);
+  // Sem prova no texto, uma resposta "alternativo" não conta (evita invenções). "outro" e "mainstream" pedem a mesma prova.
+  if (!proven) return { ok: false };
+  const generos = (Array.isArray(j.generos) ? j.generos : []).filter((g) => GENRE_KEYS.includes(g));
+  return { ok: true, tipo: j.tipo, generos, ao_vivo: j.ao_vivo === true, evidencia: String(j.evidencia).slice(0, 120) };
+}
+
+async function ask(cfg, prompt) {
+  const res = await fetch(cfg.url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(cfg.token ? { Authorization: `Bearer ${cfg.token}` } : {}) },
+    body: JSON.stringify({ model: cfg.model, temperature: 0, max_tokens: 220, response_format: { type: "json_object" }, messages: [{ role: "system", content: SYSTEM }, { role: "user", content: prompt }] }),
+  });
+  if (res.status === 429) throw Object.assign(new Error("limite"), { limit: true });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  return data.choices?.[0]?.message?.content || "";
+}
+
+export async function classifyWithAI(venues, webCache, keyOf, { file = "data/llm-cache.json" } = {}) {
+  const cfg = process.env.LLM_URL
+    ? { url: `${process.env.LLM_URL.replace(/\/$/, "")}/chat/completions`, token: process.env.LLM_TOKEN || "", model: process.env.LLM_MODEL || "qwen2.5:3b" }
+    : process.env.GITHUB_TOKEN && !process.env.SKIP_LLM
+      ? { url: "https://models.github.ai/inference/chat/completions", token: process.env.GITHUB_TOKEN, model: process.env.LLM_MODEL || "openai/gpt-4.1-mini" }
+      : null;
+  if (!cfg || process.env.SKIP_LLM) {
+    console.log("IA: desligada (sem token ou SKIP_LLM)");
+    return { decided: new Map() };
+  }
+  let cache = {};
+  try { cache = JSON.parse(await readFile(file, "utf8")); } catch {}
+  const budget = Number(process.env.LLM_MAX ?? 140);
+  const delay = Number(process.env.LLM_DELAY_MS ?? 4300); // ~14 pedidos por minuto, dentro do limite gratuito
+  const stats = { cache: 0, asked: 0, rejected: 0, failed: 0, semTexto: 0, tipos: { alternativo: 0, mainstream: 0, outro: 0 } };
+  const todo = [];
+  for (const v of venues) {
+    const web = v.website ? webCache[keyOf(v.website)] : null;
+    const input = buildInput(v, web?.ok ? web.text : "");
+    if (!input) { stats.semTexto++; continue; }
+    const key = createHash("sha1").update(`${VERSION}|${cfg.model}|${input.prompt}`).digest("hex").slice(0, 20);
+    todo.push({ v, input, key });
+  }
+  let stop = false;
+  for (const t of todo) {
+    let ans = cache[t.key];
+    if (ans) stats.cache++;
+    else {
+      if (stop || stats.asked >= budget) continue;
+      stats.asked++;
+      try {
+        ans = parseAnswer(await ask(cfg, t.input.prompt), t.input.text) || { ok: false };
+        cache[t.key] = ans;
+        await sleep(delay);
+      } catch (e) {
+        stats.failed++;
+        if (e.limit || stats.failed >= 5) { stop = true; console.warn("IA: a parar (limite do serviço ou erros seguidos):", String(e.message).slice(0, 120)); }
+        continue;
+      }
+    }
+    t.ans = ans;
+  }
+  const decided = new Map();
+  for (const t of todo) {
+    const a = t.ans;
+    if (!a) continue;
+    if (!a.ok) { stats.rejected++; continue; }
+    stats.tipos[a.tipo]++;
+    const v = t.v;
+    const add = (s) => { if (!v.signals.includes(s)) v.signals.push(s); };
+    if (a.tipo === "alternativo") {
+      add("ia_alternativo");
+      if (a.ao_vivo) add("ia_ao_vivo");
+      v.genres = [...new Set([...(v.genres || []), ...a.generos])];
+    } else {
+      add("nao_alternativo");
+      if (a.tipo === "mainstream") v.mainstream = true;
+    }
+    if (!v.sources.includes("ia")) v.sources.push("ia");
+    decided.set(v.id, a.tipo);
+    rate(v);
+  }
+  await writeFile(file, JSON.stringify(cache) + "\n");
+  console.log(`IA: ${todo.length} espaços com texto (${stats.semTexto} sem texto), ${stats.cache} já em cache, ${stats.asked} perguntas novas, ${stats.rejected} sem prova no texto (ignoradas), ${stats.failed} falhas; alternativo ${stats.tipos.alternativo}, mainstream ${stats.tipos.mainstream}, outro ${stats.tipos.outro} [modelo ${cfg.model}]`);
+  return { decided };
+}

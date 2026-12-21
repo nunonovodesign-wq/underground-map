@@ -190,6 +190,7 @@ export async function applyAgenda(venues, agenda, geoCache, { minEvents = 2, max
       return na && nv && (na === nv || (na.length >= 5 && nv.length >= 5 && (na.includes(nv) || nv.includes(na))));
     });
     const apply = (v) => {
+      Object.defineProperty(v, "_titles", { value: a.titles.slice(0, 8), enumerable: false, configurable: true, writable: true });
       v.signals = [...new Set([...(v.signals || []), "agenda_concertos", ...(genres.length ? ["genero_etiquetas"] : [])])];
       v.genres = [...new Set([...(v.genres || []), ...genres])];
       v.sources = [...new Set([...(v.sources || []), "agenda"])];

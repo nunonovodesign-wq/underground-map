@@ -24,7 +24,7 @@ const ROWS = {
   "t.cityTitle": [null, "City", "Ciudad", "Ville", "Stadt", "Città"],
   "t.cityAll": [null, "All", "Todas", "Toutes", "Alle", "Tutte"],
   "t.lowLabel": [null, "Include mainstream bars and clubs", "Incluir bares y clubes generalistas", "Inclure les bars et clubs généralistes", "Auch allgemeine Bars und Clubs anzeigen", "Includi bar e locali generalisti"],
-  "t.lowNote": [null, "(low confidence)", "(confianza baja)", "(confiance faible)", "(geringes Vertrauen)", "(bassa affidabilità)"],
+  "t.lowNote": [null, "(secondary section)", "(sección secundaria)", "(section secondaire)", "(Nebenbereich)", "(sezione secondaria)"],
   "t.suggest": [null, "+ Suggest a venue", "+ Sugerir un espacio", "+ Suggérer un lieu", "+ Ort vorschlagen", "+ Suggerisci un locale"],
   "t.loading": [null, "Loading venues…", "Cargando espacios…", "Chargement des lieux…", "Orte werden geladen…", "Caricamento dei locali…"],
   "t.countOne": [null, "venue found", "espacio encontrado", "lieu trouvé", "Ort gefunden", "locale trovato"],
@@ -68,6 +68,9 @@ const ROWS = {
   "s.site_ao_vivo": [null, "The website mentions live music", "La web habla de música en directo", "Le site parle de musique live", "Die Website erwähnt Livemusik", "Il sito parla di musica dal vivo"],
   "s.site_genero": [null, "The website states the genre", "La web indica el género", "Le site indique le genre", "Die Website nennt das Genre", "Il sito indica il genere"],
   "s.agenda_concertos": [null, "Concerts and parties in event listings", "Conciertos y fiestas en agendas de eventos", "Concerts et soirées dans les agendas", "Konzerte und Partys in Veranstaltungskalendern", "Concerti e feste nelle agende di eventi"],
+  "s.ia_alternativo": [null, "AI read what the venue publishes and saw alternative music", "La IA leyó lo que publica el local y vio música alternativa", "L'IA a lu ce que publie le lieu et y a vu de la musique alternative", "Die KI las, was das Lokal veröffentlicht, und sah alternative Musik", "L'IA ha letto ciò che il locale pubblica e ha visto musica alternativa"],
+  "s.ia_ao_vivo": [null, "AI saw live music in what the venue publishes", "La IA vio música en directo en lo que publica el local", "L'IA a vu de la musique live dans ce que publie le lieu", "Die KI sah Livemusik in dem, was das Lokal veröffentlicht", "L'IA ha visto musica dal vivo in ciò che il locale pubblica"],
+  "s.nao_alternativo": [null, "AI read what the venue publishes and saw no alternative music (mainstream or something else)", "La IA leyó lo que publica el local y no vio música alternativa (mainstream u otra cosa)", "L'IA a lu ce que publie le lieu et n'y a pas vu de musique alternative (mainstream ou autre)", "Die KI las, was das Lokal veröffentlicht, und sah keine alternative Musik (Mainstream oder etwas anderes)", "L'IA ha letto ciò che il locale pubblica e non ha visto musica alternativa (mainstream o altro)"],
   "s.site_eventos": [null, "The website lists upcoming events", "La web tiene eventos programados", "Le site a des événements programmés", "Die Website hat geplante Events", "Il sito ha eventi in programma"],
 
   // ---- horários ----
