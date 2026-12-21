@@ -182,19 +182,29 @@ export function extractPage(html, baseUrl) {
   return { title, description, headings, bodyBlocks, navText, instagram, facebook, eventNames, futureEvents, agendaUrl };
 }
 
+// Sites de restaurantes e wine bars falam de jazz ou blues na carta de vinhos, na playlist ou num brunch: isso não faz do sítio um espaço de música.
+const RESTAURANT = /\b(restaurante|ementa|menu do dia|carta de vinhos|reservar? mesa|reservas? de mesa|chef|pratos|cozinha|gastronomia|petiscos|tapas|sobremesas|brunch|almoco|degustacao|wine bar|menu de degustacao)\b/g;
+
 export function signalsFromPage(page, agenda) {
-  const text = `${page.title} ${page.description} ${page.headings} ${page.navText} ${page.bodyBlocks}`;
+  const strong = `${page.title} ${page.description} ${page.headings} ${page.navText} ${agenda ? `${agenda.title} ${agenda.headings}` : ""}`;
+  const text = `${strong} ${page.bodyBlocks}`;
   const agendaText = agenda ? `${agenda.title} ${agenda.headings} ${agenda.bodyBlocks}` : "";
   const eventText = [...page.eventNames, ...(agenda ? agenda.eventNames : [])].join(" ");
   const fullText = `${text} ${agendaText} ${eventText}`;
+  const events = page.futureEvents + (agenda ? agenda.futureEvents : 0);
+
+  const food = new Set(fold(fullText).match(RESTAURANT) || []);
+  const restaurantLike = food.size >= 2;
+  // O género só conta se estiver no título, descrição, cabeçalhos, menu ou nos nomes dos eventos (não perdido no meio do texto).
+  const genres = [...new Set(detectGenres(`${strong} ${eventText}`))];
+  const eventGenres = detectGenres(eventText);
 
   const signals = [];
-  if (hasLive(fullText)) signals.push("site_ao_vivo");
-  const genres = [...new Set(detectGenres(fullText))];
-  if (genres.length) signals.push("site_genero");
-  const events = page.futureEvents + (agenda ? agenda.futureEvents : 0);
+  if (hasLive(fullText) && (!restaurantLike || events > 0)) signals.push("site_ao_vivo");
+  const keepGenres = restaurantLike ? eventGenres : genres;
+  if (keepGenres.length) signals.push("site_genero");
   if (events > 0) signals.push("site_eventos");
-  return { signals, genres, events };
+  return { signals, genres: keepGenres, events };
 }
 
 /* ---------- cache e enriquecimento ---------- */
@@ -207,8 +217,9 @@ const keyOf = (url) => {
     return "";
   }
 };
+const FORMAT = 2; // sobe quando as regras dos sinais mudam: obriga a rever os sites
 const fresh = (e) => {
-  if (!e) return false;
+  if (!e || e.v !== FORMAT) return false;
   const maxDays = e.ok ? CACHE_DAYS_OK : CACHE_DAYS_FAIL;
   return Date.now() - Date.parse(e.t) < maxDays * 86400000;
 };
@@ -224,7 +235,7 @@ export const writeCache = (file, cache) => writeFile(file, JSON.stringify(cache)
 
 async function inspect(website) {
   const home = await politeGet(website);
-  if (!home) return { t: new Date().toISOString(), ok: false };
+  if (!home) return { t: new Date().toISOString(), v: FORMAT, ok: false };
   const page = extractPage(home.html, home.url);
   let agenda = null;
   if (page.agendaUrl && page.agendaUrl !== home.url) {
@@ -236,6 +247,7 @@ async function inspect(website) {
   const { signals, genres, events } = signalsFromPage(page, agenda);
   return {
     t: new Date().toISOString(),
+    v: FORMAT,
     ok: true,
     signals,
     genres,
@@ -264,7 +276,7 @@ export async function enrichWithWebsites(items, { cache, limit = 150, concurrenc
         try {
           res = await inspect(job.website);
         } catch (e) {
-          res = { t: new Date().toISOString(), ok: false };
+          res = { t: new Date().toISOString(), v: FORMAT, ok: false };
         }
         // Uma falha passageira não apaga o que já se sabia do site.
         if (res.ok || !(cache[job.key] && cache[job.key].ok)) cache[job.key] = res;
