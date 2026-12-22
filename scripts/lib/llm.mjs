@@ -4,6 +4,7 @@
 // A IA é uma testemunha, não o juiz: só conta se citar uma frase que exista mesmo no texto, e os números das estrelas
 // continuam a vir dos sinais. Se falhar, a varredura segue sem ela.
 import { createHash } from "node:crypto";
+import { execSync, spawn } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { GENRES, fold, rate } from "../../js/classify.mjs";
 
@@ -81,6 +82,34 @@ async function ask(cfg, prompt, withFormat = true) {
   return data.choices?.[0]?.message?.content || "";
 }
 
+// Plano B sem contas: instala o Ollama dentro da própria corrida e usa um modelo pequeno (corre no CPU do runner).
+async function bootstrapLocal() {
+  const base = "http://127.0.0.1:11434";
+  const up = async () => { try { return (await fetch(`${base}/api/tags`, { signal: AbortSignal.timeout(3000) })).ok; } catch { return false; } };
+  const model = process.env.LOCAL_MODEL || "qwen2.5:1.5b";
+  try {
+    if (!(await up())) {
+      let have = true;
+      try { execSync("ollama --version", { stdio: "ignore" }); } catch { have = false; }
+      if (!have) {
+        console.log("IA: a instalar o Ollama no runner...");
+        execSync("curl -fsSL https://ollama.com/install.sh | sh", { stdio: "ignore", timeout: 240000 });
+      }
+      const child = spawn("ollama", ["serve"], { detached: true, stdio: "ignore" });
+      child.unref();
+      for (let i = 0; i < 30 && !(await up()); i++) await sleep(2000);
+      if (!(await up())) throw new Error("o servidor local não arrancou");
+    }
+    console.log(`IA: a descarregar o modelo ${model}...`);
+    execSync(`ollama pull ${model}`, { stdio: "ignore", timeout: 420000 });
+    console.log(`IA: modelo local ${model} pronto`);
+    return { url: `${base}/v1/chat/completions`, token: "", model, local: true };
+  } catch (e) {
+    console.log("IA: plano B local falhou:", String(e.message).slice(0, 160));
+    return null;
+  }
+}
+
 export async function classifyWithAI(venues, webCache, keyOf, { file = "data/llm-cache.json" } = {}) {
   const cfg = process.env.LLM_URL
     ? { url: `${process.env.LLM_URL.replace(/\/$/, "")}/chat/completions`, token: process.env.LLM_TOKEN || "", model: process.env.LLM_MODEL || "qwen2.5:3b" }
@@ -107,13 +136,24 @@ export async function classifyWithAI(venues, webCache, keyOf, { file = "data/llm
         if (e.limit) break outer;
       }
     }
+    if (!found) {
+      console.log("IA: o serviço do GitHub não respondeu; plano B local");
+      found = await bootstrapLocal();
+      if (found) {
+        try {
+          const r = await ask(found, 'Responde só com este JSON: {"tipo":"outro","generos":[],"ao_vivo":false,"evidencia":"teste de ligação"}');
+          if (!/\{/.test(r)) { console.log("IA: o modelo local não respondeu em JSON:", String(r).slice(0, 80)); found = null; }
+        } catch (e) { console.log("IA: teste do modelo local falhou:", String(e.message).slice(0, 140)); found = null; }
+      }
+    }
     if (!found) { console.log("IA: nenhum serviço respondeu; segue sem IA"); return { decided: new Map() }; }
     Object.assign(cfg, found);
   }
   let cache = {};
   try { cache = JSON.parse(await readFile(file, "utf8")); } catch {}
-  const budget = Number(process.env.LLM_MAX ?? 140);
-  const delay = Number(process.env.LLM_DELAY_MS ?? 4300); // ~14 pedidos por minuto, dentro do limite gratuito
+  const budget = Number(process.env.LLM_MAX ?? (cfg.local ? 400 : 140));
+  const deadline = Date.now() + Number(process.env.LLM_BUDGET_MIN ?? (cfg.local ? 14 : 30)) * 60000;
+  const delay = Number(process.env.LLM_DELAY_MS ?? (cfg.local ? 0 : 4300)); // ~14 pedidos por minuto, dentro do limite gratuito
   const stats = { cache: 0, asked: 0, rejected: 0, failed: 0, semTexto: 0, tipos: { alternativo: 0, mainstream: 0, outro: 0 } };
   const todo = [];
   for (const v of venues) {
@@ -128,7 +168,7 @@ export async function classifyWithAI(venues, webCache, keyOf, { file = "data/llm
     let ans = cache[t.key];
     if (ans) stats.cache++;
     else {
-      if (stop || stats.asked >= budget) continue;
+      if (stop || stats.asked >= budget || Date.now() > deadline) continue;
       stats.asked++;
       try {
         ans = parseAnswer(await ask(cfg, t.input.prompt), t.input.text) || { ok: false };
