@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T03:31:35.155Z",
+ "generated": "2026-12-22T11:39:11.802Z",
  "cidades": [
   {
    "name": "Água de Pau",
@@ -278,7 +278,7 @@
   },
   {
    "name": "Celorico de Basto",
-   "espacos": 9,
+   "espacos": 10,
    "visiveis": 0
   },
   {
@@ -368,7 +368,7 @@
   },
   {
    "name": "Fermil de Basto",
-   "espacos": 9,
+   "espacos": 10,
    "visiveis": 0
   },
   {
@@ -603,7 +603,7 @@
   },
   {
    "name": "Mogadouro",
-   "espacos": 7,
+   "espacos": 9,
    "visiveis": 0
   },
   {
@@ -623,7 +623,7 @@
   },
   {
    "name": "Mondim de Basto",
-   "espacos": 9,
+   "espacos": 10,
    "visiveis": 0
   },
   {
@@ -958,7 +958,7 @@
   },
   {
    "name": "Sesimbra",
-   "espacos": 18,
+   "espacos": 24,
    "visiveis": 0
   },
   {
@@ -1403,7 +1403,7 @@
   },
   {
    "name": "Gandarela de Basto",
-   "espacos": 3,
+   "espacos": 4,
    "visiveis": 1
   },
   {
@@ -2083,7 +2083,7 @@
   },
   {
    "name": "Rabo de Peixe",
-   "espacos": 14,
+   "espacos": 15,
    "visiveis": 2
   },
   {
@@ -2093,7 +2093,7 @@
   },
   {
    "name": "Ribeira Grande",
-   "espacos": 9,
+   "espacos": 10,
    "visiveis": 2
   },
   {
@@ -2448,7 +2448,7 @@
   },
   {
    "name": "Baltar",
-   "espacos": 16,
+   "espacos": 20,
    "visiveis": 4
   },
   {
@@ -2658,7 +2658,7 @@
   },
   {
    "name": "Cete",
-   "espacos": 17,
+   "espacos": 21,
    "visiveis": 5
   },
   {
@@ -2718,7 +2718,7 @@
   },
   {
    "name": "Paço de Sousa",
-   "espacos": 15,
+   "espacos": 19,
    "visiveis": 5
   },
   {
@@ -2843,7 +2843,7 @@
   },
   {
    "name": "Paredes",
-   "espacos": 17,
+   "espacos": 21,
    "visiveis": 6
   },
   {
@@ -2858,7 +2858,7 @@
   },
   {
    "name": "Rebordosa",
-   "espacos": 23,
+   "espacos": 27,
    "visiveis": 6
   },
   {
@@ -2883,7 +2883,7 @@
   },
   {
    "name": "Vilela",
-   "espacos": 18,
+   "espacos": 22,
    "visiveis": 6
   },
   {
@@ -2943,7 +2943,7 @@
   },
   {
    "name": "Penafiel",
-   "espacos": 14,
+   "espacos": 18,
    "visiveis": 7
   },
   {
@@ -3128,7 +3128,7 @@
   },
   {
    "name": "Sobrosa",
-   "espacos": 20,
+   "espacos": 24,
    "visiveis": 8
   },
   {
