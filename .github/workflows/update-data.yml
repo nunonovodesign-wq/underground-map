@@ -28,6 +28,7 @@ jobs:
       - name: Juntar todas as fontes
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: node scripts/build-data.mjs
       - name: Guardar alterações
         run: |
