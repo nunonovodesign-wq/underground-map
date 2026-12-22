@@ -4,6 +4,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { CONFIG } from "../js/config.js";
 import { fetchOsm } from "./lib/osm.mjs";
 import { fetchOverture } from "./lib/overture.mjs";
+import { fetchFsq } from "./lib/fsq.mjs";
 import { enrichWithWebsites, readCache, writeCache, keyOf as webKey } from "./lib/web.mjs";
 import { classifyWithAI } from "./lib/llm.mjs";
 import { loadCurated } from "./lib/curated.mjs";
@@ -60,11 +61,12 @@ if (!overture.length && !process.env.SKIP_OVERTURE) {
   overture = fromPrev("overture");
   console.warn(`Overture sem resultados: a manter ${overture.length} espaços da execução anterior.`);
 }
+const fsq = process.env.SKIP_FSQ ? [] : await fetchFsq(countries);
 const curated = await loadCurated("data/curated.json", geo, prevById);
 const community = [];
 
-let venues = mergeVenues([curated, community, osm, overture]);
-console.log(`Junção: ${venues.length} espaços (OSM ${osm.length}, Overture ${overture.length}, curadoria ${curated.length}, comunidade ${community.length})`);
+let venues = mergeVenues([curated, community, osm, overture, fsq]);
+console.log(`Junção: ${venues.length} espaços (OSM ${osm.length}, Overture ${overture.length}, Foursquare ${fsq.length}, curadoria ${curated.length}, comunidade ${community.length})`);
 
 // Agendas de eventos: quem faz concertos e festas com frequência (falha sem estragar a varredura).
 if (!process.env.SKIP_AGENDA) {
@@ -95,7 +97,7 @@ venues = venues.filter(
   (v) =>
     !(
       v.sources.length === 1 &&
-      v.sources[0] === "overture" &&
+      (v.sources[0] === "overture" || v.sources[0] === "fsq") &&
       v.score < 1 &&
       !v.website &&
       !v.instagram &&
@@ -107,7 +109,7 @@ console.log(`Funil: ${before - venues.length} bares comuns sem sinais ficaram de
 // "Sala de concertos" só porque o Overture o diz, sem mais nenhum sinal nem outra fonte: não conta (anfiteatros, karaokes, escolas…).
 let weak = 0;
 for (const v of venues) {
-  const only = v.sources.every((s) => s === "overture" || s === "site");
+  const only = v.sources.every((s) => s === "overture" || s === "fsq" || s === "site");
   if (only && v.signals.length === 1 && v.signals[0] === "sala_de_concertos") {
     v.signals = [];
     rate(v);

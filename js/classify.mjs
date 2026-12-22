@@ -145,7 +145,7 @@ export function starsWith(v, c = DEFAULT_STARS) {
   const sc = sigs.length ? pointsOf(sigs, c.w) : v.score || 0;
   const t = [...c.t].map(Number).sort((a, b) => a - b);
   let n = 1 + t.filter((x) => sc >= x).length;
-  const src = (v.sources || []).filter((x) => ["osm", "overture", "site", "agenda"].includes(x)).length;
+  const src = (v.sources || []).filter((x) => ["osm", "overture", "fsq", "site", "agenda"].includes(x)).length;
   if (sc >= c.bonusMin && src >= c.bonusSources) n += Number(c.bonus) || 0;
   return clamp(Math.max(n, c.floor[v.confidence] || 1));
 }

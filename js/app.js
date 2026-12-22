@@ -253,7 +253,7 @@ function select(id, { fly = true } = {}) {
   renderList();
 }
 
-const srcLabel = (k) => (k === "osm" ? "OpenStreetMap" : k === "overture" ? "Overture Maps" : has("u.src." + k) ? tr("u.src." + k) : tr("u.src." + k, null, k));
+const srcLabel = (k) => (k === "osm" ? "OpenStreetMap" : k === "overture" ? "Overture Maps" : k === "fsq" ? "Foursquare" : has("u.src." + k) ? tr("u.src." + k) : tr("u.src." + k, null, k));
 const signalLabel = (k) => (has("s." + k) ? tr("s." + k) : SIGNAL_LABEL[k] || k);
 
 function directionsBtn(v) {

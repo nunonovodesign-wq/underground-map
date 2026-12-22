@@ -1,7 +1,7 @@
 // Junta fontes e remove duplicados. Prioridade: curadoria > OSM > Overture.
 import { haversine, fold, rate } from "../../js/classify.mjs";
 
-const PRIORITY = { curadoria: 0, comunidade: 1, osm: 2, overture: 3 };
+const PRIORITY = { curadoria: 0, comunidade: 1, osm: 2, overture: 3, fsq: 4 };
 const rank = (v) => Math.min(...v.sources.map((s) => PRIORITY[s] ?? 9));
 const norm = (n) => fold(n).replace(/\b(bar|cafe|pub|clube|club|o|a|os|as|de|do|da|the)\b/g, "").replace(/[^a-z0-9]/g, "");
 const host = (u) => {
