@@ -691,12 +691,16 @@ function mergeExtras(venues, community, overrides) {
     if (v.confidence === "low") v.confidence = "medium";
   }
   const result = [...idx.values()];
+  const ovById = new Map(overrides.map((o) => [o.venue_id, o]));
   for (const c of community) {
     const d = B.sanitizeData({ ...c.data, lat: c.lat, lon: c.lon });
     if (!d.name || d.lat == null) continue;
+    const cid = String(c.id).replace(/[^a-z0-9]/gi, "").slice(0, 20);
+    const ov = ovById.get(cid);
+    if (ov && ov.data && ov.data.hidden) continue;
     result.push({
-      id: String(c.id).replace(/[^a-z0-9]/gi, "").slice(0, 20), osm: "", status: "active", hours: "", description: "", signals: [], sources: ["comunidade"],
-      verified: true, score: 3, confidence: "high", country: "PT", kind: "bar", city: "", address: "", website: "", instagram: "", facebook: "", genres: [], ...d,
+      id: cid, osm: "", status: "active", hours: "", description: "", signals: [], sources: ["comunidade"],
+      verified: true, score: 3, confidence: "high", country: "PT", kind: "bar", city: "", address: "", website: "", instagram: "", facebook: "", genres: [], ...d, ...(ov ? B.sanitizeData(ov.data) : {}),
     });
   }
   return result;
