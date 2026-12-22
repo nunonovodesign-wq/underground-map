@@ -234,7 +234,11 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
       let payload = data;
       const addressChanged = !isEdit ? true : !!data.address && (data.address !== (base.address || "") || data.city !== (base.city || ""));
       if (addressChanged) {
-        const g = await B.geocode(`${data.address}, ${data.city}`) || await B.geocode(data.address);
+        // Centro da cidade = mediana dos espaços já conhecidos nessa cidade (evita moradas que "caem" noutro concelho).
+        const same = ctx.getAll().filter((v) => v.city && v.city.toLowerCase() === data.city.toLowerCase() && Number.isFinite(v.lat));
+        const med = (k) => { const a = same.map((v) => v[k]).sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
+        const near = same.length >= 3 ? { lat: med("lat"), lon: med("lon") } : null;
+        const g = await B.geocode(`${data.address}, ${data.city}`, { city: data.city, near }) || await B.geocode(`${data.address} ${data.city}`, { city: data.city, near });
         if (!g) throw new Error(tr("sg.noAddr"));
         data.lat = g.lat; data.lon = g.lon; data.country = g.country || "PT";
       }

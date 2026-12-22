@@ -185,10 +185,26 @@ export async function hideVenue(v) {
 }
 
 /* ---------- morada -> coordenadas (Nominatim, só quando alguém submete) ---------- */
-export async function geocode(query) {
-  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&q=${encodeURIComponent(query)}`, { headers: { Accept: "application/json" } });
+const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const km = (a, b) => {
+  const R = 6371, rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+};
+// `near` = {lat, lon} do centro da cidade (opcional): escolhe o resultado certo e recusa os que ficam a mais de 25 km.
+export async function geocode(query, { city = "", near = null } = {}) {
+  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=pt&addressdetails=1&q=${encodeURIComponent(query)}`, { headers: { Accept: "application/json" } });
   if (!r.ok) throw new Error("Serviço de moradas indisponível.");
-  const [hit] = await r.json();
-  if (!hit) return null;
-  return { lat: Number(hit.lat), lon: Number(hit.lon), country: ((hit.address && hit.address.country_code) || "").toUpperCase() };
+  const hits = (await r.json()).map((h) => ({ h, p: { lat: Number(h.lat), lon: Number(h.lon) } }));
+  if (!hits.length) return null;
+  const c = norm(city);
+  const cityOf = (h) => norm((h.address && (h.address.city || h.address.town || h.address.village || h.address.municipality || h.address.county)) || "");
+  let pool = hits;
+  if (near) pool = hits.filter((x) => km(near, x.p) <= 25);
+  else if (c) { const m = hits.filter((x) => cityOf(x.h) === c); if (m.length) pool = m; }
+  if (!pool.length) return null;
+  if (near) pool.sort((x, y) => km(near, x.p) - km(near, y.p));
+  const { h, p } = pool[0];
+  return { lat: p.lat, lon: p.lon, country: ((h.address && h.address.country_code) || "").toUpperCase() };
 }
