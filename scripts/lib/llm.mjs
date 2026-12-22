@@ -194,6 +194,11 @@ export async function classifyWithAI(venues, webCache, keyOf, { file = "data/llm
       add("ia_alternativo");
       if (a.ao_vivo) add("ia_ao_vivo");
       v.genres = [...new Set([...(v.genres || []), ...a.generos])];
+    } else if (v.sources.includes("fsq") || v.signals.includes("genero_etiquetas") || v.signals.includes("sala_de_concertos")) {
+      // Duas testemunhas independentes (categoria do Foursquare, etiquetas do OSM) valem mais do que um modelo pequeno que leu pouco texto: não trava.
+      stats.disagree = (stats.disagree || 0) + 1;
+      (stats.disagreeNames ||= []).push(v.name);
+      continue;
     } else {
       add("nao_alternativo");
       if (a.tipo === "mainstream") v.mainstream = true;
@@ -204,5 +209,6 @@ export async function classifyWithAI(venues, webCache, keyOf, { file = "data/llm
   }
   await writeFile(file, JSON.stringify(cache) + "\n");
   console.log(`IA: ${todo.length} espaços com texto (${stats.semTexto} sem texto), ${stats.cache} já em cache, ${stats.asked} perguntas novas, ${stats.rejected} sem prova no texto (ignoradas), ${stats.failed} falhas; alternativo ${stats.tipos.alternativo}, mainstream ${stats.tipos.mainstream}, outro ${stats.tipos.outro} [modelo ${cfg.model}]`);
+  if (stats.disagree) console.log(`IA discordou de outras fontes em ${stats.disagree} espaços (mantidos pelas fontes): ${stats.disagreeNames.slice(0, 12).join(", ")}`);
   return { decided };
 }
