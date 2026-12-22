@@ -360,3 +360,20 @@ html.pre .bar > * { visibility: hidden; }
   #loading { bottom: calc(var(--tab-h) + 24px); }
   .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { margin-bottom: calc(var(--tab-h) + 14px + env(safe-area-inset-bottom)); }
 }
+
+@media (max-width: 780px) {
+  .word { font-size: 10.5px; letter-spacing: .05em; }
+  .mark { width: 22px; height: 22px; }
+  #near { order: 1; } #user-btn { order: 2; } #lang-btn { order: 3; }
+  #lang-btn .lc { display: none; }
+  .bar .pill { font-size: 11.5px; }
+  .pill.accent { gap: 5px; padding: 0 9px; }
+  /* painel fechado fica mesmo fora do ecrã (não espreita por baixo da barra) */
+  #panel { transform: translateY(calc(100% + 140px)); visibility: hidden; transition: transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s .3s; }
+  body.panel-open #panel { transform: none; visibility: visible; transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+  #tabbar b { position: static; margin-left: 4px; }
+  #tab-list { flex-direction: row; gap: 6px; }
+  #tab-filters { flex-direction: row; gap: 6px; }
+  #tab-clear { flex-direction: row; gap: 6px; }
+  #tabbar i { position: static; }
+}
