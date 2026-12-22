@@ -1,5 +1,5 @@
 import { CONFIG } from "./config.js";
-import { SIGNAL_LABEL, buildQuery, normalize, haversine, starsWith } from "./classify.mjs";
+import { SIGNAL_LABEL, KIND_LABEL, buildQuery, normalize, haversine, starsWith } from "./classify.mjs";
 import * as B from "./backend.js";
 import * as T from "./taxonomy.js";
 import { mergeSite, applyTheme, themeVars, safeLogo, tx } from "./theme.js";
@@ -14,6 +14,27 @@ const S = (v) => starsWith(v, site.stars);
 const starsEl = (v) => { const n = S(v); return h("span", { class: "stars", title: tr("u.confTitle", { n }) }, "★".repeat(n), h("i", {}, "★".repeat(5 - n))); };
 const catOf = (v) => T.kindGroup((v.kinds && v.kinds[0]) || v.kind);
 const LIST_LIMIT = 150;
+
+// Espaços que já abriste (ficam marcados no mapa e na lista neste dispositivo).
+let seen = new Set();
+try { seen = new Set(JSON.parse(localStorage.getItem("um-seen") || "[]")); } catch {}
+function markSeen(id) {
+  if (seen.has(id)) return false;
+  seen.add(id);
+  try { localStorage.setItem("um-seen", JSON.stringify([...seen].slice(-3000))); } catch {}
+  return true;
+}
+
+// Aviso discreto (em vez de alert).
+let toastTimer;
+function toast(msg) {
+  let el = document.getElementById("toast");
+  if (!el) { el = h("div", { id: "toast", class: "glass", role: "status" }); document.body.append(el); }
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 7000);
+}
 
 const state = { projection: "mercator", q: "", genres: new Set(), kinds: new Set(), moreGenres: false, city: "", low: false, pos: null, radius: 0, selected: null };
 let all = [];
@@ -80,7 +101,7 @@ function toGeoJSON(list) {
     features: list.map((v) => ({
       type: "Feature",
       geometry: { type: "Point", coordinates: [v.lon, v.lat] },
-      properties: { id: v.id, cat: v.status === "closed" ? "closed" : catOf(v) },
+      properties: { id: v.id, cat: v.status === "closed" ? "closed" : catOf(v), seen: seen.has(v.id) ? 1 : 0 },
     })),
   };
 }
@@ -119,9 +140,14 @@ function initMap() {
       id: "points", type: "circle", source: "venues", filter: ["!", ["has", "point_count"]],
       paint: {
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 3.5, 12, 7],
-        "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.2, "circle-color": catColor,
+        "circle-stroke-color": ["case", ["==", ["get", "seen"], 1], "#fde047", "#ffffff"],
+        "circle-stroke-width": ["case", ["==", ["get", "seen"], 1], 2.4, 1.2], "circle-color": catColor,
       },
     });
+    // Espaço selecionado: bolinha branca grande com halo amarelo, bem diferente dos outros pontos.
+    map.addSource("sel", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    map.addLayer({ id: "sel-glow", type: "circle", source: "sel", paint: { "circle-color": "#fde047", "circle-opacity": 0.4, "circle-blur": 0.7, "circle-radius": 26 } });
+    map.addLayer({ id: "sel-dot", type: "circle", source: "sel", paint: { "circle-color": "#ffffff", "circle-radius": 9, "circle-stroke-color": "#fde047", "circle-stroke-width": 4 } });
     try {
       map.addLayer({
         id: "cluster-count", type: "symbol", source: "venues", filter: ["has", "point_count"],
@@ -142,11 +168,18 @@ function initMap() {
       map.on("mouseleave", l, () => (map.getCanvas().style.cursor = ""));
     }
     mapReady = true;
+    paintSelected();
     paintTheme();
     setProjection(state.projection);
     const hashId = decodeURIComponent(location.hash.slice(1));
     if (hashId && byId.has(hashId)) select(hashId);
   });
+}
+
+function paintSelected() {
+  if (!mapReady) return;
+  const v = state.selected && byId.get(state.selected);
+  map.getSource("sel").setData({ type: "FeatureCollection", features: v ? [{ type: "Feature", geometry: { type: "Point", coordinates: [v.lon, v.lat] }, properties: {} }] : [] });
 }
 
 function setProjection(type) {
@@ -175,7 +208,7 @@ function applyFilters({ refit = false } = {}) {
   filtered = all.filter((v) => {
     if (v.status === "closed") return false; // encerrados definitivamente não aparecem
     if (!state.low && S(v) <= site.stars.hideMax) return false;
-    if (state.kinds.size && !v.kinds.some((k) => state.kinds.has(k))) return false;
+    if (state.kinds.size && !kindMatch(v)) return false;
     if (state.genres.size && !v.genres.some((g) => state.genres.has(g))) return false;
     if (state.city && v.city !== state.city) return false;
     if (q && !v._s.includes(q)) return false;
@@ -198,7 +231,7 @@ function renderList() {
   $("top-count").textContent = tr(filtered.length === 1 ? "u.topOne" : "u.topMany", { n });
   const items = filtered.slice(0, LIST_LIMIT).map((v) =>
     h("li", {},
-      h("button", { type: "button", "aria-current": v.id === state.selected ? "true" : null, onclick: () => select(v.id) },
+      h("button", { type: "button", class: seen.has(v.id) ? "seen" : null, "aria-current": v.id === state.selected ? "true" : null, onclick: () => select(v.id) },
         h("div", { class: "name" }, h("span", { class: "dot", style: `--c:${COLORS[catOf(v)] || "#94a3b8"}` }), v.name, starsEl(v)),
         h("div", { class: "meta" },
           [v.kinds.map(T.kindLabel).join(", "), v.city, v.genres.map(T.genreLabel).join(", "),
@@ -222,8 +255,26 @@ function buildChips() {
     state.moreGenres ? t("lessGenres") : t("moreGenres"));
   $("genre-chips").replaceChildren(...main.map((g) => chip(state.genres, g.key, g.label)),
     ...(more.length ? [toggleMore] : []), ...(state.moreGenres ? more.map((g) => chip(state.genres, g.key, g.label)) : []));
-  $("kind-chips").replaceChildren(...T.kinds().filter((k) => !k.hidden).map((k) => chip(state.kinds, k.key, k.label)));
+  const ks = T.kinds().filter((k) => !k.hidden);
+  // Tipos que não são dos básicos (os extra e os que o administrador acrescenta) funcionam como termos de pesquisa:
+  // o nome do chip (partes separadas por "/" ou ",") é procurado no texto do espaço.
+  state.kindTerms = new Map();
+  for (const k of ks) {
+    if (k.key in KIND_LABEL) continue;
+    const terms = [k.label, k.edit].flatMap((l) => String(l || "").split(/[\/,;]/)).map((x) => strip(x).trim()).filter((x) => x.length >= 3);
+    state.kindTerms.set(k.key, [...new Set(terms)]);
+  }
+  $("kind-chips").replaceChildren(...ks.map((k) => chip(state.kinds, k.key, k.label)));
 }
+
+const kindMatch = (v) => {
+  for (const k of state.kinds) {
+    if (v.kinds.includes(k)) return true;
+    const terms = state.kindTerms && state.kindTerms.get(k);
+    if (terms && terms.some((x) => v._f.includes(x))) return true;
+  }
+  return false;
+};
 
 function toggle(set, key, btn) {
   set.has(key) ? set.delete(key) : set.add(key);
@@ -250,6 +301,9 @@ function select(id, { fly = true } = {}) {
   document.body.classList.remove("panel-open");
   $("toggle-panel").setAttribute("aria-expanded", "false");
   renderFicha(v);
+  const firstTime = markSeen(id);
+  paintSelected();
+  if (firstTime && mapReady) map.getSource("venues").setData(toGeoJSON(filtered));
   renderList();
 }
 
@@ -345,6 +399,7 @@ function closeFicha() {
   state.selected = null;
   $("ficha").hidden = true;
   history.replaceState(null, "", location.pathname + location.search);
+  paintSelected();
   renderList();
 }
 
@@ -387,7 +442,7 @@ function closePanel() {
 }
 
 function locate() {
-  if (!navigator.geolocation) return alert(tr("u.noGeo"));
+  if (!navigator.geolocation) return toast(tr("u.noGeo"));
   $("near").disabled = true;
   navigator.geolocation.getCurrentPosition(
     (p) => {
@@ -400,9 +455,28 @@ function locate() {
       $("near").disabled = false;
       state.radius = 0;
       for (const x of $("radius-seg").children) x.setAttribute("aria-pressed", String(x.dataset.r === "0"));
-      alert(tr("u.geoFail"));
+      toast(tr("u.geoNeeded"));
     },
     { timeout: 10000 });
+}
+
+// Ao abrir: se o browser deixar, centra o mapa onde estás (sem perguntar de novo se já recusaste).
+async function autoLocate() {
+  if (!navigator.geolocation || state.selected || state.pos) return;
+  try {
+    const p = navigator.permissions && (await navigator.permissions.query({ name: "geolocation" }));
+    if (p && p.state === "denied") return;
+  } catch {}
+  navigator.geolocation.getCurrentPosition(
+    (p) => {
+      if (state.selected) return;
+      state.pos = [p.coords.longitude, p.coords.latitude];
+      applyFilters();
+      const go = () => map.flyTo({ center: state.pos, zoom: 12.5, duration: 1200 });
+      mapReady ? go() : map.once("load", go);
+    },
+    () => {},
+    { timeout: 8000, maximumAge: 600000 });
 }
 
 /* ---------- aspeto e textos editáveis ---------- */
@@ -516,6 +590,7 @@ function setVenues(list) {
   for (const v of all) {
     if (!Array.isArray(v.kinds) || !v.kinds.length) v.kinds = [v.kind || "bar"];
     v._s = strip([v.name, v.city, v.address].join(" "));
+    v._f = strip([v.name, v.city, v.address, v.description, v.note, v.website, v.instagram, v.facebook, (v.genres || []).map(T.genreLabel).join(" "), v.kinds.map(T.kindLabel).join(" ")].join(" "));
   }
   byId = new Map(all.map((v) => [v.id, v]));
   buildCities();
@@ -569,6 +644,7 @@ async function main() {
       const hashId = decodeURIComponent(location.hash.slice(1));
       if (hashId && byId.has(hashId)) select(hashId);
     }
+    autoLocate();
   } catch (e) {
     console.error(e);
     $("loading").className = "err";
