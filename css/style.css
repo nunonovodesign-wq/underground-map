@@ -377,3 +377,13 @@ html.pre .bar > * { visibility: hidden; }
   #tab-clear { flex-direction: row; gap: 6px; }
   #tabbar i { position: static; }
 }
+
+/* telemóvel: "Perto de mim" só com a seta */
+@media (max-width: 780px) {
+  .pill.accent span, #near-label { display: none !important; }
+  .pill.accent { flex: none; width: 40px; padding: 0; justify-content: center; }
+  .grow { display: block; flex: 1; }
+  .word { font-size: 12px; letter-spacing: .08em; }
+  .bar .pill { font-size: 12px; }
+  .mark { width: 24px; height: 24px; }
+}
