@@ -282,7 +282,19 @@ function applyFilters({ refit = false } = {}) {
     (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0) || S(b) - S(a) || (state.pos ? a._d - b._d : 0) || a.name.localeCompare(b.name, lang()));
   if (mapReady) map.getSource("venues").setData(toGeoJSON(filtered));
   renderList();
+  updateTabbar();
   if (refit) fit(filtered);
+}
+
+function updateTabbar() {
+  const n = state.genres.size + state.kinds.size + (state.radius ? 1 : 0) + (state.low ? 1 : 0) + (state.city ? 1 : 0) + (state.q ? 1 : 0);
+  const badge = $("tab-badge");
+  badge.hidden = !n; badge.textContent = String(n);
+  $("tab-clear").hidden = !n;
+  $("tab-count").textContent = filtered.length.toLocaleString(locale());
+  $("tab-filters-l").textContent = t("filters");
+  $("tab-list-l").textContent = tr("u.tabList");
+  $("tab-clear-l").textContent = tr("u.tabClear");
 }
 
 function renderList() {
@@ -511,6 +523,24 @@ function wireUI() {
     $("toggle-panel").setAttribute("aria-expanded", String(open));
   });
   $("close-panel").addEventListener("click", closePanel);
+  // Barra inferior (telemóvel): Filtros, Lista e Limpar.
+  const openPanel = (toList) => {
+    closeFicha();
+    document.body.classList.add("panel-open");
+    $("toggle-panel").setAttribute("aria-expanded", "true");
+    const sc = $("panel").querySelector(".scroll");
+    setTimeout(() => { if (sc) sc.scrollTo({ top: toList ? $("count").offsetTop - 50 : 0, behavior: "smooth" }); }, 60);
+  };
+  const panelOpen = () => document.body.classList.contains("panel-open");
+  $("tab-filters").addEventListener("click", () => (panelOpen() ? closePanel() : openPanel(false)));
+  $("tab-list").addEventListener("click", () => openPanel(true));
+  $("tab-clear").addEventListener("click", () => {
+    state.genres.clear(); state.kinds.clear(); state.radius = 0; state.nearSort = false; state.low = false; state.city = ""; state.q = "";
+    $("low").checked = false; $("city").value = ""; $("q").value = "";
+    for (const x of $("radius-seg").children) x.setAttribute("aria-pressed", String(x.dataset.r === "0"));
+    buildChips();
+    applyFilters({ refit: false });
+  });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (!$("ficha").hidden) closeFicha();

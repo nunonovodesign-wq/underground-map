@@ -320,3 +320,38 @@ html.pre .bar > * { visibility: hidden; }
 .rec{margin-left:.4rem;padding:.05rem .4rem;border-radius:999px;background:#f5c518;color:#111;font-size:.68rem;font-weight:700;vertical-align:middle}
 .tag.rec{background:#f5c518;color:#111}
 .rec-opt{display:flex;align-items:center;gap:.4rem;margin:.6rem 0;cursor:pointer}
+
+/* ---------- telemóvel: barra superior (Perto de mim · Entrar · Idioma) e barra inferior (Filtros · Lista) ---------- */
+#tabbar { display: none; }
+@media (max-width: 780px) {
+  :root { --tab-h: 62px; }
+  .bar { gap: 6px; }
+  .logo { flex: none; }
+  .word { display: none; }
+  .grow { flex: 1; }
+  #toggle-panel { display: none !important; }
+  #lang-btn { display: inline-flex !important; }
+  #panel .lang-m { display: none !important; }
+  .pill.accent span { display: inline !important; }
+  .pill.accent { flex: 1; justify-content: center; min-width: 0; white-space: nowrap; }
+  .pill { padding: 0 11px; }
+  .umenu.lang { top: 70px; bottom: auto; right: 8px; left: auto; }
+  #tabbar {
+    display: flex; position: fixed; z-index: 14; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom));
+    height: var(--tab-h); border-radius: 20px; padding: 6px; gap: 6px;
+  }
+  #tabbar .tab {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; position: relative;
+    background: none; border: 0; border-radius: 14px; color: var(--text); font: 600 12px var(--font); cursor: pointer;
+  }
+  #tabbar .tab[hidden] { display: none; }
+  #tabbar .tab:active { background: rgba(255, 255, 255, .1); }
+  body.panel-open #tab-filters { background: color-mix(in srgb, var(--pink) 18%, transparent); }
+  #tabbar i { position: absolute; top: 4px; left: calc(50% + 8px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--pink); color: #fff; font: 700 11px/17px var(--font); text-align: center; font-style: normal; }
+  #tabbar b { position: absolute; top: 4px; left: calc(50% + 8px); font: 600 11px var(--font); color: var(--muted); }
+  #tabbar i[hidden] { display: none; }
+  #panel { bottom: calc(var(--tab-h) + 16px + env(safe-area-inset-bottom)); height: min(70%, calc(100% - 150px)); border-radius: 22px; }
+  #ficha { bottom: calc(var(--tab-h) + 16px + env(safe-area-inset-bottom)); max-height: calc(100% - 130px); }
+  #loading { bottom: calc(var(--tab-h) + 24px); }
+  .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { margin-bottom: calc(var(--tab-h) + 14px + env(safe-area-inset-bottom)); }
+}
