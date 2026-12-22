@@ -196,9 +196,19 @@ function setProjection(type) {
 
 function fit(list) {
   if (!mapReady || !list.length) return;
+  let pts = list;
+  // Ignora os espaços muito afastados do grupo (por exemplo "Porto de Mós" ao pesquisar "Porto"), para o mapa não afastar o zoom.
+  if (list.length > 4) {
+    const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    const cy = med(list.map((v) => v.lat)), cx = med(list.map((v) => v.lon));
+    const d = list.map((v) => haversine(cy, cx, v.lat, v.lon));
+    const limit = Math.max(12, 2.5 * med(d));
+    const near = list.filter((_, i) => d[i] <= limit);
+    if (near.length >= Math.ceil(list.length / 2)) pts = near;
+  }
   const b = new maplibregl.LngLatBounds();
-  for (const v of list) b.extend([v.lon, v.lat]);
-  map.fitBounds(b, { padding: 60, maxZoom: 13, duration: 600 });
+  for (const v of pts) b.extend([v.lon, v.lat]);
+  map.fitBounds(b, { padding: 60, maxZoom: pts.length <= 3 ? 16 : 14, duration: 700 });
 }
 
 /* ---------- filtros ---------- */
@@ -410,7 +420,7 @@ function wireUI() {
   $("q").addEventListener("input", (e) => {
     state.q = e.target.value;
     clearTimeout(t);
-    t = setTimeout(() => applyFilters({ refit: false }), 200);
+    t = setTimeout(() => applyFilters({ refit: state.q.trim().length >= 2 }), 350);
   });
   $("city").addEventListener("change", (e) => { state.city = e.target.value; applyFilters({ refit: true }); });
   $("proj").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setProjection(b.dataset.p); });
