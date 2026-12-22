@@ -10,7 +10,7 @@ import { classifyWithAI } from "./lib/llm.mjs";
 import { fetchSiteSettings, applyCustomTaxonomy } from "./lib/custom.mjs";
 import { loadCurated } from "./lib/curated.mjs";
 import { mergeVenues } from "./lib/merge.mjs";
-import { rate, haversine, starsWith, STAR_SIGNALS } from "../js/classify.mjs";
+import { rate, haversine, starsWith, STAR_SIGNALS, fixSocials } from "../js/classify.mjs";
 import { fetchAgenda, applyAgenda } from "./lib/agenda.mjs";
 import { loadGeoCache, saveGeoCache } from "./lib/geocode.mjs";
 
@@ -184,6 +184,7 @@ console.log(`Fontes: ${JSON.stringify(srcTotals)}`);
 }
 
 for (const v of venues) {
+  fixSocials(v);
   delete v._overtureConfidence;
   delete v._curated;
   delete v.confidenceFixed;

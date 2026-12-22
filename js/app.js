@@ -1,5 +1,5 @@
 import { CONFIG } from "./config.js";
-import { SIGNAL_LABEL, KIND_LABEL, GENRES, buildQuery, normalize, haversine, starsWith } from "./classify.mjs";
+import { SIGNAL_LABEL, KIND_LABEL, GENRES, buildQuery, normalize, haversine, starsWith, fixSocials } from "./classify.mjs";
 import * as B from "./backend.js";
 import * as T from "./taxonomy.js";
 import { mergeSite, applyTheme, themeVars, safeLogo, tx } from "./theme.js";
@@ -671,6 +671,7 @@ function setVenues(list) {
   all = list;
   for (const v of all) {
     if (!Array.isArray(v.kinds) || !v.kinds.length) v.kinds = [v.kind || "bar"];
+    fixSocials(v);
     v._s = strip(v.name);
     v._f = strip([v.name, v.city, v.address, v.description, v.note, v.website, v.instagram, v.facebook, (v.genres || []).map(T.genreLabel).join(" "), v.kinds.map(T.kindLabel).join(" ")].join(" "));
   }

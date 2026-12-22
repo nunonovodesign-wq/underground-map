@@ -310,8 +310,8 @@ export function normalize(elements, iso) {
       _needsCity: !city,
       address: [street, tags["addr:postcode"], city].filter(Boolean).join(", "),
       website: safeUrl(tags.website || tags["contact:website"] || tags.url),
-      instagram: social(tags["contact:instagram"] || tags.instagram, "https://www.instagram.com/"),
-      facebook: social(tags["contact:facebook"] || tags.facebook, "https://www.facebook.com/"),
+      instagram: social(tags["contact:instagram"] || tags.instagram || tags["social:instagram"], "https://www.instagram.com/"),
+      facebook: social(tags["contact:facebook"] || tags.facebook || tags["social:facebook"], "https://www.facebook.com/"),
       hours: closed ? "" : tags.opening_hours || "",
       description: tags.description || tags["description:pt"] || "",
       genres,
@@ -326,4 +326,12 @@ export function normalize(elements, iso) {
   }
   venues.places = places;
   return venues;
+}
+// Muitos espaços têm o Instagram/Facebook guardado no campo do site: passa-os para o campo certo.
+export function fixSocials(v) {
+  const hostOf = (u) => { try { return new URL(u).hostname.replace(/^(www|m|pt-pt|mobile)\./, ""); } catch { return ""; } };
+  const h = hostOf(v.website);
+  if (/(^|\.)instagram\.com$/.test(h)) { if (!v.instagram) v.instagram = v.website; v.website = ""; }
+  else if (/(^|\.)(facebook|fb)\.com$/.test(h)) { if (!v.facebook) v.facebook = v.website; v.website = ""; }
+  return v;
 }
