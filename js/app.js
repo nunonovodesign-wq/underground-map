@@ -197,14 +197,17 @@ function setProjection(type) {
 function fit(list) {
   if (!mapReady || !list.length) return;
   let pts = list;
-  // Ignora os espaços muito afastados do grupo (por exemplo "Porto de Mós" ao pesquisar "Porto"), para o mapa não afastar o zoom.
-  if (list.length > 4) {
-    const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
-    const cy = med(list.map((v) => v.lat)), cx = med(list.map((v) => v.lon));
-    const d = list.map((v) => haversine(cy, cx, v.lat, v.lon));
-    const limit = Math.max(12, 2.5 * med(d));
-    const near = list.filter((_, i) => d[i] <= limit);
-    if (near.length >= Math.ceil(list.length / 2)) pts = near;
+  // Enquadra o grupo mais denso (raio de 25 km) e ignora o que está longe, por exemplo "Porto de Mós" ao pesquisar "Porto"
+  // ou uma "Santa Maria" noutro distrito ao pesquisar "Santa Maria da Feira".
+  if (list.length >= 3) {
+    const R = 25;
+    let best = [];
+    const cands = list.length > 600 ? list.filter((_, i) => i % Math.ceil(list.length / 600) === 0) : list;
+    for (const c of cands) {
+      const grp = list.filter((v) => Math.abs(v.lat - c.lat) < 0.3 && haversine(c.lat, c.lon, v.lat, v.lon) <= R);
+      if (grp.length > best.length) best = grp;
+    }
+    if (best.length >= Math.ceil(list.length / 2)) pts = best;
   }
   const b = new maplibregl.LngLatBounds();
   for (const v of pts) b.extend([v.lon, v.lat]);
