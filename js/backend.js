@@ -127,6 +127,7 @@ export function sanitizeData(d) {
     o.lat = Math.round(Number(d.lat) * 1e6) / 1e6;
     o.lon = Math.round(Number(d.lon) * 1e6) / 1e6;
   }
+  if ("recommended" in d) o.recommended = d.recommended === true;
   if (d.hidden === true) o.hidden = true;
   return o;
 }

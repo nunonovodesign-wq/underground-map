@@ -316,3 +316,7 @@ html.pre .bar > * { visibility: hidden; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 .search svg { cursor: pointer; }
+
+.rec{margin-left:.4rem;padding:.05rem .4rem;border-radius:999px;background:#f5c518;color:#111;font-size:.68rem;font-weight:700;vertical-align:middle}
+.tag.rec{background:#f5c518;color:#111}
+.rec-opt{display:flex;align-items:center;gap:.4rem;margin:.6rem 0;cursor:pointer}

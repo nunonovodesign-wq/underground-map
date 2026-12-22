@@ -203,6 +203,7 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
   const instagram = h("input", { type: "text", maxlength: "200", placeholder: tr("sg.instagramPh"), value: val("instagram") });
   const facebook = h("input", { type: "text", maxlength: "200", placeholder: tr("sg.facebookPh"), value: val("facebook") });
   const hours = h("input", { type: "text", maxlength: "200", placeholder: tr("sg.hoursPh"), value: val("hours") });
+  const recommended = h("input", { type: "checkbox", checked: !!pre.recommended });
   const note = h("textarea", { rows: "3", maxlength: "500", placeholder: tx(ctx.site, "sNotePlaceholder") }, val("note"));
   const kindsNow = Array.isArray(pre.kinds) && pre.kinds.length ? pre.kinds : pre.kind ? [pre.kind] : [];
   const chosenKinds = new Set(kindsNow);
@@ -224,6 +225,7 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
         genres: [...chosenGenres], website: website.value.trim(), instagram: instagram.value.trim(), facebook: facebook.value.trim(),
         hours: hours.value.trim(), note: note.value.trim(),
       };
+      if (isAdmin()) data.recommended = recommended.checked;
       const newG = Object.fromEntries([...customGenres].filter(([k]) => chosenGenres.has(k)));
       const newK = Object.fromEntries([...customKinds].filter(([k]) => chosenKinds.has(k)));
       if (Object.keys(newG).length) data.newGenres = newG;
@@ -243,7 +245,7 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
         const ALWAYS = ["note", "lat", "lon", "country", "newGenres", "newKinds"];
         for (const [k, v] of Object.entries(data)) {
           if (ALWAYS.includes(k)) { payload[k] = v; continue; }
-          const changed = k === "genres" ? !same(v, base.genres) : k === "kinds" ? !same(v, baseKinds) : String(base[k] ?? "") !== String(v ?? "");
+          const changed = k === "recommended" ? !!v !== !!base.recommended : k === "genres" ? !same(v, base.genres) : k === "kinds" ? !same(v, baseKinds) : String(base[k] ?? "") !== String(v ?? "");
           if (changed) payload[k] = v;
         }
         if (Object.keys(payload).filter((k) => !["note", "lat", "lon", "country", "venueName", "newGenres", "newKinds"].includes(k)).length === 0) throw new Error(tr("sg.noChange"));
@@ -275,6 +277,7 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
     field(tr("sg.name"), name), field(tr("sg.city"), city), field(tr("sg.address"), address),
     kindPick, genrePick,
     field(tr("sg.site"), website), h("div", { class: "row2" }, field("Instagram", instagram), field("Facebook", facebook)),
+    isAdmin() ? h("label", { class: "rec-opt" }, recommended, h("span", {}, " ", tr("u.recommendedOpt"))) : null,
     field(tr("sg.hours"), hours), field(tx(ctx.site, "sNoteLabel"), note), msg, go);
   openModal(isAdmin() ? (isEdit ? "Alterar espaço" : "Acrescentar espaço") : isEdit ? tr("sg.titleEdit") : tr("sg.titleNew"), form);
 }
@@ -580,7 +583,6 @@ export function openAdmin(tabName = "sug") {
       h("div", { class: "grid3" }, ...[["high", "Alta"], ["medium", "Média"], ["low", "Baixa"]].map(([k, l]) => num(`${l}: pelo menos (estrelas)`, () => c.floor[k], (v) => (c.floor[k] = v), { min: 1, max: 5 }))),
       h("h4", {}, "Verificado à mão e escondidos"),
       h("div", { class: "grid3" },
-        num("Estrelas de um espaço verificado", () => c.verified, (v) => (c.verified = v), { min: 1, max: 5 }),
         num("Esconder por omissão até (estrelas)", () => c.hideMax, (v) => (c.hideMax = v), { max: 5 })),
       h("p", { class: "hint" }, "Quem tem este número de estrelas ou menos só aparece se marcarem a caixa dos bares e clubes generalistas. Põe 0 para mostrar tudo."),
       h("h4", {}, "Como ficam os espaços com estes valores"),

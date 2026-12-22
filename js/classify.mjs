@@ -138,7 +138,7 @@ export function pointsOf(signals, w) {
 }
 
 export function starsWith(v, c = DEFAULT_STARS) {
-  if (v.verified) return clamp(c.verified);
+  if (v.recommended) return 5; // marcado pelo administrador como recomendado (verificado sozinho já não dá 5★)
   const sigs = v.signals || [];
   // A IA leu o que o espaço publica e não viu nada alternativo: fica na secção mainstream (1 estrela).
   if (sigs.includes("nao_alternativo")) return 1;

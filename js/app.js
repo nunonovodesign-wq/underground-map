@@ -279,8 +279,8 @@ function applyFilters({ refit = false } = {}) {
   });
   // Mais estrelas primeiro; só ordena por distância quando escolhes um raio (Perto de mim / 10 km…). Em empate, o mais perto.
   filtered.sort((a, b) =>
-    (state.radius || state.nearSort) && state.pos ? a._d - b._d
-      : S(b) - S(a) || (state.pos ? a._d - b._d : 0) || a.name.localeCompare(b.name, lang()));
+    (state.radius || state.nearSort) && state.pos ? (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0) || a._d - b._d
+      : (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0) || S(b) - S(a) || (state.pos ? a._d - b._d : 0) || a.name.localeCompare(b.name, lang()));
   if (mapReady) map.getSource("venues").setData(toGeoJSON(filtered));
   renderList();
   if (refit) fit(filtered);
@@ -293,7 +293,7 @@ function renderList() {
   const items = filtered.slice(0, LIST_LIMIT).map((v) =>
     h("li", {},
       h("button", { type: "button", class: seen.has(v.id) ? "seen" : null, "aria-current": v.id === state.selected ? "true" : null, onclick: () => select(v.id) },
-        h("div", { class: "name" }, h("span", { class: "dot", style: `--c:${COLORS[catOf(v)] || "#94a3b8"}` }), v.name, starsEl(v)),
+        h("div", { class: "name" }, h("span", { class: "dot", style: `--c:${COLORS[catOf(v)] || "#94a3b8"}` }), v.name, starsEl(v), v.recommended ? h("span", { class: "rec" }, tr("u.recommended")) : null),
         h("div", { class: "meta" },
           [v.kinds.map(T.kindLabel).join(", "), v.city, v.genres.map(T.genreLabel).join(", "),
             v._d != null && state.pos ? `${v._d < 10 ? v._d.toFixed(1) : Math.round(v._d)} km` : ""].filter(Boolean).join(" · ")))));
@@ -448,7 +448,7 @@ function renderFicha(v) {
     h("button", { class: "close", type: "button", "aria-label": tr("u.closeFicha"), onclick: closeFicha }, "×"),
     h("h2", { class: "title" }, v.name),
     h("div", { class: "tags" }, ...kinds, status,
-      ...v.genres.map((g) => h("span", { class: "tag" }, T.genreLabel(g))), v.verified ? h("span", { class: "tag ok" }, tr("u.verified")) : null),
+      ...v.genres.map((g) => h("span", { class: "tag" }, T.genreLabel(g))), v.recommended ? h("span", { class: "tag rec" }, tr("u.recommended")) : null, v.verified ? h("span", { class: "tag ok" }, tr("u.verified")) : null),
     h("div", { class: "rating" }, starsEl(v), t("fRating")),
     h("dl", {}, ...row(t("fCity"), v.city), ...row(t("fAddress"), v.address), ...row(t("fHours"), v.hours), ...row(t("fDesc"), v.description)),
     h("div", { class: "links" },
