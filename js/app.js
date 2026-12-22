@@ -1,5 +1,5 @@
 import { CONFIG } from "./config.js";
-import { SIGNAL_LABEL, KIND_LABEL, buildQuery, normalize, haversine, starsWith } from "./classify.mjs";
+import { SIGNAL_LABEL, KIND_LABEL, GENRES, buildQuery, normalize, haversine, starsWith } from "./classify.mjs";
 import * as B from "./backend.js";
 import * as T from "./taxonomy.js";
 import { mergeSite, applyTheme, themeVars, safeLogo, tx } from "./theme.js";
@@ -268,7 +268,7 @@ function applyFilters({ refit = false } = {}) {
     if (v.status === "closed") return false; // encerrados definitivamente não aparecem
     if (!state.low && S(v) <= site.stars.hideMax) return false;
     if (state.kinds.size && !kindMatch(v)) return false;
-    if (state.genres.size && !v.genres.some((g) => state.genres.has(g))) return false;
+    if (state.genres.size && !genreMatch(v)) return false;
     if (state.city && v.city !== state.city) return false;
     if (q && !v._s.includes(q)) return false;
     if (state.pos) {
@@ -317,22 +317,32 @@ function buildChips() {
   $("genre-chips").replaceChildren(...main.map((g) => chip(state.genres, g.key, g.label)),
     ...(more.length ? [toggleMore] : []), ...(state.moreGenres ? more.map((g) => chip(state.genres, g.key, g.label)) : []));
   const ks = T.kinds().filter((k) => !k.hidden);
-  // Tipos que não são dos básicos (os extra e os que o administrador acrescenta) funcionam como termos de pesquisa:
-  // o nome do chip (partes separadas por "/" ou ",") é procurado no texto do espaço.
+  // Géneros e tipos que não são dos básicos (os extra e os que o administrador acrescenta) funcionam também como termos de
+  // pesquisa: o nome do chip (partes separadas por "/" ou ",") é procurado no texto do espaço.
+  const termsRe = (labels) => {
+    const terms = [...new Set(labels.flatMap((l) => String(l || "").split(/[\/,;]/)).map((x) => strip(x).trim()).filter((x) => x.length >= 3))];
+    return terms.length ? new RegExp(`(^|[^a-z0-9])(${terms.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})([^a-z0-9]|$)`) : null;
+  };
   state.kindTerms = new Map();
-  for (const k of ks) {
-    if (k.key in KIND_LABEL) continue;
-    const terms = [k.label, k.edit].flatMap((l) => String(l || "").split(/[\/,;]/)).map((x) => strip(x).trim()).filter((x) => x.length >= 3);
-    state.kindTerms.set(k.key, [...new Set(terms)]);
-  }
+  for (const k of ks) if (!(k.key in KIND_LABEL)) { const re = termsRe([k.label, k.edit]); if (re) state.kindTerms.set(k.key, re); }
+  state.genreTerms = new Map();
+  for (const g of T.genres()) if (!(g.key in GENRES)) { const re = termsRe([g.label, g.edit]); if (re) state.genreTerms.set(g.key, re); }
   $("kind-chips").replaceChildren(...ks.map((k) => chip(state.kinds, k.key, k.label)));
 }
 
 const kindMatch = (v) => {
   for (const k of state.kinds) {
     if (v.kinds.includes(k)) return true;
-    const terms = state.kindTerms && state.kindTerms.get(k);
-    if (terms && terms.some((x) => v._f.includes(x))) return true;
+    const re = state.kindTerms && state.kindTerms.get(k);
+    if (re && re.test(v._f)) return true;
+  }
+  return false;
+};
+const genreMatch = (v) => {
+  for (const g of state.genres) {
+    if (v.genres.includes(g)) return true;
+    const re = state.genreTerms && state.genreTerms.get(g);
+    if (re && re.test(v._f)) return true;
   }
   return false;
 };

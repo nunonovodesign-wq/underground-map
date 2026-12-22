@@ -7,6 +7,7 @@ import { fetchOverture } from "./lib/overture.mjs";
 import { fetchFsq } from "./lib/fsq.mjs";
 import { enrichWithWebsites, readCache, writeCache, keyOf as webKey } from "./lib/web.mjs";
 import { classifyWithAI } from "./lib/llm.mjs";
+import { fetchSiteSettings, applyCustomTaxonomy } from "./lib/custom.mjs";
 import { loadCurated } from "./lib/curated.mjs";
 import { mergeVenues } from "./lib/merge.mjs";
 import { rate, haversine, starsWith, STAR_SIGNALS } from "../js/classify.mjs";
@@ -89,6 +90,13 @@ try {
   aiDecided = (await classifyWithAI(venues, webCache, webKey)).decided;
 } catch (e) {
   console.warn("IA: ignorada por erro:", String(e.message || e).slice(0, 300));
+}
+
+// Géneros e tipos de espaço acrescentados pelo administrador entram na varredura.
+try {
+  applyCustomTaxonomy(venues, await fetchSiteSettings(), webCache, webKey);
+} catch (e) {
+  console.warn("Taxonomia do administrador: ignorada por erro:", String(e.message || e).slice(0, 300));
 }
 
 // Funil: um espaço só do Overture sem qualquer sinal nem presença online fica de fora.
