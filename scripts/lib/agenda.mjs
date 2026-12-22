@@ -3,7 +3,7 @@
 // Leve e educada: 3 leitores em paralelo, cada um com pausa de ~1,2 s entre pedidos, no máximo ~18 min por execução, e guarda tudo em cache (data/agenda-cache.json).
 // Se o site mudar ou falhar, a varredura continua sem esta fonte.
 import { readFile, writeFile } from "node:fs/promises";
-import { detectGenres, fold, rate, isNoiseName } from "../../js/classify.mjs";
+import { detectGenres, fold, rate, isNoiseName, haversine } from "../../js/classify.mjs";
 import { geocode } from "./geocode.mjs";
 
 const BASE = "https://www.viralagenda.com";
@@ -204,10 +204,16 @@ export async function applyAgenda(venues, agenda, geoCache, { minEvents = 2, max
     const akey = `addr|${a.slug}`;
     if (!(akey in geoCache)) geoCache[akey] = await venueAddress(a.slug, a.city);
     const address = (geoCache[akey] || "").replace(a.name, "").replace(nm, "").replace(/^[\s,-]+/, "").trim();
-    let g = address ? await geocode(`${address}, ${cityName}, Portugal`, "PT", geoCache) : null;
+    // O ponto tem de ficar perto da cidade: com 3+ espaços conhecidos na cidade, rejeita-se o que cair a mais de 25 km do centro
+    // (o Nominatim por vezes devolve um homónimo noutro distrito, como um "Lusitano" em Beja para Santa Maria da Feira).
+    const cv = byCity.get(ck(a.city)) || [];
+    const med = (arr) => [...arr].sort((x, y) => x - y)[Math.floor(arr.length / 2)];
+    const ref = cv.length >= 3 ? { lat: med(cv.map((x) => x.lat)), lon: med(cv.map((x) => x.lon)) } : null;
+    const near = (g) => (g && ref && haversine(ref.lat, ref.lon, g.lat, g.lon) > 25 ? null : g);
+    let g = address ? near(await geocode(`${address}, ${cityName}, Portugal`, "PT", geoCache)) : null;
     let approximate = false;
-    if (!g) g = await geocode(`${nm}, ${cityName}, Portugal`, "PT", geoCache);
-    if (!g && a.n >= 3) { g = await geocode(`${cityName}, Portugal`, "PT", geoCache); approximate = !!g; }
+    if (!g) g = near(await geocode(`${nm}, ${cityName}, Portugal`, "PT", geoCache));
+    if (!g && a.n >= 3) { g = near(await geocode(`${cityName}, Portugal`, "PT", geoCache)); approximate = !!g; }
     if (!g) { why.semLocal++; continue; }
     const v = { id: `a-${fold(a.slug).replace(/[^a-z0-9]/g, "").slice(0, 30)}-${ck(a.city).slice(0, 12)}`, osm: "", name: nm, kind: "bar", status: "active", lat: Math.round(g.lat * 1e6) / 1e6, lon: Math.round(g.lon * 1e6) / 1e6,
       country: "PT", city: cityName, address, website: "", instagram: "", facebook: "", hours: "", description: "", genres: [], signals: [], sources: [] };
