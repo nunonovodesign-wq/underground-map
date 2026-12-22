@@ -100,6 +100,7 @@ const ROWS = {
   "u.lessKinds": ["Menos tipos de espaço", "Fewer venue types", "Menos tipos de espacio", "Moins de types de lieux", "Weniger Ortstypen", "Meno tipi di locale"],
   "u.tabList": ["Lista", "List", "Lista", "Liste", "Liste", "Elenco"],
   "u.tabClear": ["Limpar", "Clear", "Borrar", "Effacer", "Zurücksetzen", "Cancella"],
+  "u.pickPoint": ["Toca no mapa onde fica o espaço.", "Tap the map where the venue is.", "Toca el mapa donde está el local.", "Touchez la carte à l’emplacement du lieu.", "Tippe auf die Karte, wo der Ort liegt.", "Tocca la mappa dove si trova il locale."],
   "u.verified": ["Verificado", "Verified", "Verificado", "Vérifié", "Verifiziert", "Verificato"],
   "u.sources": ["Fontes", "Sources", "Fuentes", "Sources", "Quellen", "Fonti"],
   "u.src.site": ["site do espaço", "the venue's website", "web del local", "site du lieu", "Website des Ortes", "sito del locale"],

@@ -185,26 +185,27 @@ export async function hideVenue(v) {
 }
 
 /* ---------- morada -> coordenadas (Nominatim, só quando alguém submete) ---------- */
-const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-const km = (a, b) => {
-  const R = 6371, rad = Math.PI / 180;
-  const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
-  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(x));
-};
-// `near` = {lat, lon} do centro da cidade (opcional): escolhe o resultado certo e recusa os que ficam a mais de 25 km.
-export async function geocode(query, { city = "", near = null } = {}) {
-  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=pt&addressdetails=1&q=${encodeURIComponent(query)}`, { headers: { Accept: "application/json" } });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const nom = async (params) => {
+  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&${params}`, { headers: { Accept: "application/json" } });
   if (!r.ok) throw new Error("Serviço de moradas indisponível.");
-  const hits = (await r.json()).map((h) => ({ h, p: { lat: Number(h.lat), lon: Number(h.lon) } }));
-  if (!hits.length) return null;
-  const c = norm(city);
-  const cityOf = (h) => norm((h.address && (h.address.city || h.address.town || h.address.village || h.address.municipality || h.address.county)) || "");
-  let pool = hits;
-  if (near) pool = hits.filter((x) => km(near, x.p) <= 25);
-  else if (c) { const m = hits.filter((x) => cityOf(x.h) === c); if (m.length) pool = m; }
-  if (!pool.length) return null;
-  if (near) pool.sort((x, y) => km(near, x.p) - km(near, y.p));
-  const { h, p } = pool[0];
-  return { lat: p.lat, lon: p.lon, country: ((h.address && h.address.country_code) || "").toUpperCase() };
+  return r.json();
+};
+// Morada + código postal (obrigatório): o código postal dá a zona certa; a rua é procurada só dentro dessa zona.
+export async function geocode(address, postal, city = "") {
+  const pc = String(postal || "").trim();
+  if (!/^\d{4}-\d{3}$/.test(pc)) throw new Error("O código postal é obrigatório, no formato 0000-000.");
+  let zone = (await nom(`limit=5&countrycodes=pt&postalcode=${encodeURIComponent(pc)}`))[0];
+  if (!zone) { await wait(1100); zone = (await nom(`limit=1&countrycodes=pt&q=${encodeURIComponent(`${pc} ${city}`)}`))[0]; }
+  if (!zone) return null;
+  const c = { lat: Number(zone.lat), lon: Number(zone.lon) };
+  let hit = null;
+  if (address) {
+    await wait(1100);
+    const d = 0.02; // ~2 km à volta do centro do código postal
+    const vb = `${c.lon - d},${c.lat + d},${c.lon + d},${c.lat - d}`;
+    hit = (await nom(`limit=1&countrycodes=pt&bounded=1&viewbox=${vb}&q=${encodeURIComponent(`${address} ${pc}`)}`))[0];
+  }
+  const p = hit ? { lat: Number(hit.lat), lon: Number(hit.lon) } : c;
+  return { lat: p.lat, lon: p.lon, country: "PT" };
 }

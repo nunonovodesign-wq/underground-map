@@ -758,6 +758,14 @@ async function main() {
     setSite: (s) => applySite(s),
     preview: (s) => { previewing = true; applySite(s); previewing = false; },
     onDataChanged: () => reloadExtras(),
+    pickPoint: (cb) => {
+      document.body.classList.remove("panel-open");
+      closeFicha();
+      toast(tr("u.pickPoint"));
+      const cv = map.getCanvas();
+      cv.style.cursor = "crosshair";
+      map.once("click", (e) => { cv.style.cursor = ""; cb({ lat: Math.round(e.lngLat.lat * 1e6) / 1e6, lon: Math.round(e.lngLat.lng * 1e6) / 1e6 }); });
+    },
     getVenue: (id) => byId.get(id) || null,
     getAll: () => all,
     onAuthChange: () => { if (state.selected && byId.has(state.selected)) renderFicha(byId.get(state.selected)); },

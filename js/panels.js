@@ -207,6 +207,14 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
   const facebook = h("input", { type: "text", maxlength: "200", placeholder: tr("sg.facebookPh"), value: val("facebook") });
   const hours = h("input", { type: "text", maxlength: "200", placeholder: tr("sg.hoursPh"), value: val("hours") });
   const recommended = h("input", { type: "checkbox", checked: !!pre.recommended });
+  const manual = pre.manualPoint || null; // ponto escolhido à mão no mapa (administrador)
+  const pointBtn = h("button", { type: "button", class: "btn ghost", onclick: () => {
+    const vals = { name: name.value.trim(), city: city.value.trim(), address: [address.value.trim(), postal.value.trim()].filter(Boolean).join(", "), website: website.value.trim(),
+      instagram: instagram.value.trim(), facebook: facebook.value.trim(), hours: hours.value.trim(), note: note.value.trim(), recommended: recommended.checked,
+      kinds: [...chosenKinds], genres: [...chosenGenres], newKinds: Object.fromEntries(customKinds), newGenres: Object.fromEntries(customGenres) };
+    closeModal();
+    ctx.pickPoint((pt) => openSuggest({ venue, prefill: { ...vals, manualPoint: pt } }));
+  } }, manual ? "Ponto escolhido no mapa ✓ (escolher outro)" : "Escolher o ponto no mapa");
   const note = h("textarea", { rows: "3", maxlength: "500", placeholder: tx(ctx.site, "sNotePlaceholder") }, val("note"));
   const kindsNow = Array.isArray(pre.kinds) && pre.kinds.length ? pre.kinds : pre.kind ? [pre.kind] : [];
   const chosenKinds = new Set(kindsNow);
@@ -235,13 +243,12 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
       if (Object.keys(newK).length) data.newKinds = newK;
       if (website.value.trim() && !safeUrl(website.value.trim())) throw new Error(tr("sg.badUrl"));
       let payload = data;
-      const addressChanged = !isEdit ? true : !!data.address && (data.address !== (base.address || "") || data.city !== (base.city || ""));
+      if (manual) { data.lat = manual.lat; data.lon = manual.lon; data.country = "PT"; }
+      // Espaços acrescentados pela comunidade: a posição recalcula-se sempre que guardas; nos restantes, só quando a morada muda.
+      const own = Array.isArray(base.sources) && base.sources.length === 1 && base.sources[0] === "comunidade";
+      const addressChanged = manual ? false : !isEdit ? true : !!data.address && (own || data.address !== (base.address || "") || data.city !== (base.city || ""));
       if (addressChanged) {
-        // Centro da cidade = mediana dos espaços já conhecidos nessa cidade (evita moradas que "caem" noutro concelho).
-        const same = ctx.getAll().filter((v) => v.city && v.city.toLowerCase() === data.city.toLowerCase() && Number.isFinite(v.lat));
-        const med = (k) => { const a = same.map((v) => v[k]).sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
-        const near = same.length >= 3 ? { lat: med("lat"), lon: med("lon") } : null;
-        const g = await B.geocode(`${data.address}, ${data.city}`, { city: data.city, near }) || await B.geocode(`${data.address} ${data.city}`, { city: data.city, near });
+        const g = await B.geocode(address.value.trim(), postal.value.trim(), data.city);
         if (!g) throw new Error(tr("sg.noAddr"));
         data.lat = g.lat; data.lon = g.lon; data.country = g.country || "PT";
       }
@@ -255,7 +262,7 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
           const changed = k === "recommended" ? !!v !== !!base.recommended : k === "genres" ? !same(v, base.genres) : k === "kinds" ? !same(v, baseKinds) : String(base[k] ?? "") !== String(v ?? "");
           if (changed) payload[k] = v;
         }
-        if (Object.keys(payload).filter((k) => !["note", "lat", "lon", "country", "venueName", "newGenres", "newKinds"].includes(k)).length === 0) throw new Error(tr("sg.noChange"));
+        if (!manual && Object.keys(payload).filter((k) => !["note", "lat", "lon", "country", "venueName", "newGenres", "newKinds"].includes(k)).length === 0) throw new Error(tr("sg.noChange"));
       }
       const row = await B.submit(isEdit ? "edit" : "new", isEdit ? base.id : null, payload);
       if (isAdmin() && row && row.id) {
@@ -282,7 +289,7 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
     : isEdit ? h("p", { class: "hint" }, tr("sg.hintEdit1"), h("b", {}, base.name), tr("sg.hintEdit2"))
       : h("p", { class: "hint" }, tr("sg.hintNew")),
     isAdmin() ? h("label", { class: "rec-opt" }, recommended, h("span", {}, " ", tr("u.recommendedOpt"))) : null,
-    field(tr("sg.name"), name), field(tr("sg.city"), city), field(tr("sg.address"), address), field("Código postal", postal),
+    field(tr("sg.name"), name), field(tr("sg.city"), city), field(tr("sg.address"), address), field("Código postal", postal), 
     kindPick, genrePick,
     field(tr("sg.site"), website), h("div", { class: "row2" }, field("Instagram", instagram), field("Facebook", facebook)),
     field(tr("sg.hours"), hours), field(tx(ctx.site, "sNoteLabel"), note), msg, go);
@@ -653,8 +660,8 @@ function userMenu(anchor) {
 export const isLoggedIn = () => !!ctx.me;
 export const isAdmin = () => !!(ctx.me && ctx.me.isAdmin);
 
-export async function initPanels({ site, setSite, preview, onDataChanged, getVenue, getAll, onAuthChange }) {
-  Object.assign(ctx, { site, setSite, preview, onDataChanged, getVenue, getAll });
+export async function initPanels({ site, setSite, preview, onDataChanged, getVenue, getAll, onAuthChange, pickPoint }) {
+  Object.assign(ctx, { site, setSite, preview, onDataChanged, getVenue, getAll, pickPoint });
   const btn = document.getElementById("user-btn");
   if (!B.enabled || !B.ready()) return;
   btn.hidden = false;
