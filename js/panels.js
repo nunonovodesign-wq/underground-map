@@ -198,7 +198,10 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
   const val = (k) => pre[k] || "";
   const name = h("input", { type: "text", maxlength: "120", required: true, value: val("name") });
   const city = h("input", { type: "text", maxlength: "80", required: !isEdit, value: val("city") });
-  const address = h("input", { type: "text", maxlength: "200", required: !isEdit, placeholder: tr("sg.addressPh"), value: val("address") });
+  const PC = /\b\d{4}-\d{3}\b/;
+  const pcOld = (String(val("address")).match(PC) || [""])[0];
+  const address = h("input", { type: "text", maxlength: "200", required: !isEdit, placeholder: tr("sg.addressPh"), value: String(val("address")).replace(PC, "").replace(/[\s,]+$/, "").replace(/,\s*,/g, ",") });
+  const postal = h("input", { type: "text", maxlength: "8", inputmode: "numeric", placeholder: "0000-000", pattern: "\\d{4}-\\d{3}", title: "0000-000", value: pcOld });
   const website = h("input", { type: "url", maxlength: "200", placeholder: "https://", value: val("website") });
   const instagram = h("input", { type: "text", maxlength: "200", placeholder: tr("sg.instagramPh"), value: val("instagram") });
   const facebook = h("input", { type: "text", maxlength: "200", placeholder: tr("sg.facebookPh"), value: val("facebook") });
@@ -221,7 +224,7 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
       const kinds = [...chosenKinds];
       if (!kinds.length) throw new Error(tr("sg.needKind"));
       const data = {
-        name: name.value.trim(), kinds, kind: kinds[0], city: city.value.trim(), address: address.value.trim(),
+        name: name.value.trim(), kinds, kind: kinds[0], city: city.value.trim(), address: [address.value.trim(), postal.value.trim()].filter(Boolean).join(", "),
         genres: [...chosenGenres], website: website.value.trim(), instagram: instagram.value.trim(), facebook: facebook.value.trim(),
         hours: hours.value.trim(), note: note.value.trim(),
       };
@@ -279,7 +282,7 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
     : isEdit ? h("p", { class: "hint" }, tr("sg.hintEdit1"), h("b", {}, base.name), tr("sg.hintEdit2"))
       : h("p", { class: "hint" }, tr("sg.hintNew")),
     isAdmin() ? h("label", { class: "rec-opt" }, recommended, h("span", {}, " ", tr("u.recommendedOpt"))) : null,
-    field(tr("sg.name"), name), field(tr("sg.city"), city), field(tr("sg.address"), address),
+    field(tr("sg.name"), name), field(tr("sg.city"), city), field(tr("sg.address"), address), field("Código postal", postal),
     kindPick, genrePick,
     field(tr("sg.site"), website), h("div", { class: "row2" }, field("Instagram", instagram), field("Facebook", facebook)),
     field(tr("sg.hours"), hours), field(tx(ctx.site, "sNoteLabel"), note), msg, go);
