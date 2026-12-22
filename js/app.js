@@ -583,7 +583,17 @@ async function autoLocate() {
     (p) => {
       if (state.selected) return;
       state.pos = [p.coords.longitude, p.coords.latitude];
-      applyFilters();
+      // A lista passa a ser da tua cidade (a do espaço mais próximo, se estiver a menos de 15 km). Em "Todas" voltas ao país.
+      if (!state.city) {
+        let best = null, bd = 15;
+        for (const v of all) {
+          if (!v.city) continue;
+          const d = haversine(state.pos[1], state.pos[0], v.lat, v.lon);
+          if (d < bd) { bd = d; best = v.city; }
+        }
+        if (best) { state.city = best; $("city").value = best; }
+      }
+      applyFilters({ refit: false });
       const go = () => map.flyTo({ center: state.pos, zoom: 12.5, duration: 1200 });
       mapReady ? go() : map.once("load", go);
     },
