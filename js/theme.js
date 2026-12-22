@@ -12,7 +12,7 @@ export const PALETTES = [
 
 // Textos editáveis no painel de administração: [chave, nome, valor por omissão, grupo, longo?]
 export const TEXT_FIELDS = [
-  ["searchPlaceholder", "Texto da pesquisa", "Pesquisar nome, cidade ou morada", "Barra e filtros"],
+  ["searchPlaceholder", "Texto da pesquisa", "Pesquisar nome do local", "Barra e filtros"],
   ["near", "Botão “perto de mim”", "Perto de mim", "Barra e filtros"],
   ["filters", "Botão dos filtros (telemóvel)", "Filtros", "Barra e filtros"],
   ["login", "Botão de entrar", "Entrar", "Barra e filtros"],

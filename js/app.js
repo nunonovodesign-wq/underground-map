@@ -656,7 +656,7 @@ function setVenues(list) {
   all = list;
   for (const v of all) {
     if (!Array.isArray(v.kinds) || !v.kinds.length) v.kinds = [v.kind || "bar"];
-    v._s = strip([v.name, v.city, v.address].join(" "));
+    v._s = strip(v.name);
     v._f = strip([v.name, v.city, v.address, v.description, v.note, v.website, v.instagram, v.facebook, (v.genres || []).map(T.genreLabel).join(" "), v.kinds.map(T.kindLabel).join(" ")].join(" "));
   }
   byId = new Map(all.map((v) => [v.id, v]));

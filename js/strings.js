@@ -11,7 +11,7 @@ export const LANGS = [
 
 const ROWS = {
   // ---- textos que o administrador pode editar (em português); nas outras línguas vale a tradução ----
-  "t.searchPlaceholder": [null, "Search name, city or address", "Buscar nombre, ciudad o dirección", "Rechercher nom, ville ou adresse", "Name, Stadt oder Adresse suchen", "Cerca nome, città o indirizzo"],
+  "t.searchPlaceholder": [null, "Search venue name", "Buscar nombre del local", "Rechercher le nom du lieu", "Name des Lokals suchen", "Cerca nome del locale"],
   "t.near": [null, "Near me", "Cerca de mí", "Près de moi", "In meiner Nähe", "Vicino a me"],
   "t.filters": [null, "Filters", "Filtros", "Filtres", "Filter", "Filtri"],
   "t.login": [null, "Sign in", "Entrar", "Se connecter", "Anmelden", "Accedi"],
