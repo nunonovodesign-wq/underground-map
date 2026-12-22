@@ -149,13 +149,21 @@ function initMap() {
     map.addLayer({ id: "sel-glow", type: "circle", source: "sel", paint: { "circle-color": "#fde047", "circle-opacity": 0.4, "circle-blur": 0.7, "circle-radius": 26 } });
     // Nomes das terras como nos mapas normais: as maiores (por população) aparecem logo, as pequenas só com mais zoom.
     map.addSource("places", { type: "geojson", data: placesGeoJSON() });
-    for (const [id, min, minPop, size] of [["pl-a", 4.5, 100000, 15], ["pl-b", 6.5, 30000, 14], ["pl-c", 8, 10000, 13], ["pl-d", 9.5, 0, 12]]) {
-      const maxPop = { "pl-a": 1e9, "pl-b": 100000, "pl-c": 30000, "pl-d": 10000 }[id];
+    // Copia a letra e a cor dos nomes do mapa base, para os nossos nomes ficarem iguais aos dele.
+    let font = ["Noto Sans Bold"], color = "#c9ced6";
+    try {
+      const refs = map.getStyle().layers.filter((l) => l.type === "symbol" && l["source-layer"] === "place");
+      const ref = refs.find((l) => /city|town/.test(l.id)) || refs[0];
+      if (ref && Array.isArray(ref.layout["text-font"]) && ref.layout["text-font"].every((x) => typeof x === "string")) font = ref.layout["text-font"];
+      if (ref && typeof ref.paint["text-color"] === "string") color = ref.paint["text-color"];
+    } catch {}
+    // Adicionados do mais pequeno para o maior: o que fica por cima ganha nas sobreposições, por isso as grandes têm prioridade.
+    for (const [id, min, minPop, maxPop, size, upper] of [["pl-d", 9.5, 0, 10000, 12, false], ["pl-c", 8, 10000, 30000, 13, false], ["pl-b", 6.5, 30000, 100000, 13, true], ["pl-a", 4.5, 100000, 1e10, 14, true]]) {
       try {
         map.addLayer({
           id, type: "symbol", source: "places", minzoom: min, filter: ["all", [">=", ["get", "r"], minPop], ["<", ["get", "r"], maxPop]],
-          layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 4, size - 3, 12, size + 1, 15, size + 4], "symbol-sort-key": ["-", 0, ["get", "r"]], "text-padding": 6, "text-max-width": 7 },
-          paint: { "text-color": "#f1f5f9", "text-halo-color": "#0b0d17", "text-halo-width": 1.8 },
+          layout: { "text-field": ["get", "name"], "text-font": font, "text-size": ["interpolate", ["linear"], ["zoom"], 4, size - 3, 12, size + 1, 15, size + 5], "text-transform": upper ? "uppercase" : "none", "symbol-sort-key": ["-", 0, ["get", "r"]], "text-padding": 4, "text-max-width": 7, "text-letter-spacing": upper ? 0.06 : 0 },
+          paint: { "text-color": color, "text-halo-color": "#0b0d17", "text-halo-width": 1.6 },
         }, "clusters-glow");
       } catch (e) { console.warn("Nomes de terras indisponíveis:", e.message); break; }
     }
@@ -270,8 +278,10 @@ function applyFilters({ refit = false } = {}) {
     }
     return true;
   });
+  // Mais estrelas primeiro; só ordena por distância quando escolhes um raio (Perto de mim / 10 km…). Em empate, o mais perto.
   filtered.sort((a, b) =>
-    state.pos ? a._d - b._d : S(b) - S(a) || a.name.localeCompare(b.name, lang()));
+    (state.radius || state.nearSort) && state.pos ? a._d - b._d
+      : S(b) - S(a) || (state.pos ? a._d - b._d : 0) || a.name.localeCompare(b.name, lang()));
   if (mapReady) map.getSource("venues").setData(toGeoJSON(filtered));
   renderList();
   if (refit) fit(filtered);
@@ -468,18 +478,19 @@ function wireUI() {
   const goSearch = () => { clearTimeout(t); applyFilters({ refit: state.q.trim().length >= 1 }); };
   $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); goSearch(); e.target.blur(); } });
   document.querySelector(".search svg").addEventListener("click", goSearch);
-  $("city").addEventListener("change", (e) => { state.city = e.target.value; applyFilters({ refit: true }); });
+  $("city").addEventListener("change", (e) => { state.city = e.target.value; state.nearSort = false; applyFilters({ refit: true }); });
   $("proj").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setProjection(b.dataset.p); });
   $("low").addEventListener("change", (e) => { state.low = e.target.checked; applyFilters({ refit: false }); });
   $("radius-seg").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
     state.radius = Number(b.dataset.r);
+    state.nearSort = false;
     for (const x of $("radius-seg").children) x.setAttribute("aria-pressed", String(x === b));
     if (state.radius && !state.pos) locate();
     else applyFilters({ refit: false });
   });
-  $("near").addEventListener("click", locate);
+  $("near").addEventListener("click", () => { state.nearSort = true; locate(); });
   $("toggle-panel").addEventListener("click", () => {
     const open = document.body.classList.toggle("panel-open");
     $("toggle-panel").setAttribute("aria-expanded", String(open));
