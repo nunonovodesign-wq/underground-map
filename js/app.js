@@ -15,19 +15,14 @@ const starsEl = (v) => { const n = S(v); return h("span", { class: "stars", titl
 const catOf = (v) => T.kindGroup((v.kinds && v.kinds[0]) || v.kind);
 const LIST_LIMIT = 150;
 
-// Espaços que já abriste (ficam marcados no mapa e na lista neste dispositivo).
-let seen = new Set();
-try { seen = new Set(JSON.parse(localStorage.getItem("um-seen") || "[]")); } catch {}
-const saveSeen = () => { try { localStorage.setItem("um-seen", JSON.stringify([...seen].slice(-3000))); } catch {} };
+// Espaços que já abriste: ficam marcados só enquanto a página está aberta (ao atualizar a página, as marcas desaparecem).
+const seen = new Set();
+try { localStorage.removeItem("um-seen"); } catch {}
 function markSeen(id) {
   if (seen.has(id)) return false;
   seen.add(id);
-  saveSeen();
-  // Pede ao browser para não apagar os dados deste site (senão pode limpá-los sozinho).
-  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
   return true;
 }
-addEventListener("pagehide", saveSeen);
 
 // Aviso discreto (em vez de alert).
 let toastTimer;
