@@ -428,5 +428,9 @@
   "lat": 39.9260883,
   "lon": -7.2436356
  },
- "pt|feira raiana, idanha-a-nova, portugal": null
+ "pt|feira raiana, idanha-a-nova, portugal": null,
+ "pt|santa maria da feira, portugal": {
+  "lat": 40.9254179,
+  "lon": -8.5426688
+ }
 }
