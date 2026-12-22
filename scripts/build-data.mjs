@@ -141,6 +141,18 @@ if (towns.length) {
   console.log(`Cobertura (sem espaços): ${empty.map((c) => c.name).join(", ")}`);
   await writeFile("data/cobertura.json", JSON.stringify({ generated: new Date().toISOString(), cidades: cov }, null, 1) + "\n");
 } else console.log("Cobertura: sem lista de cidades (OSM indisponível nesta execução)");
+// Terras para os nomes no mapa (como nos mapas normais: as maiores primeiro, por população). Só se grava com dados novos.
+if (osmPlaces.length > 50) {
+  const seenP = new Set();
+  const list = osmPlaces
+    .filter((p) => p.place === "city" || p.place === "town")
+    .filter((p) => { const k = `${cityKey(p.name)}|${Math.round(p.lat * 20)}|${Math.round(p.lon * 20)}`; return !seenP.has(k) && seenP.add(k); })
+    .map((p) => ({ n: p.name, la: Math.round(p.lat * 1e4) / 1e4, lo: Math.round(p.lon * 1e4) / 1e4, c: p.place, p: p.pop || 0 }));
+  if (list.length > 50) {
+    await writeFile("data/places.json", JSON.stringify(list) + "\n");
+    console.log(`Terras para o mapa: ${list.length} (${list.filter((x) => x.p).length} com população)`);
+  }
+}
 const srcTotals = {};
 for (const v of venues) for (const s of v.sources) srcTotals[s] = (srcTotals[s] || 0) + 1;
 console.log(`Fontes: ${JSON.stringify(srcTotals)}`);

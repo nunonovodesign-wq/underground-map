@@ -278,7 +278,7 @@ export function normalize(elements, iso) {
     const lon = el.lon ?? el.center?.lon;
     if (lat == null || lon == null) continue;
     if (tags.place && !tags.amenity) {
-      if (tags.name) places.push({ name: tags.name, lat, lon });
+      if (tags.name) places.push({ name: tags.name, lat, lon, place: tags.place, pop: Number(String(tags.population || "").replace(/[^0-9]/g, "")) || 0 });
       continue;
     }
     if (!tags.name) continue;

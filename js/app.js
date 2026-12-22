@@ -147,6 +147,22 @@ function initMap() {
     // Espaço selecionado: bolinha branca grande com halo amarelo, bem diferente dos outros pontos.
     map.addSource("sel", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     map.addLayer({ id: "sel-glow", type: "circle", source: "sel", paint: { "circle-color": "#fde047", "circle-opacity": 0.4, "circle-blur": 0.7, "circle-radius": 26 } });
+    // Nomes das terras como nos mapas normais: as maiores (por população) aparecem logo, as pequenas só com mais zoom.
+    map.addSource("places", { type: "geojson", data: placesGeoJSON() });
+    for (const [id, min, minPop, size] of [["pl-a", 4.5, 100000, 15], ["pl-b", 6.5, 30000, 14], ["pl-c", 8, 10000, 13], ["pl-d", 9.5, 0, 12]]) {
+      const maxPop = { "pl-a": 1e9, "pl-b": 100000, "pl-c": 30000, "pl-d": 10000 }[id];
+      try {
+        map.addLayer({
+          id, type: "symbol", source: "places", minzoom: min, filter: ["all", [">=", ["get", "r"], minPop], ["<", ["get", "r"], maxPop]],
+          layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 4, size - 3, 12, size + 1, 15, size + 4], "symbol-sort-key": ["-", 0, ["get", "r"]], "text-padding": 6, "text-max-width": 7 },
+          paint: { "text-color": "#f1f5f9", "text-halo-color": "#0b0d17", "text-halo-width": 1.8 },
+        }, "clusters-glow");
+      } catch (e) { console.warn("Nomes de terras indisponíveis:", e.message); break; }
+    }
+    // O mapa base esconde terras importantes ao aproximar: tira o limite de zoom máximo aos nomes de localidades.
+    try {
+      for (const l of map.getStyle().layers) if (l.type === "symbol" && l["source-layer"] === "place" && l.maxzoom && l.maxzoom < 24) map.setLayerZoomRange(l.id, l.minzoom || 0, 24);
+    } catch {}
     map.addLayer({ id: "sel-dot", type: "circle", source: "sel", paint: { "circle-color": "#ffffff", "circle-radius": 9, "circle-stroke-color": "#fde047", "circle-stroke-width": 4 } });
     try {
       map.addLayer({
@@ -174,6 +190,26 @@ function initMap() {
     const hashId = decodeURIComponent(location.hash.slice(1));
     if (hashId && byId.has(hashId)) select(hashId);
   });
+}
+
+// Terras principais. Esta lista serve até a varredura gerar data/places.json (OSM, com população).
+const SEED = [["Lisboa",38.7223,-9.1393,545000],["Porto",41.1496,-8.611,232000],["Vila Nova de Gaia",41.1239,-8.6118,303000],["Amadora",38.7538,-9.2308,175000],["Braga",41.5454,-8.4265,193000],["Setúbal",38.5244,-8.8882,124000],["Coimbra",40.2033,-8.4103,140000],["Funchal",32.6669,-16.9241,105000],["Almada",38.679,-9.1569,177000],["Queluz",38.7566,-9.2545,100000],["Odivelas",38.7928,-9.1833,148000],["Viseu",40.6566,-7.9138,99000],["Aveiro",40.6405,-8.6538,80000],["Leiria",39.7437,-8.8071,128000],["Guimarães",41.4416,-8.2918,158000],["Faro",37.0194,-7.9304,64000],["Évora",38.5714,-7.9135,56000],["Barreiro",38.6631,-9.0724,78000],["Matosinhos",41.1821,-8.6891,175000],["Loures",38.8309,-9.1688,205000],["Seixal",38.6402,-9.1015,166000],["Sintra",38.8029,-9.3817,385000],["Cascais",38.6979,-9.4215,214000],["Oeiras",38.697,-9.3078,175000],["Maia",41.2279,-8.6218,135000],["Gondomar",41.1444,-8.532,168000],["Santa Maria da Feira",40.9267,-8.5481,139000],["São João da Madeira",40.8997,-8.49,22000],["Oliveira de Azeméis",40.8403,-8.477,68000],["Espinho",41.0072,-8.6411,31000],["Ovar",40.8599,-8.6256,55000],["Esposende",41.5333,-8.7833,36000],["Viana do Castelo",41.6918,-8.8345,88000],["Vila Real",41.3006,-7.7441,51000],["Bragança",41.8058,-6.7567,35000],["Guarda",40.5373,-7.2675,41000],["Castelo Branco",39.8222,-7.4909,56000],["Portalegre",39.2967,-7.4285,22000],["Santarém",39.2369,-8.685,62000],["Beja",38.0151,-7.8632,35000],["Tomar",39.602,-8.4097,40000],["Torres Vedras",39.0911,-9.2586,79000],["Caldas da Rainha",39.4033,-9.1342,51000],["Póvoa de Varzim",41.3804,-8.7612,63000],["Vila do Conde",41.3517,-8.749,80000],["Paredes",41.2053,-8.3309,86000],["Valongo",41.1888,-8.4985,94000],["Vila Nova de Famalicão",41.4096,-8.5198,133000],["Barcelos",41.5388,-8.6151,120000],["Penafiel",41.206,-8.284,72000],["Lagos",37.1028,-8.673,31000],["Portimão",37.1386,-8.5377,59000],["Albufeira",37.0885,-8.2503,41000],["Tavira",37.1273,-7.649,26000],["Loulé",37.138,-8.02,70000],["Olhão",37.0262,-7.8413,45000],["Peniche",39.3558,-9.3811,27000],["Figueira da Foz",40.1508,-8.8618,62000],["Covilhã",40.2806,-7.5043,51000],["Chaves",41.7406,-7.4712,40000],["Lamego",41.0966,-7.8084,26000],["Elvas",38.8814,-7.163,23000],["Sines",37.9563,-8.87,14000],["Ponta Delgada",37.7412,-25.6756,68000],["Angra do Heroísmo",38.655,-27.221,35000],["Horta",38.536,-28.63,6000],["Arouca",40.9322,-8.2461,22000],["Vale de Cambra",40.8431,-8.3956,22000],["Albergaria-a-Velha",40.6918,-8.4797,25000]].map(([n, la, lo, p]) => ({ n, la, lo, p, c: "city" }));
+let places = SEED;
+const placesGeoJSON = () => ({
+  type: "FeatureCollection",
+  // r = importância: população do OSM; sem população, as cidades valem 40 000 e as vilas 6 000.
+  features: places.map((p) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lo, p.la] }, properties: { name: p.n, r: p.p || (p.c === "city" ? 40000 : 6000) } })),
+});
+async function loadPlaces() {
+  try {
+    const r = await fetch(CONFIG.dataUrl.replace("venues.json", "places.json"), { cache: "no-cache" });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (Array.isArray(j) && j.length > 50) {
+      places = j;
+      if (mapReady && map.getSource("places")) map.getSource("places").setData(placesGeoJSON());
+    }
+  } catch {}
 }
 
 function paintSelected() {
@@ -639,6 +675,7 @@ async function main() {
     P.relabel(site);
   });
   initMap();
+  loadPlaces();
   const backendReady = await B.init();
   if (backendReady) {
     $("suggest").hidden = false;
