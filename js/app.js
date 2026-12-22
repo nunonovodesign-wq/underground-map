@@ -208,7 +208,10 @@ function fit(list) {
   }
   const b = new maplibregl.LngLatBounds();
   for (const v of pts) b.extend([v.lon, v.lat]);
-  map.fitBounds(b, { padding: 60, maxZoom: pts.length <= 3 ? 16 : 14, duration: 700 });
+  // No computador o painel tapa a esquerda do mapa: enquadra só a parte visível.
+  const r = $("panel").getBoundingClientRect();
+  const left = r.width < innerWidth * 0.7 && r.left < 50 ? Math.round(r.right) + 40 : 60;
+  map.fitBounds(b, { padding: { top: 90, bottom: 60, left, right: 60 }, maxZoom: pts.length <= 3 ? 16 : 14, duration: 700 });
 }
 
 /* ---------- filtros ---------- */
@@ -420,8 +423,12 @@ function wireUI() {
   $("q").addEventListener("input", (e) => {
     state.q = e.target.value;
     clearTimeout(t);
-    t = setTimeout(() => applyFilters({ refit: state.q.trim().length >= 2 }), 350);
+    t = setTimeout(() => applyFilters({ refit: false }), 250);
   });
+  // O mapa só se mexe quando acabas de escrever e carregas em Enter (ou na lupa).
+  const goSearch = () => { clearTimeout(t); applyFilters({ refit: state.q.trim().length >= 1 }); };
+  $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); goSearch(); e.target.blur(); } });
+  document.querySelector(".search svg").addEventListener("click", goSearch);
   $("city").addEventListener("change", (e) => { state.city = e.target.value; applyFilters({ refit: true }); });
   $("proj").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setProjection(b.dataset.p); });
   $("low").addEventListener("change", (e) => { state.low = e.target.checked; applyFilters({ refit: false }); });
