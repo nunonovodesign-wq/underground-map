@@ -70,8 +70,19 @@ export const DEFAULT_SITE = {
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
+// Textos que já foram o padrão e ficaram gravados no site: voltam ao padrão novo (se o administrador os escreveu de propósito, é só editar outra vez).
+const OLD_TEXTS = {
+  searchPlaceholder: ["Pesquisar nome, cidade ou morada"],
+  lowLabel: ["Incluir bares e clubes generalistas"],
+  lowNote: ["(confiança baixa)"],
+};
+
 export function mergeSite(saved) {
   const s = saved && typeof saved === "object" ? saved : {};
+  if (s.texts) {
+    s.texts = { ...s.texts };
+    for (const [k, olds] of Object.entries(OLD_TEXTS)) if (olds.includes(s.texts[k])) delete s.texts[k];
+  }
   const st = s.stars && typeof s.stars === "object" ? s.stars : {};
   return {
     ...DEFAULT_SITE,
