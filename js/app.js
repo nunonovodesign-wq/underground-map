@@ -35,7 +35,7 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove("show"), 7000);
 }
 
-const state = { projection: "mercator", q: "", genres: new Set(), kinds: new Set(), moreGenres: false, city: "", low: false, pos: null, radius: 0, selected: null };
+const state = { projection: "mercator", q: "", genres: new Set(), kinds: new Set(), moreGenres: false, moreKinds: false, city: "", low: false, pos: null, radius: 0, selected: null };
 let all = [];
 let filtered = [];
 let map;
@@ -326,7 +326,14 @@ function buildChips() {
   for (const k of ks) if (!(k.key in KIND_LABEL)) { const re = termsRe([k.label, k.edit]); if (re) state.kindTerms.set(k.key, re); }
   state.genreTerms = new Map();
   for (const g of T.genres()) if (!(g.key in GENRES)) { const re = termsRe([g.label, g.edit]); if (re) state.genreTerms.set(g.key, re); }
-  $("kind-chips").replaceChildren(...ks.map((k) => chip(state.kinds, k.key, k.label)));
+  // Duas linhas à vista; os restantes tipos abrem em "Mais tipos de espaço".
+  const KMAIN = 6;
+  const kMain = ks.slice(0, KMAIN), kMore = ks.slice(KMAIN);
+  if ([...state.kinds].some((k) => kMore.some((x) => x.key === k))) state.moreKinds = true;
+  const kToggle = h("button", { type: "button", class: "chip ghost", "aria-expanded": String(state.moreKinds), onclick: () => { state.moreKinds = !state.moreKinds; buildChips(); } },
+    tr(state.moreKinds ? "u.lessKinds" : "u.moreKinds"));
+  $("kind-chips").replaceChildren(...kMain.map((k) => chip(state.kinds, k.key, k.label)),
+    ...(kMore.length ? [kToggle] : []), ...(state.moreKinds ? kMore.map((k) => chip(state.kinds, k.key, k.label)) : []));
 }
 
 const kindMatch = (v) => {

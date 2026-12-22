@@ -96,6 +96,8 @@ const ROWS = {
   "u.topMany": ["{n} espaços no mapa", "{n} venues on the map", "{n} espacios en el mapa", "{n} lieux sur la carte", "{n} Orte auf der Karte", "{n} locali sulla mappa"],
   "u.recommended": ["Recomendado", "Recommended", "Recomendado", "Recommandé", "Empfohlen", "Consigliato"],
   "u.recommendedOpt": ["Recomendado (classificação máxima, à frente dos 5★ normais)", "Recommended (top rating, ahead of normal 5★)", "Recomendado (máxima valoración, por delante de los 5★ normales)", "Recommandé (note maximale, devant les 5★ normaux)", "Empfohlen (Höchstwertung, vor normalen 5★)", "Consigliato (valutazione massima, prima dei 5★ normali)"],
+  "u.moreKinds": ["Mais tipos de espaço", "More venue types", "Más tipos de espacio", "Plus de types de lieux", "Mehr Ortstypen", "Altri tipi di locale"],
+  "u.lessKinds": ["Menos tipos de espaço", "Fewer venue types", "Menos tipos de espacio", "Moins de types de lieux", "Weniger Ortstypen", "Meno tipi di locale"],
   "u.verified": ["Verificado", "Verified", "Verificado", "Vérifié", "Verifiziert", "Verificato"],
   "u.sources": ["Fontes", "Sources", "Fuentes", "Sources", "Quellen", "Fonti"],
   "u.src.site": ["site do espaço", "the venue's website", "web del local", "site du lieu", "Website des Ortes", "sito del locale"],

@@ -274,10 +274,10 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
     isAdmin() ? h("p", { class: "hint" }, "Como administrador, a alteração aplica-se logo, sem passar pelo painel.")
     : isEdit ? h("p", { class: "hint" }, tr("sg.hintEdit1"), h("b", {}, base.name), tr("sg.hintEdit2"))
       : h("p", { class: "hint" }, tr("sg.hintNew")),
+    isAdmin() ? h("label", { class: "rec-opt" }, recommended, h("span", {}, " ", tr("u.recommendedOpt"))) : null,
     field(tr("sg.name"), name), field(tr("sg.city"), city), field(tr("sg.address"), address),
     kindPick, genrePick,
     field(tr("sg.site"), website), h("div", { class: "row2" }, field("Instagram", instagram), field("Facebook", facebook)),
-    isAdmin() ? h("label", { class: "rec-opt" }, recommended, h("span", {}, " ", tr("u.recommendedOpt"))) : null,
     field(tr("sg.hours"), hours), field(tx(ctx.site, "sNoteLabel"), note), msg, go);
   openModal(isAdmin() ? (isEdit ? "Alterar espaço" : "Acrescentar espaço") : isEdit ? tr("sg.titleEdit") : tr("sg.titleNew"), form);
 }
