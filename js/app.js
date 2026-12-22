@@ -277,10 +277,9 @@ function applyFilters({ refit = false } = {}) {
     }
     return true;
   });
-  // Mais estrelas primeiro; só ordena por distância quando escolhes um raio (Perto de mim / 10 km…). Em empate, o mais perto.
+  // Sempre: recomendados, depois mais estrelas; em empate, o mais perto (se houver localização) e por fim o nome.
   filtered.sort((a, b) =>
-    (state.radius || state.nearSort) && state.pos ? (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0) || a._d - b._d
-      : (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0) || S(b) - S(a) || (state.pos ? a._d - b._d : 0) || a.name.localeCompare(b.name, lang()));
+    (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0) || S(b) - S(a) || (state.pos ? a._d - b._d : 0) || a.name.localeCompare(b.name, lang()));
   if (mapReady) map.getSource("venues").setData(toGeoJSON(filtered));
   renderList();
   if (refit) fit(filtered);
