@@ -229,6 +229,11 @@ export function openSuggest({ venue = null, prefill = null } = {}) {
     go.disabled = true;
     say(msg, tr("sg.searching"), "ok");
     try {
+      // Se a rua foi escrita na Cidade e a cidade na Morada (engano comum), troca-as.
+      const STREET = /^(rua|r\.|avenida|av\.|travessa|tv\.|pra[cç]a|largo|alameda|estrada|beco|cal[cç]ada|cais)\b/i;
+      if (STREET.test(city.value.trim()) && !STREET.test(address.value.trim())) {
+        const c = city.value; city.value = address.value.trim().replace(/[,\s]+$/, ""); address.value = c;
+      }
       const kinds = [...chosenKinds];
       if (!kinds.length) throw new Error(tr("sg.needKind"));
       const data = {
