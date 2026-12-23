@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T20:05:29.165Z",
+ "generated": "2026-12-23T00:04:53.150Z",
  "cidades": [
   {
    "name": "Água de Pau",
@@ -438,7 +438,7 @@
   },
   {
    "name": "Golegã",
-   "espacos": 7,
+   "espacos": 9,
    "visiveis": 0
   },
   {
@@ -1018,7 +1018,7 @@
   },
   {
    "name": "Torres Novas",
-   "espacos": 10,
+   "espacos": 12,
    "visiveis": 0
   },
   {
@@ -1193,7 +1193,7 @@
   },
   {
    "name": "Abrantes",
-   "espacos": 11,
+   "espacos": 13,
    "visiveis": 1
   },
   {
@@ -1303,7 +1303,7 @@
   },
   {
    "name": "Castelo Branco",
-   "espacos": 19,
+   "espacos": 18,
    "visiveis": 1
   },
   {
@@ -1338,7 +1338,7 @@
   },
   {
    "name": "Entroncamento",
-   "espacos": 13,
+   "espacos": 15,
    "visiveis": 1
   },
   {
@@ -1588,7 +1588,7 @@
   },
   {
    "name": "Riachos",
-   "espacos": 13,
+   "espacos": 15,
    "visiveis": 1
   },
   {
@@ -1698,7 +1698,7 @@
   },
   {
    "name": "Tramagal",
-   "espacos": 11,
+   "espacos": 13,
    "visiveis": 1
   },
   {
@@ -1753,7 +1753,7 @@
   },
   {
    "name": "Vila Nova da Barquinha",
-   "espacos": 7,
+   "espacos": 9,
    "visiveis": 1
   },
   {
@@ -2668,7 +2668,7 @@
   },
   {
    "name": "Gaeiras",
-   "espacos": 23,
+   "espacos": 24,
    "visiveis": 5
   },
   {
@@ -2693,7 +2693,7 @@
   },
   {
    "name": "Óbidos",
-   "espacos": 25,
+   "espacos": 26,
    "visiveis": 5
   },
   {
@@ -2888,7 +2888,7 @@
   },
   {
    "name": "Caldas da Rainha",
-   "espacos": 28,
+   "espacos": 29,
    "visiveis": 7
   },
   {
