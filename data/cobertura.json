@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T11:27:37.291Z",
+ "generated": "2026-12-23T20:03:02.684Z",
  "cidades": [
   {
    "name": "Água de Pau",
@@ -294,11 +294,6 @@
   {
    "name": "Chamusca",
    "espacos": 4,
-   "visiveis": 0
-  },
-  {
-   "name": "Chaves",
-   "espacos": 21,
    "visiveis": 0
   },
   {
@@ -693,7 +688,7 @@
   },
   {
    "name": "Penedono",
-   "espacos": 0,
+   "espacos": 1,
    "visiveis": 0
   },
   {
@@ -852,11 +847,6 @@
    "visiveis": 0
   },
   {
-   "name": "Santo Estêvão",
-   "espacos": 21,
-   "visiveis": 0
-  },
-  {
    "name": "São Bartolomeu de Messines",
    "espacos": 4,
    "visiveis": 0
@@ -938,7 +928,7 @@
   },
   {
    "name": "Sernancelhe",
-   "espacos": 2,
+   "espacos": 3,
    "visiveis": 0
   },
   {
@@ -1327,6 +1317,11 @@
    "visiveis": 1
   },
   {
+   "name": "Chaves",
+   "espacos": 22,
+   "visiveis": 1
+  },
+  {
    "name": "Crato",
    "espacos": 1,
    "visiveis": 1
@@ -1629,6 +1624,11 @@
   {
    "name": "Santa Marinha",
    "espacos": 7,
+   "visiveis": 1
+  },
+  {
+   "name": "Santo Estêvão",
+   "espacos": 22,
    "visiveis": 1
   },
   {
@@ -2993,7 +2993,7 @@
   },
   {
    "name": "Viseu",
-   "espacos": 69,
+   "espacos": 71,
    "visiveis": 7
   },
   {
@@ -3088,17 +3088,17 @@
   },
   {
    "name": "Pedroso",
-   "espacos": 30,
+   "espacos": 31,
    "visiveis": 9
   },
   {
    "name": "Pevidém",
-   "espacos": 36,
+   "espacos": 37,
    "visiveis": 9
   },
   {
    "name": "Ronfe",
-   "espacos": 33,
+   "espacos": 34,
    "visiveis": 9
   },
   {
@@ -3123,12 +3123,12 @@
   },
   {
    "name": "Arões (São Romão)",
-   "espacos": 30,
+   "espacos": 31,
    "visiveis": 10
   },
   {
    "name": "Brito",
-   "espacos": 31,
+   "espacos": 32,
    "visiveis": 10
   },
   {
@@ -3138,7 +3138,7 @@
   },
   {
    "name": "Caldas das Taipas",
-   "espacos": 31,
+   "espacos": 32,
    "visiveis": 10
   },
   {
@@ -3168,7 +3168,7 @@
   },
   {
    "name": "Moreira de Cónegos",
-   "espacos": 40,
+   "espacos": 41,
    "visiveis": 10
   },
   {
@@ -3178,7 +3178,7 @@
   },
   {
    "name": "Ponte",
-   "espacos": 29,
+   "espacos": 30,
    "visiveis": 10
   },
   {
@@ -3203,22 +3203,22 @@
   },
   {
    "name": "São Torcato",
-   "espacos": 31,
+   "espacos": 32,
    "visiveis": 10
   },
   {
    "name": "Serzedelo",
-   "espacos": 40,
+   "espacos": 41,
    "visiveis": 10
   },
   {
    "name": "Tavarede",
-   "espacos": 52,
+   "espacos": 53,
    "visiveis": 10
   },
   {
    "name": "Vizela",
-   "espacos": 29,
+   "espacos": 30,
    "visiveis": 10
   },
   {
@@ -3228,7 +3228,7 @@
   },
   {
    "name": "Guimarães",
-   "espacos": 33,
+   "espacos": 34,
    "visiveis": 11
   },
   {
@@ -3328,12 +3328,12 @@
   },
   {
    "name": "São Pedro da Cova",
-   "espacos": 52,
+   "espacos": 53,
    "visiveis": 14
   },
   {
    "name": "Serzedo",
-   "espacos": 53,
+   "espacos": 54,
    "visiveis": 14
   },
   {
@@ -3343,7 +3343,7 @@
   },
   {
    "name": "Arcozelo",
-   "espacos": 54,
+   "espacos": 56,
    "visiveis": 15
   },
   {
@@ -3353,7 +3353,7 @@
   },
   {
    "name": "Carvalhos",
-   "espacos": 39,
+   "espacos": 40,
    "visiveis": 15
   },
   {
@@ -3373,7 +3373,7 @@
   },
   {
    "name": "Perosinho",
-   "espacos": 54,
+   "espacos": 55,
    "visiveis": 16
   },
   {
@@ -3403,12 +3403,17 @@
   },
   {
    "name": "Braga",
-   "espacos": 57,
+   "espacos": 58,
    "visiveis": 19
   },
   {
    "name": "Cascais",
    "espacos": 82,
+   "visiveis": 19
+  },
+  {
+   "name": "Ermesinde",
+   "espacos": 67,
    "visiveis": 19
   },
   {
@@ -3437,13 +3442,13 @@
    "visiveis": 20
   },
   {
-   "name": "Ermesinde",
-   "espacos": 67,
+   "name": "Estreito de Câmara de Lobos",
+   "espacos": 223,
    "visiveis": 20
   },
   {
-   "name": "Estreito de Câmara de Lobos",
-   "espacos": 223,
+   "name": "Maia",
+   "espacos": 76,
    "visiveis": 20
   },
   {
@@ -3458,7 +3463,7 @@
   },
   {
    "name": "Vila de Prado",
-   "espacos": 58,
+   "espacos": 59,
    "visiveis": 20
   },
   {
@@ -3467,13 +3472,8 @@
    "visiveis": 21
   },
   {
-   "name": "Maia",
-   "espacos": 76,
-   "visiveis": 21
-  },
-  {
    "name": "Palmeira",
-   "espacos": 72,
+   "espacos": 73,
    "visiveis": 21
   },
   {
@@ -3603,8 +3603,13 @@
   },
   {
    "name": "Canelas",
-   "espacos": 280,
+   "espacos": 286,
    "visiveis": 61
+  },
+  {
+   "name": "Águas Santas",
+   "espacos": 268,
+   "visiveis": 65
   },
   {
    "name": "Santo António dos Cavaleiros",
@@ -3612,19 +3617,14 @@
    "visiveis": 65
   },
   {
-   "name": "Águas Santas",
-   "espacos": 264,
-   "visiveis": 67
-  },
-  {
    "name": "Fânzeres",
-   "espacos": 298,
-   "visiveis": 67
+   "espacos": 303,
+   "visiveis": 66
   },
   {
    "name": "Avintes",
-   "espacos": 287,
-   "visiveis": 69
+   "espacos": 293,
+   "visiveis": 68
   },
   {
    "name": "Sobreda",
@@ -3633,8 +3633,8 @@
   },
   {
    "name": "Gondomar",
-   "espacos": 307,
-   "visiveis": 75
+   "espacos": 313,
+   "visiveis": 74
   },
   {
    "name": "Barreiro",
@@ -3647,14 +3647,19 @@
    "visiveis": 78
   },
   {
-   "name": "Sacavém",
-   "espacos": 174,
+   "name": "Leça do Balio",
+   "espacos": 324,
+   "visiveis": 79
+  },
+  {
+   "name": "Guifões",
+   "espacos": 343,
    "visiveis": 80
   },
   {
-   "name": "Leça do Balio",
-   "espacos": 320,
-   "visiveis": 81
+   "name": "Sacavém",
+   "espacos": 174,
+   "visiveis": 80
   },
   {
    "name": "Póvoa de Santo Adrião",
@@ -3662,34 +3667,29 @@
    "visiveis": 81
   },
   {
-   "name": "Valadares",
-   "espacos": 318,
+   "name": "Rio Tinto",
+   "espacos": 338,
    "visiveis": 81
   },
   {
-   "name": "Guifões",
-   "espacos": 339,
-   "visiveis": 82
-  },
-  {
-   "name": "Rio Tinto",
-   "espacos": 333,
-   "visiveis": 82
-  },
-  {
-   "name": "Matosinhos",
-   "espacos": 364,
-   "visiveis": 84
-  },
-  {
-   "name": "Valbom",
-   "espacos": 329,
-   "visiveis": 84
+   "name": "Valadares",
+   "espacos": 325,
+   "visiveis": 81
   },
   {
    "name": "Custóias",
-   "espacos": 354,
-   "visiveis": 85
+   "espacos": 358,
+   "visiveis": 83
+  },
+  {
+   "name": "Matosinhos",
+   "espacos": 370,
+   "visiveis": 83
+  },
+  {
+   "name": "Valbom",
+   "espacos": 335,
+   "visiveis": 83
   },
   {
    "name": "Corroios",
@@ -3703,23 +3703,23 @@
   },
   {
    "name": "Vila Nova de Gaia",
-   "espacos": 359,
-   "visiveis": 93
+   "espacos": 366,
+   "visiveis": 92
   },
   {
    "name": "São Mamede de Infesta",
-   "espacos": 383,
-   "visiveis": 95
+   "espacos": 388,
+   "visiveis": 94
   },
   {
    "name": "Senhora da Hora",
-   "espacos": 383,
-   "visiveis": 95
+   "espacos": 389,
+   "visiveis": 94
   },
   {
    "name": "Porto",
-   "espacos": 377,
-   "visiveis": 99
+   "espacos": 384,
+   "visiveis": 98
   },
   {
    "name": "Prior Velho",
