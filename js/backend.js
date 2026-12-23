@@ -191,21 +191,49 @@ const nom = async (params) => {
   if (!r.ok) throw new Error("Serviço de moradas indisponível.");
   return r.json();
 };
-// Morada + código postal (obrigatório): o código postal dá a zona certa; a rua é procurada só dentro dessa zona.
+const inPT = (lat, lon) => Number.isFinite(lat) && Number.isFinite(lon) && lat > 29 && lat < 42.5 && lon > -31.5 && lon < -6;
+// Centro do código postal (base oficial de códigos postais, geoapi.pt). Devolve {lat, lon} ou null.
+async function postalCentre(pc) {
+  try {
+    const r = await fetch(`https://json.geoapi.pt/cp/${pc}`, { headers: { Accept: "application/json" } });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const cands = [j.centro, ...(Array.isArray(j.pontos) ? j.pontos : [])].filter((x) => Array.isArray(x) && x.length >= 2);
+    for (const [x, y] of cands) {
+      const a = Number(x), b = Number(y);
+      if (inPT(a, b)) return { lat: a, lon: b };
+      if (inPT(b, a)) return { lat: b, lon: a };
+    }
+  } catch { /* sem rede ou bloqueado: usa o plano B */ }
+  return null;
+}
+const samePostal = (h, pc) => { const p = String((h.address && h.address.postcode) || ""); return !p || p.slice(0, 4) === pc.slice(0, 4); };
+// Morada + código postal (obrigatório). O código postal decide a zona; a rua procura-se só nela. Nunca grava um ponto fora dessa zona.
 export async function geocode(address, postal, city = "") {
   const pc = String(postal || "").trim();
   if (!/^\d{4}-\d{3}$/.test(pc)) throw new Error("O código postal é obrigatório, no formato 0000-000.");
-  let zone = (await nom(`limit=5&countrycodes=pt&postalcode=${encodeURIComponent(pc)}`))[0];
-  if (!zone) { await wait(1100); zone = (await nom(`limit=1&countrycodes=pt&q=${encodeURIComponent(`${pc} ${city}`)}`))[0]; }
-  if (!zone) return null;
-  const c = { lat: Number(zone.lat), lon: Number(zone.lon) };
-  let hit = null;
+  let c = await postalCentre(pc);
+  if (!c) {
+    // Plano B: Nominatim, mas só aceita resultados com o mesmo código postal (4 primeiros dígitos).
+    const hits = [
+      ...(await nom(`limit=10&countrycodes=pt&postalcode=${encodeURIComponent(pc)}`)),
+    ].filter((h) => h.address && h.address.postcode && samePostal(h, pc));
+    if (!hits.length && address) {
+      await wait(1100);
+      hits.push(...(await nom(`limit=10&countrycodes=pt&q=${encodeURIComponent(`${address} ${pc} ${city}`)}`)).filter((h) => h.address && h.address.postcode && samePostal(h, pc)));
+    }
+    if (!hits.length) throw new Error("Não encontrei esse código postal. Confirma-o (0000-000) e a cidade.");
+    c = { lat: Number(hits[0].lat), lon: Number(hits[0].lon) };
+  }
+  let p = c;
   if (address) {
     await wait(1100);
-    const d = 0.02; // ~2 km à volta do centro do código postal
+    const d = 0.012; // ~1,3 km à volta do centro do código postal
     const vb = `${c.lon - d},${c.lat + d},${c.lon + d},${c.lat - d}`;
-    hit = (await nom(`limit=1&countrycodes=pt&bounded=1&viewbox=${vb}&q=${encodeURIComponent(`${address} ${pc}`)}`))[0];
+    try {
+      const hit = (await nom(`limit=5&countrycodes=pt&bounded=1&viewbox=${vb}&q=${encodeURIComponent(address)}`)).find((h) => samePostal(h, pc));
+      if (hit) p = { lat: Number(hit.lat), lon: Number(hit.lon) };
+    } catch { /* fica no centro do código postal */ }
   }
-  const p = hit ? { lat: Number(hit.lat), lon: Number(hit.lon) } : c;
   return { lat: p.lat, lon: p.lon, country: "PT" };
 }
