@@ -53,7 +53,11 @@
     <button id="close-panel" class="close-panel" type="button" aria-label="Fechar filtros" data-ia="aria-label:u.closePanel">×</button>
     <button id="lang-btn-m" class="lang-m lang-trigger" type="button" aria-haspopup="true" data-ia="aria-label:u.lang"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 0c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.4-3.8-9S9.5 5.4 12 3zM3.5 9h17M3.5 15h17"/></svg><span class="lc"></span></button>
     <div class="scroll">
-      <select id="city" class="city-top" aria-label="Cidade"></select>
+      <select id="city" class="city-top" aria-label="Cidade" hidden></select>
+      <div class="city-combo city-top">
+        <input id="city-q" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="city-dd" aria-label="Cidade" placeholder="Todas">
+        <ul id="city-dd" role="listbox" hidden></ul>
+      </div>
       <div class="search">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4.2-4.2"/></svg>
         <input id="q" type="search" data-tp="searchPlaceholder" placeholder="Pesquisar nome do local" autocomplete="off" aria-label="Pesquisar" data-ia="aria-label:u.searchAria">

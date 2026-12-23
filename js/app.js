@@ -283,6 +283,7 @@ function applyFilters({ refit = false } = {}) {
   if (mapReady) map.getSource("venues").setData(toGeoJSON(filtered));
   renderList();
   updateTabbar();
+  syncCityInput();
   if (refit) fit(filtered);
 }
 
@@ -377,6 +378,49 @@ function buildCities() {
   const cities = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], lang())).slice(0, 300);
   $("city").replaceChildren(h("option", { value: "" }, t("cityAll")), ...cities.map(([c, n]) => h("option", { value: c }, `${c} (${n})`)));
   $("city").value = state.city;
+  state.cityList = [...counts].map(([c, n]) => ({ c, n, s: strip(c) }));
+  syncCityInput();
+}
+
+/* Cidade: caixa onde escreves e a lista vai filtrando (sem acentos nem maiúsculas). */
+function syncCityInput() {
+  const q = $("city-q");
+  if (q && document.activeElement !== q) q.value = state.city || "";
+  if (q) q.placeholder = t("cityAll");
+}
+function setupCityCombo() {
+  const q = $("city-q"), dd = $("city-dd");
+  let items = [], idx = -1;
+  const pick = (c) => {
+    state.city = c; state.nearSort = false;
+    $("city").value = c;
+    q.value = c; dd.hidden = true; q.setAttribute("aria-expanded", "false");
+    q.blur();
+    applyFilters({ refit: true });
+  };
+  const render = () => {
+    const s = strip(q.value).trim();
+    const list = (state.cityList || []).filter((x) => !s || x.s.includes(s));
+    const rank = (x) => (x.s.startsWith(s) ? 0 : x.s.split(/[\s,-]+/).some((w) => w.startsWith(s)) ? 1 : 2);
+    list.sort((a, b) => (s ? rank(a) - rank(b) : 0) || b.n - a.n || a.c.localeCompare(b.c, lang()));
+    items = [{ c: "", n: all.length, label: t("cityAll") }, ...list.slice(0, 40).map((x) => ({ c: x.c, n: x.n, label: x.c }))];
+    if (s) items = items.slice(1);
+    idx = items.length ? 0 : -1;
+    dd.replaceChildren(...items.map((it, i) => h("li", { role: "option", "aria-selected": String(i === idx), onmousedown: (e) => { e.preventDefault(); pick(it.c); } },
+      h("span", {}, it.label), h("small", {}, String(it.n)))));
+    if (!items.length) dd.replaceChildren(h("li", { class: "none" }, t("noResults")));
+    dd.hidden = false; q.setAttribute("aria-expanded", "true");
+  };
+  const mark = () => [...dd.children].forEach((li, i) => { li.setAttribute("aria-selected", String(i === idx)); if (i === idx) li.scrollIntoView({ block: "nearest" }); });
+  q.addEventListener("focus", () => { q.select(); render(); });
+  q.addEventListener("input", render);
+  q.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); if (dd.hidden) render(); idx = Math.min(items.length - 1, idx + 1); mark(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); idx = Math.max(0, idx - 1); mark(); }
+    else if (e.key === "Enter") { e.preventDefault(); if (items[idx]) pick(items[idx].c); }
+    else if (e.key === "Escape") { dd.hidden = true; q.value = state.city || ""; q.blur(); }
+  });
+  q.addEventListener("blur", () => { dd.hidden = true; q.setAttribute("aria-expanded", "false"); q.value = state.city || ""; });
 }
 
 /* ---------- ficha ---------- */
@@ -505,6 +549,7 @@ function wireUI() {
   const goSearch = () => { clearTimeout(t); applyFilters({ refit: state.q.trim().length >= 1 }); };
   $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); goSearch(); e.target.blur(); } });
   document.querySelector(".search svg").addEventListener("click", goSearch);
+  setupCityCombo();
   $("city").addEventListener("change", (e) => { state.city = e.target.value; state.nearSort = false; applyFilters({ refit: true }); });
   $("proj").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setProjection(b.dataset.p); });
   $("low").addEventListener("change", (e) => { state.low = e.target.checked; applyFilters({ refit: false }); });
