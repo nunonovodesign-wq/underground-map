@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T00:04:53.150Z",
+ "generated": "2026-12-23T00:06:21.934Z",
  "cidades": [
   {
    "name": "Água de Pau",
@@ -598,7 +598,7 @@
   },
   {
    "name": "Mogadouro",
-   "espacos": 7,
+   "espacos": 9,
    "visiveis": 0
   },
   {
