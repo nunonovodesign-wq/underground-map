@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T00:06:21.934Z",
+ "generated": "2026-12-23T01:27:39.229Z",
  "cidades": [
   {
    "name": "Água de Pau",
@@ -1303,7 +1303,7 @@
   },
   {
    "name": "Castelo Branco",
-   "espacos": 18,
+   "espacos": 19,
    "visiveis": 1
   },
   {
@@ -2993,7 +2993,7 @@
   },
   {
    "name": "Viseu",
-   "espacos": 69,
+   "espacos": 71,
    "visiveis": 7
   },
   {
