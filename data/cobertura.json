@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T01:27:39.229Z",
+ "generated": "2026-12-23T11:27:37.291Z",
  "cidades": [
   {
    "name": "Água de Pau",
@@ -438,7 +438,7 @@
   },
   {
    "name": "Golegã",
-   "espacos": 9,
+   "espacos": 7,
    "visiveis": 0
   },
   {
@@ -598,7 +598,7 @@
   },
   {
    "name": "Mogadouro",
-   "espacos": 9,
+   "espacos": 7,
    "visiveis": 0
   },
   {
@@ -1018,7 +1018,7 @@
   },
   {
    "name": "Torres Novas",
-   "espacos": 12,
+   "espacos": 10,
    "visiveis": 0
   },
   {
@@ -1193,7 +1193,7 @@
   },
   {
    "name": "Abrantes",
-   "espacos": 13,
+   "espacos": 11,
    "visiveis": 1
   },
   {
@@ -1338,7 +1338,7 @@
   },
   {
    "name": "Entroncamento",
-   "espacos": 15,
+   "espacos": 13,
    "visiveis": 1
   },
   {
@@ -1588,7 +1588,7 @@
   },
   {
    "name": "Riachos",
-   "espacos": 15,
+   "espacos": 13,
    "visiveis": 1
   },
   {
@@ -1698,7 +1698,7 @@
   },
   {
    "name": "Tramagal",
-   "espacos": 13,
+   "espacos": 11,
    "visiveis": 1
   },
   {
@@ -1753,7 +1753,7 @@
   },
   {
    "name": "Vila Nova da Barquinha",
-   "espacos": 9,
+   "espacos": 7,
    "visiveis": 1
   },
   {
@@ -2993,7 +2993,7 @@
   },
   {
    "name": "Viseu",
-   "espacos": 71,
+   "espacos": 69,
    "visiveis": 7
   },
   {
