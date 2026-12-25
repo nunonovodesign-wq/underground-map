@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-25T11:50:55.907Z",
+ "generated": "2026-12-25T19:30:09.743Z",
  "cidades": [
   {
    "name": "Água de Pau",
@@ -1788,7 +1788,7 @@
   },
   {
    "name": "A dos Cunhados",
-   "espacos": 18,
+   "espacos": 17,
    "visiveis": 2
   },
   {
@@ -2113,7 +2113,7 @@
   },
   {
    "name": "Silveira",
-   "espacos": 12,
+   "espacos": 11,
    "visiveis": 2
   },
   {
@@ -3613,17 +3613,17 @@
   },
   {
    "name": "Águas Santas",
-   "espacos": 264,
+   "espacos": 265,
    "visiveis": 67
   },
   {
    "name": "Fânzeres",
-   "espacos": 298,
+   "espacos": 299,
    "visiveis": 67
   },
   {
    "name": "Avintes",
-   "espacos": 287,
+   "espacos": 288,
    "visiveis": 69
   },
   {
@@ -3633,12 +3633,12 @@
   },
   {
    "name": "Gondomar",
-   "espacos": 307,
+   "espacos": 308,
    "visiveis": 75
   },
   {
    "name": "Barreiro",
-   "espacos": 301,
+   "espacos": 300,
    "visiveis": 76
   },
   {
@@ -3653,7 +3653,7 @@
   },
   {
    "name": "Leça do Balio",
-   "espacos": 320,
+   "espacos": 321,
    "visiveis": 81
   },
   {
@@ -3663,32 +3663,32 @@
   },
   {
    "name": "Valadares",
-   "espacos": 318,
+   "espacos": 319,
    "visiveis": 81
   },
   {
    "name": "Guifões",
-   "espacos": 339,
+   "espacos": 340,
    "visiveis": 82
   },
   {
    "name": "Rio Tinto",
-   "espacos": 333,
+   "espacos": 334,
    "visiveis": 82
   },
   {
    "name": "Matosinhos",
-   "espacos": 364,
+   "espacos": 365,
    "visiveis": 84
   },
   {
    "name": "Valbom",
-   "espacos": 329,
+   "espacos": 330,
    "visiveis": 84
   },
   {
    "name": "Custóias",
-   "espacos": 354,
+   "espacos": 355,
    "visiveis": 85
   },
   {
@@ -3703,22 +3703,22 @@
   },
   {
    "name": "Vila Nova de Gaia",
-   "espacos": 359,
+   "espacos": 360,
    "visiveis": 93
   },
   {
    "name": "São Mamede de Infesta",
-   "espacos": 383,
+   "espacos": 384,
    "visiveis": 95
   },
   {
    "name": "Senhora da Hora",
-   "espacos": 383,
+   "espacos": 384,
    "visiveis": 95
   },
   {
    "name": "Porto",
-   "espacos": 377,
+   "espacos": 378,
    "visiveis": 99
   },
   {
@@ -3743,7 +3743,7 @@
   },
   {
    "name": "Moscavide",
-   "espacos": 324,
+   "espacos": 323,
    "visiveis": 134
   },
   {
@@ -3753,12 +3753,12 @@
   },
   {
    "name": "Almada",
-   "espacos": 614,
+   "espacos": 613,
    "visiveis": 177
   },
   {
    "name": "Lisboa",
-   "espacos": 655,
+   "espacos": 654,
    "visiveis": 202
   }
  ]
