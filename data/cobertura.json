@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-25T19:30:09.743Z",
+ "generated": "2026-12-26T11:06:54.630Z",
  "cidades": [
   {
    "name": "Água de Pau",
@@ -1402,11 +1402,6 @@
    "visiveis": 1
   },
   {
-   "name": "Madalena",
-   "espacos": 9,
-   "visiveis": 1
-  },
-  {
    "name": "Marco de Canaveses",
    "espacos": 4,
    "visiveis": 1
@@ -2244,11 +2239,6 @@
   {
    "name": "Horta",
    "espacos": 17,
-   "visiveis": 3
-  },
-  {
-   "name": "Lagoa",
-   "espacos": 35,
    "visiveis": 3
   },
   {
@@ -3312,6 +3302,11 @@
    "visiveis": 14
   },
   {
+   "name": "Lagoa",
+   "espacos": 75,
+   "visiveis": 14
+  },
+  {
    "name": "Moita",
    "espacos": 48,
    "visiveis": 14
@@ -3689,6 +3684,11 @@
   {
    "name": "Custóias",
    "espacos": 355,
+   "visiveis": 85
+  },
+  {
+   "name": "Madalena",
+   "espacos": 332,
    "visiveis": 85
   },
   {
