@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26T11:06:54.630Z",
+ "generated": "2026-12-26T18:05:52.967Z",
  "cidades": [
   {
    "name": "Água de Pau",
@@ -33,7 +33,7 @@
   },
   {
    "name": "Alfeizerão",
-   "espacos": 10,
+   "espacos": 9,
    "visiveis": 0
   },
   {
@@ -803,7 +803,7 @@
   },
   {
    "name": "Salir do Porto",
-   "espacos": 10,
+   "espacos": 9,
    "visiveis": 0
   },
   {
@@ -898,7 +898,7 @@
   },
   {
    "name": "São Martinho do Porto",
-   "espacos": 10,
+   "espacos": 9,
    "visiveis": 0
   },
   {
@@ -1402,6 +1402,11 @@
    "visiveis": 1
   },
   {
+   "name": "Madalena",
+   "espacos": 9,
+   "visiveis": 1
+  },
+  {
    "name": "Marco de Canaveses",
    "espacos": 4,
    "visiveis": 1
@@ -1783,7 +1788,7 @@
   },
   {
    "name": "A dos Cunhados",
-   "espacos": 17,
+   "espacos": 18,
    "visiveis": 2
   },
   {
@@ -2108,7 +2113,7 @@
   },
   {
    "name": "Silveira",
-   "espacos": 11,
+   "espacos": 12,
    "visiveis": 2
   },
   {
@@ -2239,6 +2244,11 @@
   {
    "name": "Horta",
    "espacos": 17,
+   "visiveis": 3
+  },
+  {
+   "name": "Lagoa",
+   "espacos": 35,
    "visiveis": 3
   },
   {
@@ -3302,11 +3312,6 @@
    "visiveis": 14
   },
   {
-   "name": "Lagoa",
-   "espacos": 75,
-   "visiveis": 14
-  },
-  {
    "name": "Moita",
    "espacos": 48,
    "visiveis": 14
@@ -3633,7 +3638,7 @@
   },
   {
    "name": "Barreiro",
-   "espacos": 300,
+   "espacos": 301,
    "visiveis": 76
   },
   {
@@ -3684,11 +3689,6 @@
   {
    "name": "Custóias",
    "espacos": 355,
-   "visiveis": 85
-  },
-  {
-   "name": "Madalena",
-   "espacos": 332,
    "visiveis": 85
   },
   {
@@ -3743,7 +3743,7 @@
   },
   {
    "name": "Moscavide",
-   "espacos": 323,
+   "espacos": 324,
    "visiveis": 134
   },
   {
@@ -3753,12 +3753,12 @@
   },
   {
    "name": "Almada",
-   "espacos": 613,
+   "espacos": 614,
    "visiveis": 177
   },
   {
    "name": "Lisboa",
-   "espacos": 654,
+   "espacos": 655,
    "visiveis": 202
   }
  ]
