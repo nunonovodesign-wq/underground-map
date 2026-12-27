@@ -432,5 +432,7 @@
  "pt|santa maria da feira, portugal": {
   "lat": 40.9254179,
   "lon": -8.5426688
- }
+ },
+ "addr|v-oespacodotempo": "",
+ "pt|o espaço do tempo, montemor-o-novo, portugal": null
 }
