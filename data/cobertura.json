@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T13:02:59.287Z",
+ "generated": "2026-12-28T23:19:40.236Z",
  "cidades": [
   {
    "name": "Água de Pau",
@@ -33,7 +33,7 @@
   },
   {
    "name": "Alfeizerão",
-   "espacos": 10,
+   "espacos": 9,
    "visiveis": 0
   },
   {
@@ -803,7 +803,7 @@
   },
   {
    "name": "Salir do Porto",
-   "espacos": 10,
+   "espacos": 9,
    "visiveis": 0
   },
   {
@@ -898,7 +898,7 @@
   },
   {
    "name": "São Martinho do Porto",
-   "espacos": 10,
+   "espacos": 9,
    "visiveis": 0
   },
   {
