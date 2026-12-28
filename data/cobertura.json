@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T18:32:58.522Z",
+ "generated": "2026-12-28T13:02:59.287Z",
  "cidades": [
   {
    "name": "Água de Pau",
@@ -2498,7 +2498,7 @@
   },
   {
    "name": "Gafanha da Nazaré",
-   "espacos": 80,
+   "espacos": 81,
    "visiveis": 4
   },
   {
@@ -2668,12 +2668,12 @@
   },
   {
    "name": "Gaeiras",
-   "espacos": 23,
+   "espacos": 24,
    "visiveis": 5
   },
   {
    "name": "Gafanha da Encarnação",
-   "espacos": 76,
+   "espacos": 77,
    "visiveis": 5
   },
   {
@@ -2693,7 +2693,7 @@
   },
   {
    "name": "Óbidos",
-   "espacos": 25,
+   "espacos": 26,
    "visiveis": 5
   },
   {
@@ -2763,12 +2763,12 @@
   },
   {
    "name": "Aveiro",
-   "espacos": 76,
+   "espacos": 77,
    "visiveis": 6
   },
   {
    "name": "Cacia",
-   "espacos": 75,
+   "espacos": 76,
    "visiveis": 6
   },
   {
@@ -2788,7 +2788,7 @@
   },
   {
    "name": "Eixo",
-   "espacos": 75,
+   "espacos": 76,
    "visiveis": 6
   },
   {
@@ -2888,7 +2888,7 @@
   },
   {
    "name": "Caldas da Rainha",
-   "espacos": 28,
+   "espacos": 29,
    "visiveis": 7
   },
   {
@@ -2903,7 +2903,7 @@
   },
   {
    "name": "Ílhavo",
-   "espacos": 78,
+   "espacos": 79,
    "visiveis": 7
   },
   {
@@ -2923,7 +2923,7 @@
   },
   {
    "name": "Oliveirinha",
-   "espacos": 66,
+   "espacos": 67,
    "visiveis": 7
   },
   {
