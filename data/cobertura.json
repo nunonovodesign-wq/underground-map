@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T12:16:20.270Z",
+ "generated": "2026-12-29T20:43:57.990Z",
  "cidades": [
   {
    "name": "Água de Pau",
@@ -2303,7 +2303,7 @@
   },
   {
    "name": "Porches",
-   "espacos": 30,
+   "espacos": 31,
    "visiveis": 3
   },
   {
@@ -2368,7 +2368,7 @@
   },
   {
    "name": "Silves",
-   "espacos": 10,
+   "espacos": 11,
    "visiveis": 3
   },
   {
@@ -3358,7 +3358,7 @@
   },
   {
    "name": "Estômbar",
-   "espacos": 76,
+   "espacos": 77,
    "visiveis": 15
   },
   {
