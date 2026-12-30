@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T11:41:39.678Z",
+ "generated": "2026-12-30T20:11:51.383Z",
  "cidades": [
   {
    "name": "Água de Pau",
@@ -2413,7 +2413,7 @@
   },
   {
    "name": "Alfena",
-   "espacos": 31,
+   "espacos": 32,
    "visiveis": 4
   },
   {
@@ -2978,7 +2978,7 @@
   },
   {
    "name": "Valongo",
-   "espacos": 28,
+   "espacos": 29,
    "visiveis": 7
   },
   {
@@ -3053,7 +3053,7 @@
   },
   {
    "name": "Castêlo da Maia",
-   "espacos": 34,
+   "espacos": 35,
    "visiveis": 9
   },
   {
@@ -3288,7 +3288,7 @@
   },
   {
    "name": "Moreira",
-   "espacos": 62,
+   "espacos": 63,
    "visiveis": 13
   },
   {
@@ -3438,7 +3438,7 @@
   },
   {
    "name": "Ermesinde",
-   "espacos": 67,
+   "espacos": 68,
    "visiveis": 20
   },
   {
@@ -3468,7 +3468,7 @@
   },
   {
    "name": "Maia",
-   "espacos": 76,
+   "espacos": 77,
    "visiveis": 21
   },
   {
@@ -3613,12 +3613,12 @@
   },
   {
    "name": "Águas Santas",
-   "espacos": 266,
+   "espacos": 267,
    "visiveis": 67
   },
   {
    "name": "Fânzeres",
-   "espacos": 300,
+   "espacos": 301,
    "visiveis": 67
   },
   {
@@ -3653,7 +3653,7 @@
   },
   {
    "name": "Leça do Balio",
-   "espacos": 322,
+   "espacos": 323,
    "visiveis": 81
   },
   {
@@ -3668,12 +3668,12 @@
   },
   {
    "name": "Guifões",
-   "espacos": 341,
+   "espacos": 342,
    "visiveis": 82
   },
   {
    "name": "Rio Tinto",
-   "espacos": 335,
+   "espacos": 336,
    "visiveis": 82
   },
   {
@@ -3683,12 +3683,12 @@
   },
   {
    "name": "Valbom",
-   "espacos": 331,
+   "espacos": 332,
    "visiveis": 84
   },
   {
    "name": "Custóias",
-   "espacos": 356,
+   "espacos": 357,
    "visiveis": 85
   },
   {
@@ -3708,17 +3708,17 @@
   },
   {
    "name": "São Mamede de Infesta",
-   "espacos": 385,
+   "espacos": 386,
    "visiveis": 95
   },
   {
    "name": "Senhora da Hora",
-   "espacos": 385,
+   "espacos": 386,
    "visiveis": 95
   },
   {
    "name": "Porto",
-   "espacos": 379,
+   "espacos": 380,
    "visiveis": 99
   },
   {
