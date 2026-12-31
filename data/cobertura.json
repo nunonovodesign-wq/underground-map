@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T12:02:19.466Z",
+ "generated": "2026-12-31T20:35:22.284Z",
  "cidades": [
   {
    "name": "Água de Pau",
@@ -253,7 +253,7 @@
   },
   {
    "name": "Castelo de Paiva",
-   "espacos": 6,
+   "espacos": 7,
    "visiveis": 0
   },
   {
@@ -758,7 +758,7 @@
   },
   {
    "name": "Raiva",
-   "espacos": 9,
+   "espacos": 10,
    "visiveis": 0
   },
   {
@@ -838,7 +838,7 @@
   },
   {
    "name": "Santa Maria de Sardoura",
-   "espacos": 9,
+   "espacos": 10,
    "visiveis": 0
   },
   {
@@ -968,7 +968,7 @@
   },
   {
    "name": "Souselo",
-   "espacos": 7,
+   "espacos": 8,
    "visiveis": 0
   },
   {
@@ -1498,7 +1498,7 @@
   },
   {
    "name": "Nespereira",
-   "espacos": 3,
+   "espacos": 4,
    "visiveis": 1
   },
   {
