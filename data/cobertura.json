@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T20:35:22.284Z",
+ "generated": "2027-01-01T12:22:45.729Z",
  "cidades": [
   {
    "name": "Água de Pau",
@@ -1258,7 +1258,7 @@
   },
   {
    "name": "Bensafrim",
-   "espacos": 33,
+   "espacos": 34,
    "visiveis": 1
   },
   {
@@ -3168,7 +3168,7 @@
   },
   {
    "name": "Mexilhoeira Grande",
-   "espacos": 79,
+   "espacos": 80,
    "visiveis": 10
   },
   {
@@ -3178,7 +3178,7 @@
   },
   {
    "name": "Odiáxere",
-   "espacos": 86,
+   "espacos": 87,
    "visiveis": 10
   },
   {
